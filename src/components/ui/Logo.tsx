@@ -1,0 +1,19 @@
+/** The "K" mark is built from three pieces, one for each business. */
+export function LogoMark({ className = "size-9" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true" focusable="false">
+      <path d="M6 4h8v32H6z" fill="#A78BFA" />
+      <path d="M34 4H23.6L16 14.6V20l3.2 1.6z" fill="#38D9F8" />
+      <path d="M16 22.4 25 36h10.2L21.4 16.6 16 21z" fill="#fff" />
+    </svg>
+  );
+}
+
+export function Logo() {
+  return (
+    <span className="flex items-center gap-2.5">
+      <LogoMark />
+      <span className="display text-[0.95rem] whitespace-nowrap tracking-normal">KALAI AGENCY</span>
+    </span>
+  );
+}

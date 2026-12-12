@@ -1,0 +1,12 @@
+import { BusinessPage } from "@/components/business/BusinessPage";
+import { EcoHero } from "@/components/business/EcoHero";
+import { getBusiness } from "@/data/businesses";
+import { pageMetadata } from "@/lib/seo";
+
+const business = getBusiness("kalai-eco-plates");
+
+export const metadata = pageMetadata(business.name, business.description, business.href);
+
+export default function KalaiEcoPlatesPage() {
+  return <BusinessPage slug={business.slug} hero={<EcoHero />} />;
+}
