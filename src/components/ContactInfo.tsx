@@ -1,5 +1,6 @@
 import { Building, Clock, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from "lucide-react";
-import { company, mailHref, telHref, whatsappHref } from "@/data/company";
+import { getTranslations } from "next-intl/server";
+import { getCompany } from "@/lib/content";
 
 interface Row {
   icon: LucideIcon;
@@ -8,16 +9,19 @@ interface Row {
   href?: string | null;
 }
 
-const rows: Row[] = [
-  { icon: Building, label: "Company", value: company.name },
-  { icon: Phone, label: "Phone", value: company.phone, href: telHref },
-  { icon: MessageCircle, label: "WhatsApp", value: company.whatsapp && "Chat with us", href: whatsappHref },
-  { icon: Mail, label: "Email", value: company.email, href: mailHref },
-  { icon: MapPin, label: "Address", value: company.address },
-  { icon: Clock, label: "Business hours", value: company.businessHours },
-];
+export async function ContactInfo() {
+  const t = await getTranslations("contact");
+  const common = await getTranslations("common");
+  const company = await getCompany();
+  const rows: Row[] = [
+    { icon: Building, label: t("company"), value: company.name },
+    { icon: Phone, label: t("phone"), value: company.phone, href: company.links.tel },
+    { icon: MessageCircle, label: t("whatsapp"), value: company.whatsapp && t("whatsappAction"), href: company.links.whatsapp },
+    { icon: Mail, label: t("email"), value: company.email, href: company.links.mail },
+    { icon: MapPin, label: t("address"), value: company.address },
+    { icon: Clock, label: t("hours"), value: company.businessHours },
+  ];
 
-export function ContactInfo() {
   return (
     <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-1">
       {rows.map(({ icon: Icon, label, value, href }) => (
@@ -38,7 +42,7 @@ export function ContactInfo() {
                 {value}
               </a>
             ) : (
-              (value ?? <span className="font-normal text-muted italic">To be added</span>)
+              (value ?? <span className="font-normal text-muted italic">{common("toBeAdded")}</span>)
             )}
           </dd>
         </div>

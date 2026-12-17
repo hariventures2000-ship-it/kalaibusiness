@@ -3,56 +3,88 @@
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useLenis } from "lenis/react";
-import { ArrowRight } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowRight, Menu, UserRound, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { businesses } from "@/data/businesses";
 import { navItems } from "@/data/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { useActiveScene } from "@/lib/use-active-scene";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { buttonClass } from "./ui/Button";
-import { Logo } from "./ui/Logo";
+import { Logo, LogoMark } from "./ui/Logo";
 import { SiteLink } from "./ui/SiteLink";
 
-/** Which nav item is current: the section on screen on the homepage, the route elsewhere. */
-function useActiveSection(pathname: string) {
-  const [visible, setVisible] = useState("home");
+/** The header docks below this many pixels of scrolling and undocks above the lower one, so it never flickers. */
+const DOCK_AT = 72;
+const UNDOCK_AT = 16;
 
-  useEffect(() => {
-    if (pathname !== "/") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries.find((item) => item.isIntersecting);
-        if (entry) setVisible(entry.target.id);
-      },
-      { rootMargin: "-45% 0px -54% 0px" },
-    );
-    navItems.forEach(({ section }) => {
-      const element = document.getElementById(section);
-      if (element) observer.observe(element);
-    });
-    return () => observer.disconnect();
-  }, [pathname]);
-
-  if (pathname === "/") return visible;
-  if (pathname.startsWith("/businesses")) return "businesses";
-  return pathname.slice(1);
-}
-
-export function Navbar() {
+/**
+ * Floating header. At the top of the homepage the menu spreads evenly across one row.
+ * Once you scroll, the same items glide sideways, still evenly spaced across each half, and the
+ * KALAI AGENCY name is drawn in from its first letter to the last in the exact centre.
+ * Everything moves horizontally only. Phones and tablets get a compact bar and a menu panel.
+ */
+export function Navbar({ isSignedIn }: { isSignedIn: boolean }) {
+  const t = useTranslations("navigation");
+  const common = useTranslations("common");
   const pathname = usePathname();
-  const active = useActiveSection(pathname);
+  const isHome = pathname === "/";
+  const scene = useActiveScene();
   const lenis = useLenis();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolledDown, setScrolledDown] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const brandRef = useRef<HTMLSpanElement>(null);
+  const [columns, setColumns] = useState<CSSProperties>({});
   const close = () => setOpen(false);
+  const docked = !isHome || scrolledDown;
+
+  const active = isHome ? scene : pathname.startsWith("/businesses") ? "businesses" : pathname.slice(1);
+  const account = isSignedIn
+    ? { href: "/dashboard", label: common("myAccount") }
+    : { href: "/login", label: common("signIn") };
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 24);
+    const update = () => setScrolledDown((was) => (was ? window.scrollY > UNDOCK_AT : window.scrollY > DOCK_AT));
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, []);
+
+  // Lets the hero hide its own large logo while this one is showing, so there is only ever one.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-nav-docked", docked);
+  }, [docked]);
+  useEffect(() => () => document.documentElement.removeAttribute("data-nav-docked"), []);
+
+  // Sizes the two sides so that, before docking, every gap between items is the same width.
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const measure = () => {
+      const width = (side: string) =>
+        [...bar.querySelectorAll<HTMLElement>(`[data-side="${side}"] [data-item]`)].reduce((sum, item) => sum + item.offsetWidth, 0);
+      const groups = bar.querySelectorAll(`[data-side] [data-item]`).length;
+      const [left, right] = [width("left"), width("right")];
+      const leftCount = bar.querySelectorAll(`[data-side="left"] [data-item]`).length;
+      const free = Math.max(0, (bar.clientWidth - left - right) / groups);
+      const leftShare = left + free * leftCount;
+      const rightShare = right + free * (groups - leftCount);
+      const total = leftShare + rightShare || 1;
+      setColumns({
+        "--left": `${((leftShare / total) * 2).toFixed(4)}fr`,
+        "--right": `${((rightShare / total) * 2).toFixed(4)}fr`,
+        "--brand": `${(brandRef.current?.offsetWidth ?? 0) + 32}px`,
+      } as CSSProperties);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    void document.fonts.ready.then(measure);
+    return () => observer.disconnect();
+  }, [t]);
 
   // While the menu is open the page behind it stays still and out of reach.
   useEffect(() => {
@@ -93,62 +125,123 @@ export function Navbar() {
     }
   }
 
+  // Every item takes an equal share of its side's spare width, so the gaps stay even before and after docking.
+  const slot = "flex shrink-0 grow justify-center";
+
+  const menu = (items: readonly (typeof navItems)[number][]) =>
+    items.map(({ href, label, section }) => {
+      const isActive = section === active;
+      return (
+        <li key={href} className={slot}>
+          <SiteLink
+            href={href}
+            data-item=""
+            aria-current={isActive ? (pathname === href ? "page" : "true") : undefined}
+            className={`group relative inline-flex min-h-11 items-center rounded-full px-1.5 text-[0.84rem] whitespace-nowrap transition-colors xl:px-3 xl:text-[0.92rem] xl:lang-ta:px-2 lang-ta:text-[0.74rem] xl:lang-ta:text-[0.8rem] ${
+              isActive ? "text-white" : "text-[#bcc1da] hover:text-white"
+            }`}
+          >
+            {t(label)}
+            <span
+              aria-hidden="true"
+              className={`absolute inset-x-1.5 bottom-1.5 h-0.5 origin-left rounded-full bg-linear-to-r from-violet to-cyan transition-transform duration-500 ease-out-soft xl:inset-x-3 ${
+                isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-40"
+              }`}
+            />
+          </SiteLink>
+        </li>
+      );
+    });
+
+  const brand = (
+    <SiteLink href="/" onClick={close} aria-label={common("home")} className="block rounded-full">
+      <Logo />
+    </SiteLink>
+  );
+
   return (
-    <header ref={headerRef} onKeyDown={handleKeys} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+    <header ref={headerRef} onKeyDown={handleKeys} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4 print:hidden">
       <div
-        className={`glass relative z-10 mx-auto flex max-w-[80rem] items-center justify-between gap-4 rounded-full py-2 pr-2 pl-4 text-white transition-colors duration-500 sm:pl-5 ${
-          scrolled || open ? "!bg-navy/75" : "!bg-navy/35"
+        className={`glass relative z-10 mx-auto max-w-[86rem] rounded-full px-2 py-2 text-white transition-[background-color,box-shadow] duration-[1100ms] ease-out-soft xl:px-3 ${
+          docked || open ? "!bg-navy/80 shadow-[0_18px_50px_-20px_rgb(3_5_20/0.9)]" : "!bg-navy/35"
         }`}
       >
-        <SiteLink href="/" onClick={close} aria-label="Kalai Agency, home" className="relative rounded-full">
-          <Logo />
-        </SiteLink>
+        {/* Wide screens: one straight row. */}
+        <nav
+          ref={barRef}
+          aria-label={t("main")}
+          style={columns}
+          className={`hidden items-center transition-[grid-template-columns] duration-[1100ms] ease-in-out-soft motion-reduce:transition-none lg:grid ${
+            docked ? "grid-cols-[1fr_var(--brand,14rem)_1fr]" : "grid-cols-[var(--left,3fr)_0px_var(--right,5fr)]"
+          }`}
+        >
+          <ul data-side="left" className="flex min-w-0 items-center justify-end">{menu(navItems.slice(0, 3))}</ul>
 
-        <nav aria-label="Main" className="relative hidden items-center lg:flex">
-          <ul className="flex items-center">
-            {navItems.map((item) => {
-              const isActive = item.section === active;
-              return (
-                <li key={item.href}>
-                  <SiteLink
-                    href={item.href}
-                    aria-current={isActive ? (pathname === item.href ? "page" : "true") : undefined}
-                    className={`group relative block rounded-full px-3 py-2.5 text-[0.94rem] whitespace-nowrap transition-colors xl:px-4 ${
-                      isActive ? "text-white" : "text-[#bcc1da] hover:text-white"
-                    }`}
-                  >
-                    {item.label}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-x-3 bottom-1 h-0.5 origin-left rounded-full bg-linear-to-r from-violet to-cyan transition-transform duration-400 ease-out-soft xl:inset-x-4 ${
-                        isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-40"
-                      }`}
-                    />
-                  </SiteLink>
-                </li>
-              );
-            })}
-          </ul>
-          <SiteLink href="/contact" className={buttonClass("primary", "ml-3 !min-h-11 !px-5 !py-2 !text-[0.94rem] whitespace-nowrap")}>
-            Get in Touch
-          </SiteLink>
+          <div className="flex justify-center overflow-hidden">
+            <span
+              ref={brandRef}
+              data-brand=""
+              aria-hidden={!docked}
+              inert={!docked}
+              // Docking: the name is revealed from "K" onwards while it glides right into the centre.
+              className={`shrink-0 px-2 transition-[opacity,translate,clip-path] ease-out-soft motion-reduce:transition-none ${
+                docked
+                  ? "translate-x-0 opacity-100 delay-300 duration-[1200ms] [clip-path:inset(0_0_0_0)]"
+                  : "pointer-events-none -translate-x-10 opacity-0 duration-500 [clip-path:inset(0_100%_0_0)]"
+              }`}
+            >
+              <SiteLink href="/" aria-label={common("home")} className="flex items-center gap-2.5 rounded-full">
+                <LogoMark className="size-9" />
+                {/* Small laptops keep just the mark, so the menu still fits on one line. */}
+                <span className="display hidden text-[0.95rem] whitespace-nowrap tracking-normal min-[73.75rem]:inline">KALAI AGENCY</span>
+              </SiteLink>
+            </span>
+          </div>
+
+          <div data-side="right" className="flex min-w-0 items-center justify-start">
+            {/* Three items, so it takes three shares of the spare width. */}
+            <ul className="flex shrink-0 grow-3 items-center">
+              {menu(navItems.slice(3))}
+            </ul>
+            <div className={slot}>
+              <div data-item="" className="px-1">
+                <LanguageSwitch compact />
+              </div>
+            </div>
+            <div className={slot}>
+              <SiteLink
+                href={account.href}
+                data-item=""
+                className={buttonClass("primary", "!min-h-10 !px-3 !py-2 !text-[0.84rem] xl:!px-4 xl:lang-ta:!px-3 whitespace-nowrap xl:!text-[0.92rem] lang-ta:!text-[0.74rem] xl:lang-ta:!text-[0.82rem]")}
+              >
+                {account.label}
+              </SiteLink>
+            </div>
+          </div>
         </nav>
 
-        <button
-          ref={toggleRef}
-          type="button"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((value) => !value)}
-          className="relative grid size-11 place-items-center rounded-full bg-white/10 lg:hidden"
-        >
-          <span aria-hidden="true" className="relative block h-3.5 w-5">
-            <span className={`absolute inset-x-0 top-0 h-0.5 rounded bg-white transition duration-300 ${open ? "translate-y-1.5 rotate-45" : ""}`} />
-            <span className={`absolute inset-x-0 top-1.5 h-0.5 rounded bg-white transition duration-200 ${open ? "opacity-0" : ""}`} />
-            <span className={`absolute inset-x-0 top-3 h-0.5 rounded bg-white transition duration-300 ${open ? "-translate-y-1.5 -rotate-45" : ""}`} />
-          </span>
-        </button>
+        {/* Phones and tablets: logo, language, and the menu button. */}
+        <div className="flex items-center justify-between gap-2 lg:hidden">
+          <div className="pl-2">{brand}</div>
+          <div className="flex items-center gap-1">
+            {/* The narrowest phones switch language inside the menu instead. */}
+            <div className="max-[23.75rem]:hidden">
+              <LanguageSwitch compact />
+            </div>
+            <button
+              ref={toggleRef}
+              type="button"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? t("closeMenu") : t("openMenu")}
+              onClick={() => setOpen((value) => !value)}
+              className="relative grid size-11 place-items-center rounded-full bg-white/10"
+            >
+              <Menu aria-hidden="true" className={`absolute size-5 transition-opacity duration-200 ${open ? "opacity-0" : ""}`} />
+              <X aria-hidden="true" className={`absolute size-5 transition-opacity duration-200 ${open ? "" : "opacity-0"}`} />
+            </button>
+          </div>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -164,31 +257,32 @@ export function Navbar() {
             <div aria-hidden="true" className="absolute inset-0 bg-ink/70 backdrop-blur-sm" onClick={close} />
             <m.nav
               id="mobile-menu"
-              aria-label="Mobile"
+              aria-label={t("mobile")}
               data-lenis-prevent=""
-              initial={{ y: -28 }}
-              animate={{ y: 0 }}
-              exit={{ y: -20 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-x-3 top-[5.25rem] max-h-[calc(100dvh-6.25rem)] overflow-y-auto overscroll-contain rounded-3xl border border-white/15 bg-navy/95 p-5 sm:inset-x-5"
+              initial={{ opacity: 0.6, y: -16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-x-3 top-[5.25rem] mx-auto max-h-[calc(100dvh-6.25rem)] max-w-[40rem] overflow-y-auto overscroll-contain rounded-3xl border border-white/15 bg-navy/95 p-5 sm:inset-x-5"
             >
-              <ul>
+              <LanguageSwitch onSwitch={close} />
+              <ul className="mt-2">
                 {navItems.map((item, index) => (
                   <m.li
                     key={item.href}
-                    initial={{ opacity: 0, x: -18 }}
+                    initial={{ opacity: 0, x: -14 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.06 + index * 0.045, duration: 0.4 }}
+                    transition={{ delay: 0.05 + index * 0.04, duration: 0.35 }}
                   >
                     <SiteLink
                       href={item.href}
                       onClick={close}
                       aria-current={item.section === active ? "true" : undefined}
-                      className={`card-title flex min-h-13 items-center justify-between border-b border-white/10 text-xl ${
+                      className={`card-title flex min-h-13 items-center border-b border-white/10 text-xl ${
                         item.section === active ? "text-cyan" : "text-white"
                       }`}
                     >
-                      {item.label}
+                      {t(item.label)}
                     </SiteLink>
                   </m.li>
                 ))}
@@ -203,9 +297,14 @@ export function Navbar() {
                   </li>
                 ))}
               </ul>
-              <SiteLink href="/contact" onClick={close} className={buttonClass("primary", "mt-4 w-full")}>
-                Get in Touch <ArrowRight aria-hidden="true" className="size-4" />
-              </SiteLink>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <SiteLink href={account.href} onClick={close} className={buttonClass("primary")}>
+                  <UserRound aria-hidden="true" className="size-4" /> {account.label}
+                </SiteLink>
+                <SiteLink href="/contact" onClick={close} className={buttonClass("glass")}>
+                  {common("getInTouch")} <ArrowRight aria-hidden="true" className="size-4" />
+                </SiteLink>
+              </div>
             </m.nav>
           </m.div>
         )}

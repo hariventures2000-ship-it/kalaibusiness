@@ -1,10 +1,34 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import createIntlMiddleware from "next-intl/middleware";
+import { NextRequest } from "next/server";
+import { routing } from "./i18n/routing";
+import { isSupabaseConfigured, sessionCookieOptions, supabaseAnonKey, supabaseUrl } from "./lib/supabase/config";
 
-/** Issues a fresh nonce per page view and attaches a strict Content-Security-Policy. */
-export function proxy(request: NextRequest) {
+const handleLocale = createIntlMiddleware(routing);
+
+/** Runs before every page: refreshes the session, picks the language, and sets the security policy. */
+export async function proxy(request: NextRequest) {
+  const refreshed: { name: string; value: string; options: CookieOptions }[] = [];
+
+  if (isSupabaseConfigured && request.cookies.getAll().some(({ name }) => name.startsWith("sb-"))) {
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookieOptions: sessionCookieOptions,
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (list) => {
+          list.forEach(({ name, value }) => request.cookies.set(name, value));
+          refreshed.push(...list);
+        },
+      },
+    });
+    // Renews an expiring session. Pages still check access themselves.
+    await supabase.auth.getClaims().catch(() => null);
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV === "development";
   const isHttps = (request.headers.get("x-forwarded-proto") ?? request.nextUrl.protocol).startsWith("https");
+  const supabaseOrigin = isSupabaseConfigured ? ` ${new URL(supabaseUrl).origin}` : "";
 
   const csp = [
     "default-src 'self'",
@@ -13,34 +37,33 @@ export function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     `style-src-elem 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     "style-src-attr 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // Google profile pictures come from googleusercontent.com.
+    `img-src 'self' data: blob:${supabaseOrigin}${isSupabaseConfigured ? " https://*.googleusercontent.com" : ""}`,
     "font-src 'self'",
     `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
     "frame-src https://www.google.com https://maps.google.com",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    // "Continue with Google" leaves through Supabase.
+    `form-action 'self'${supabaseOrigin} https://accounts.google.com`,
     "frame-ancestors 'none'",
     ...(isHttps ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
+  // Lets the account layout send people back to the page they asked for after signing in.
+  headers.set("x-path", request.nextUrl.pathname.replace(/^\/(en|ta)(?=\/|$)/, "") || "/");
   headers.set("Content-Security-Policy", csp);
+  // English is the default for everyone; only the visitor's own choice (a cookie) changes it.
+  headers.delete("accept-language");
 
-  const response = NextResponse.next({ request: { headers } });
+  const response = handleLocale(new NextRequest(request.url, { headers }));
+  refreshed.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
   response.headers.set("Content-Security-Policy", csp);
   return response;
 }
 
 export const config = {
-  matcher: [
-    {
-      source: "/((?!api|_next/static|_next/image|icon.svg|robots.txt|sitemap.xml).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
-  ],
+  matcher: ["/((?!api|auth/|_next|opengraph-image|.*\\..*).*)"],
 };

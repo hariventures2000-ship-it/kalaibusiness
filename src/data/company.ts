@@ -1,8 +1,9 @@
 /**
- * Company details shown across the whole site.
+ * Fallback company details, used until Supabase is connected or a setting is filled in.
+ * Once it is, edit these in the admin site under Settings instead.
  *
- * Every `null` below is waiting for a real value. While a value is null the site
- * shows a clear "to be added" note instead of a broken link or invented detail.
+ * While a value is null the site shows a clear "to be added" note instead of a broken
+ * link or invented detail.
  */
 export interface CompanyDetails {
   name: string;
@@ -37,25 +38,21 @@ export const company: CompanyDetails = {
 
 const digits = (value: string) => value.replace(/\D/g, "");
 
-export const telHref = company.phone ? `tel:+${digits(company.phone)}` : null;
-export const mailHref = company.email ? `mailto:${company.email}` : null;
-export const whatsappHref = company.whatsapp
-  ? `https://wa.me/${digits(company.whatsapp)}?text=${encodeURIComponent("Hello Kalai Agency, I have an enquiry.")}`
-  : null;
-
-// The address alone: adding the company name can make Google match a different place.
-const mapQuery = company.coordinates
-  ? `${company.coordinates.lat},${company.coordinates.lng}`
-  : company.address;
-
-const embedKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY;
-
-export const mapEmbedSrc = !mapQuery
-  ? null
-  : embedKey
-    ? `https://www.google.com/maps/embed/v1/place?key=${embedKey}&q=${encodeURIComponent(mapQuery)}`
-    : `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=16&output=embed`;
-
-export const directionsHref = mapQuery
-  ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`
-  : null;
+/** Every link that can be built from the details; null where the detail is missing. */
+export function companyLinks({ phone, email, whatsapp, coordinates, address }: CompanyDetails) {
+  // The address alone: adding the company name can make Google match a different place.
+  const mapQuery = coordinates ? `${coordinates.lat},${coordinates.lng}` : address;
+  const query = mapQuery && encodeURIComponent(mapQuery);
+  const embedKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY;
+  return {
+    tel: phone ? `tel:+${digits(phone)}` : null,
+    mail: email ? `mailto:${email}` : null,
+    whatsapp: whatsapp ? `https://wa.me/${digits(whatsapp)}` : null,
+    directions: query ? `https://www.google.com/maps/dir/?api=1&destination=${query}` : null,
+    mapEmbed: !query
+      ? null
+      : embedKey
+        ? `https://www.google.com/maps/embed/v1/place?key=${embedKey}&q=${query}`
+        : `https://www.google.com/maps?q=${query}&z=16&output=embed`,
+  };
+}

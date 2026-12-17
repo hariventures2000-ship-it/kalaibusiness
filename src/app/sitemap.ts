@@ -1,8 +1,12 @@
 import type { MetadataRoute } from "next";
 import { businesses } from "@/data/businesses";
-import { siteUrl } from "@/lib/seo";
+import { routing } from "@/i18n/routing";
+import { languageAlternates, siteUrl } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = ["/", "/about", ...businesses.map(({ href }) => href), "/contact", "/privacy-policy", "/terms"];
-  return paths.map((path) => ({ url: `${siteUrl}${path}` }));
+  return paths.flatMap((path) => {
+    const languages = Object.fromEntries(Object.entries(languageAlternates(path)).map(([code, url]) => [code, siteUrl + url]));
+    return routing.locales.map((locale) => ({ url: languages[locale], alternates: { languages } }));
+  });
 }

@@ -1,10 +1,12 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Children, useRef, type ReactNode } from "react";
 
 /** Swipeable row of cards with previous and next buttons. */
 export function ReviewCarousel({ children, label }: { children: ReactNode; label: string }) {
+  const t = useTranslations("reviews");
   const track = useRef<HTMLUListElement>(null);
 
   function move(direction: 1 | -1) {
@@ -35,10 +37,10 @@ export function ReviewCarousel({ children, label }: { children: ReactNode; label
         ))}
       </ul>
       <div className="mt-5 flex gap-3">
-        <button type="button" onClick={() => move(-1)} aria-label="Previous review" className={arrow}>
+        <button type="button" onClick={() => move(-1)} aria-label={t("previous")} className={arrow}>
           <ArrowLeft aria-hidden="true" className="size-5" />
         </button>
-        <button type="button" onClick={() => move(1)} aria-label="Next review" className={arrow}>
+        <button type="button" onClick={() => move(1)} aria-label={t("next")} className={arrow}>
           <ArrowRight aria-hidden="true" className="size-5" />
         </button>
       </div>

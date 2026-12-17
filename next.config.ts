@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
 
 // The Content-Security-Policy needs a per-request nonce, so it is set in src/proxy.ts.
 const securityHeaders = [
@@ -12,18 +15,31 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  images: { formats: ["image/avif", "image/webp"] },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    // Public vehicle and product photos only. Private files are never served through the optimizer.
+    remotePatterns: supabaseHost
+      ? [{
+          protocol: supabaseHost.protocol === "http:" ? "http" : "https",
+          hostname: supabaseHost.hostname,
+          port: supabaseHost.port,
+          pathname: "/storage/v1/object/public/media/**",
+        }]
+      : [],
+  },
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
   async redirects() {
-    return [{ source: "/businesses", destination: "/#businesses", permanent: false }];
+    return [{ source: "/businesses", destination: "/en#businesses", permanent: false }];
   },
   turbopack: {
+    root: process.cwd(),
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
     },
   },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin("./src/i18n/request.ts")(nextConfig);

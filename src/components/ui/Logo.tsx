@@ -9,11 +9,19 @@ export function LogoMark({ className = "size-9" }: { className?: string }) {
   );
 }
 
-export function Logo() {
+export function Logo({ large = false }: { large?: boolean }) {
+  if (large) {
+    return (
+      <span className="flex items-center gap-4">
+        <LogoMark className="size-[clamp(3rem,7svh,4.5rem)]" />
+        <span className="display text-[clamp(1.4rem,3.6svh,2.1rem)] whitespace-nowrap tracking-normal">KALAI AGENCY</span>
+      </span>
+    );
+  }
   return (
-    <span className="flex items-center gap-2.5">
-      <LogoMark />
-      <span className="display text-[0.95rem] whitespace-nowrap tracking-normal">KALAI AGENCY</span>
+    <span className="flex items-center gap-2 sm:gap-2.5">
+      <LogoMark className="size-8 sm:size-9" />
+      <span className="display text-[clamp(0.8rem,3.9vw,0.95rem)] whitespace-nowrap tracking-normal">KALAI AGENCY</span>
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import { Reveal } from "./Reveal";
+import { SplitText } from "./SplitText";
 
 interface SectionHeadingProps {
   title: string;
@@ -9,11 +10,15 @@ interface SectionHeadingProps {
 
 export function SectionHeading({ title, text, id, className = "" }: SectionHeadingProps) {
   return (
-    <Reveal className={`max-w-3xl ${className}`}>
+    <div className={`max-w-3xl ${className}`}>
       <h2 id={id} className="section-title">
-        {title}
+        <SplitText text={title} />
       </h2>
-      {text && <p className="mt-4 max-w-[46ch] text-lg text-muted sm:text-xl">{text}</p>}
-    </Reveal>
+      {text && (
+        <Reveal delay={0.15}>
+          <p className="mt-4 max-w-[46ch] text-lg text-muted sm:text-xl">{text}</p>
+        </Reveal>
+      )}
+    </div>
   );
 }

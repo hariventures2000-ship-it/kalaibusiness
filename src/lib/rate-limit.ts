@@ -1,28 +1,41 @@
 import "server-only";
+import { createHash } from "node:crypto";
+import { headers } from "next/headers";
+import { createServiceClient } from "./supabase/server";
 
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const MAX_TRACKED_CLIENTS = 5000;
+const memory = new Map<string, number[]>();
 
-const hits = new Map<string, number[]>();
+function takeFromMemory(key: string, max: number, windowSeconds: number): boolean {
+  const now = Date.now();
+  const recent = (memory.get(key) ?? []).filter((time) => now - time < windowSeconds * 1000);
+  if (recent.length >= max) return false;
+  memory.delete(key);
+  memory.set(key, [...recent, now]);
+  if (memory.size > 5000) memory.delete(memory.keys().next().value!);
+  return true;
+}
+
+/** The right-most forwarded address is the one added by the closest proxy; earlier ones can be forged. */
+async function visitorAddress(): Promise<string> {
+  return (await headers()).get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
+}
+
+/** Addresses and emails are stored only as keyed hashes. */
+const hash = (value: string) =>
+  createHash("sha256").update(`${process.env.SUPABASE_SERVICE_ROLE_KEY ?? "local"}:${value}`).digest("hex").slice(0, 32);
 
 /**
- * Sliding-window limit held in this server's memory. With several server instances
- * each keeps its own count; move this to a shared store such as Redis at that scale.
+ * Counts one attempt by this visitor and says whether it is allowed. Shared through the
+ * database when the service key is set, otherwise kept in this server's memory.
+ * Pass a subject, such as an email address, to count by that instead of by visitor.
  */
-export function isRateLimited(client: string, now = Date.now()): boolean {
-  const recent = (hits.get(client) ?? []).filter((time) => now - time < WINDOW_MS);
-  if (recent.length >= MAX_PER_WINDOW) {
-    hits.set(client, recent);
-    return true;
+export async function takeRateLimit(action: string, max: number, windowSeconds: number, subject?: string): Promise<boolean> {
+  const key = `${action}:${hash(subject ?? (await visitorAddress()))}`;
+  const service = createServiceClient();
+  if (service) {
+    const { data, error } = await service.rpc("take_rate_limit", { p_key: key, p_max: max, p_window_seconds: windowSeconds });
+    if (!error) return data === true;
+    console.error("[rate-limit] Falling back to memory:", error.message);
   }
-  recent.push(now);
-  hits.delete(client);
-  hits.set(client, recent);
-
-  if (hits.size > MAX_TRACKED_CLIENTS) {
-    const oldest = hits.keys().next().value;
-    if (oldest !== undefined) hits.delete(oldest);
-  }
-  return false;
+  return takeFromMemory(key, max, windowSeconds);
 }

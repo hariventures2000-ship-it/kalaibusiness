@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tamil words are longer and their letters taller, so some sizes need their own value. */
+@custom-variant lang-ta (&:lang(ta));
+
 @theme {
   --color-ink: #0a0d1f;
   --color-navy: #10152c;
@@ -9,8 +12,9 @@
   --color-cyan: #38d9f8;
   --color-mist: #f0f0fa;
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), var(--font-tamil), ui-sans-serif, system-ui, sans-serif;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Semantic colours. "inline" lets them follow .on-light sections and each business's accent. */
@@ -50,6 +54,22 @@
     background: var(--color-ink);
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
+  }
+
+  /* Homepage scenes fill the screen, so a jump lands on their top edge, behind the header. */
+  html:has([data-scenes]) {
+    scroll-padding-top: 0;
+  }
+
+  /* Touch screens settle on a nearby scene but never trap the scroll. */
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    html:has([data-scenes]) {
+      scroll-snap-type: y proximity;
+    }
+
+    [data-scenes] [data-scene] {
+      scroll-snap-align: start;
+    }
   }
 
   body {
@@ -121,6 +141,27 @@
     font-weight: 680;
     line-height: 1.2;
     letter-spacing: -0.01em;
+  }
+
+  .display:lang(ta),
+  .section-title:lang(ta),
+  .card-title:lang(ta) {
+    line-height: 1.3;
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+  }
+
+  .section-title:lang(ta) {
+    font-size: clamp(1.5rem, 1.05rem + 2.1vw, 2.75rem);
+  }
+
+  /* A homepage section sized as its own screen; longer content simply grows. */
+  [data-scenes] .scene {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100svh;
+    padding-top: max(6.5rem, 12svh) !important;
   }
 
   /* Frosted panel with a light-catching edge that is brighter at the top left. */
@@ -325,4 +366,43 @@
   .on-light .glass {
     background: #fff;
   }
+}
+
+/* Printed booking summary: dark text on white, without the decoration. */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .print-sheet {
+    --fg: #000;
+    --fg-muted: #444;
+    --line: #bbb;
+    color: #000;
+  }
+
+  .print-sheet .glass {
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 0.75rem 0;
+  }
+
+  .print-sheet .glass::before {
+    display: none;
+  }
+
+  .print-sheet * {
+    color: #000 !important;
+  }
+}
+
+/* Only one logo at a time: the hero's steps aside while the header shows its own. */
+.hero-brand > * {
+  transition: opacity 0.9s var(--ease-out-soft), translate 0.9s var(--ease-out-soft);
+}
+[data-nav-docked] .hero-brand > * {
+  opacity: 0;
+  translate: -1.5rem 0;
 }

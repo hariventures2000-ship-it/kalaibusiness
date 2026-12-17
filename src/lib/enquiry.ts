@@ -13,7 +13,8 @@ export const fieldLimits = { name: 80, email: 254, phone: 24, business: 32, subj
 
 export type EnquiryField = keyof typeof fieldLimits;
 export type Enquiry = Record<EnquiryField, string>;
-export type EnquiryErrors = Partial<Record<EnquiryField, string>>;
+export type EnquiryError = EnquiryField | "tooLong";
+export type EnquiryErrors = Partial<Record<EnquiryField, EnquiryError>>;
 
 export const enquiryFields = Object.keys(fieldLimits) as EnquiryField[];
 
@@ -38,31 +39,24 @@ export function normaliseEnquiry(input: Record<string, unknown>): Enquiry {
   return result;
 }
 
-const EMAIL = /^[^\s@<>(),;:"[\]\\]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
-const PHONE = /^\+?[\d\s().-]+$/;
+export const EMAIL = /^[^\s@<>(),;:"[\]\\]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 
+export function isPhone(value: string): boolean {
+  const digits = value.replace(/\D/g, "").length;
+  return /^\+?[0-9 ().-]{7,24}$/.test(value) && digits >= 7 && digits <= 15;
+}
+
+/** Each problem is a key in the "errors" dictionary, so it can be shown in either language. */
 export function validateEnquiry(values: Enquiry): EnquiryErrors {
   const errors: EnquiryErrors = {};
-
-  if (values.name.length < 2) errors.name = "Enter your full name.";
-
-  if (!values.email) errors.email = "Enter your email address.";
-  else if (!EMAIL.test(values.email)) errors.email = "Enter a valid email, like name@example.com.";
-
-  const digitCount = values.phone.replace(/\D/g, "").length;
-  if (!values.phone) errors.phone = "Enter your phone number.";
-  else if (!PHONE.test(values.phone) || digitCount < 7 || digitCount > 15)
-    errors.phone = "Enter a valid phone number with 7 to 15 digits.";
-
-  if (!enquiryTopics.some((topic) => topic.value === values.business))
-    errors.business = "Choose which business this is about.";
-
-  if (values.subject.length < 3) errors.subject = "Add a short subject.";
-  if (values.message.length < 10) errors.message = "Tell us a little more, at least 10 characters.";
-
+  if (values.name.length < 2) errors.name = "name";
+  if (!EMAIL.test(values.email)) errors.email = "email";
+  if (!isPhone(values.phone)) errors.phone = "phone";
+  if (!enquiryTopics.some((topic) => topic.value === values.business)) errors.business = "business";
+  if (values.subject.length < 3) errors.subject = "subject";
+  if (values.message.length < 10) errors.message = "message";
   for (const field of enquiryFields) {
-    if (!errors[field] && values[field].length > fieldLimits[field])
-      errors[field] = `Keep this under ${fieldLimits[field]} characters.`;
+    if (!errors[field] && values[field].length > fieldLimits[field]) errors[field] = "tooLong";
   }
   return errors;
 }

@@ -1,7 +1,9 @@
 import type { NextRequest } from "next/server";
-import { normaliseEnquiry, validateEnquiry, type EnquiryErrors } from "@/lib/enquiry";
+import { getAccount } from "@/lib/auth";
+import { normaliseEnquiry, validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/enquiry";
 import { isMailConfigured, sendEnquiryEmail } from "@/lib/mailer";
-import { isRateLimited } from "@/lib/rate-limit";
+import { takeRateLimit } from "@/lib/rate-limit";
+import { createServiceClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -11,7 +13,8 @@ const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 /** Sends in progress or recently completed, so a retried request is never emailed twice. */
 const submissions = new Map<string, Promise<void>>();
 
-function reply(status: number, body: { ok: boolean; message?: string; errors?: EnquiryErrors }) {
+/** "code" and the field errors are keys in the "errors" dictionary. */
+function reply(status: number, body: { ok: boolean; code?: string; errors?: EnquiryErrors }) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
@@ -45,19 +48,43 @@ async function readLimitedBody(request: NextRequest): Promise<string | null> {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-function clientAddress(request: NextRequest): string {
-  // The right-most entry is the one added by the closest proxy; earlier ones can be forged.
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
-  return forwarded || "unknown";
+/** Stores the enquiry for the dashboards. Returns false when the database is not connected. */
+async function saveEnquiry(enquiry: Enquiry, isQuotation: boolean, submissionId: string | null): Promise<boolean> {
+  const service = createServiceClient();
+  if (!service) return false;
+  const account = await getAccount();
+  const { business, ...details } = enquiry;
+  const { error } = await service.from("customer_enquiries").insert({
+    ...details,
+    business_slug: business === "general" ? null : business,
+    kind: isQuotation ? "quotation" : "enquiry",
+    customer_id: account?.profile.status === "active" ? account.profile.id : null,
+    submission_id: submissionId,
+  });
+  // 23505: the same submission was already stored, so a retry has nothing left to do.
+  if (error && error.code !== "23505") throw new Error(error.message);
+  return true;
+}
+
+/** Succeeds when at least one channel, the database or the inbox, has accepted the enquiry. */
+async function deliver(enquiry: Enquiry, isQuotation: boolean, submissionId: string | null): Promise<void> {
+  const results = await Promise.allSettled([
+    saveEnquiry(enquiry, isQuotation, submissionId),
+    isMailConfigured() ? sendEnquiryEmail(enquiry, isQuotation).then(() => true) : Promise.resolve(false),
+  ]);
+  for (const result of results) {
+    // Log the cause only, never the customer's details.
+    if (result.status === "rejected") console.error("[contact] Delivery problem:", (result.reason as Error)?.message ?? "unknown");
+  }
+  if (!results.some((result) => result.status === "fulfilled" && result.value)) throw new Error("not delivered");
 }
 
 export async function POST(request: NextRequest) {
-  if (!isSameOrigin(request)) return reply(403, { ok: false, message: "This request was not allowed." });
-  if (!request.headers.get("content-type")?.startsWith("application/json"))
-    return reply(415, { ok: false, message: "Please use the enquiry form on our website." });
+  if (!isSameOrigin(request)) return reply(403, { ok: false, code: "NOT_ALLOWED" });
+  if (!request.headers.get("content-type")?.startsWith("application/json")) return reply(415, { ok: false, code: "GENERIC" });
 
   const raw = await readLimitedBody(request);
-  if (raw === null) return reply(413, { ok: false, message: "Your message is too long." });
+  if (raw === null) return reply(413, { ok: false, code: "TOO_LONG" });
 
   let body: Record<string, unknown>;
   try {
@@ -65,33 +92,28 @@ export async function POST(request: NextRequest) {
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error("not an object");
     body = parsed as Record<string, unknown>;
   } catch {
-    return reply(400, { ok: false, message: "We couldn't read that enquiry. Please try again." });
+    return reply(400, { ok: false, code: "GENERIC" });
   }
 
   // Hidden field that people never see; only automated form fillers complete it.
-  if (body.website) return reply(400, { ok: false, message: "We couldn't accept that enquiry." });
+  if (body.website) return reply(400, { ok: false, code: "GENERIC" });
 
   const enquiry = normaliseEnquiry(body);
   const errors = validateEnquiry(enquiry);
-  if (Object.keys(errors).length > 0)
-    return reply(422, { ok: false, message: "Please check the highlighted fields.", errors });
+  if (Object.keys(errors).length > 0) return reply(422, { ok: false, code: "CHECK_FIELDS", errors });
 
-  if (!isMailConfigured()) {
-    console.error("[contact] Enquiry not sent: SMTP_* and CONTACT_TO_EMAIL are not set. See .env.example.");
-    return reply(503, {
-      ok: false,
-      message: "Online enquiries aren't available right now, so your message was not sent. Please contact us directly.",
-    });
+  if (!isMailConfigured() && !createServiceClient()) {
+    console.error("[contact] Enquiry not sent: set the SMTP_* values or SUPABASE_SERVICE_ROLE_KEY. See .env.example.");
+    return reply(503, { ok: false, code: "ENQUIRIES_OFF" });
   }
 
   const id = typeof body.submissionId === "string" && /^[\w-]{16,64}$/.test(body.submissionId) ? body.submissionId : null;
   let sending = id ? submissions.get(id) : undefined;
 
   if (!sending) {
-    if (isRateLimited(clientAddress(request)))
-      return reply(429, { ok: false, message: "You've sent several enquiries already. Please wait a few minutes and try again." });
+    if (!(await takeRateLimit("enquiry", 5, 600))) return reply(429, { ok: false, code: "RATE_LIMITED" });
 
-    sending = sendEnquiryEmail(enquiry);
+    sending = deliver(enquiry, body.kind === "quotation", id);
     if (id) {
       submissions.set(id, sending);
       const forget = () => void submissions.delete(id);
@@ -103,9 +125,7 @@ export async function POST(request: NextRequest) {
   try {
     await sending;
     return reply(200, { ok: true });
-  } catch (error) {
-    // Log the cause only, never the customer's details.
-    console.error("[contact] Mail server error:", error instanceof Error ? error.message : "unknown");
-    return reply(502, { ok: false, message: "Your message could not be sent. Please try again in a moment." });
+  } catch {
+    return reply(502, { ok: false, code: "SEND_FAILED" });
   }
 }

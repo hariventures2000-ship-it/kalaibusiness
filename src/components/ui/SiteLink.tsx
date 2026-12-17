@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useLenis } from "lenis/react";
 import type { ComponentProps, MouseEvent } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
 
 type SiteLinkProps = Omit<ComponentProps<typeof Link>, "href"> & { href: string };
 
@@ -25,7 +24,7 @@ export function SiteLink({ href, onClick, ...props }: SiteLinkProps) {
     if (hash && !target) return;
 
     event.preventDefault();
-    window.history.pushState(null, "", href);
+    window.history.pushState(null, "", event.currentTarget.href);
     // Next frame, so a menu that is closing has released the page before it scrolls.
     requestAnimationFrame(() => {
       if (lenis) lenis.scrollTo(target ?? 0);

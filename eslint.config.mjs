@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The admin site is a separate app with its own checks.
+    "admin/**",
   ]),
 ]);
 

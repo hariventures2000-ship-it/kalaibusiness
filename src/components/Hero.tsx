@@ -3,16 +3,17 @@
 import { useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 import * as m from "motion/react-m";
 import { ArrowRight, Pause, Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { businesses } from "@/data/businesses";
 import { ButtonLink } from "./ui/Button";
+import { Logo } from "./ui/Logo";
 import { SiteLink } from "./ui/SiteLink";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const ROTATE_EVERY_MS = 5000;
 const EASE = [0.22, 1, 0.36, 1] as const;
-const headline = ["Three", "businesses.", "One vision.", "Infinite", "possibilities."];
 
 /** Moves its children with the mouse. A larger depth moves further, so it reads as closer. */
 function Layer({ x, y, depth, className, children }: {
@@ -32,6 +33,9 @@ function Layer({ x, y, depth, className, children }: {
 }
 
 export function Hero() {
+  const t = useTranslations("hero");
+  const text = useTranslations("business");
+  const headline = t.raw("headline") as string[];
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -68,10 +72,11 @@ export function Hero() {
   return (
     <section
       id="home"
+      data-scene=""
       tabIndex={-1}
       aria-labelledby="hero-title"
       onPointerMove={handlePointer}
-      className="relative isolate flex min-h-svh flex-col justify-center overflow-hidden bg-ink pt-24 pb-10 sm:pt-28 lg:pb-16"
+      className="relative isolate flex min-h-svh flex-col justify-center overflow-hidden bg-ink pt-26 pb-10 sm:pt-28 lg:pt-26 lg:pb-16"
       style={{ "--accent": current.accent } as CSSProperties}
     >
       {/* Atmosphere: the whole scene is lit by the business in focus. */}
@@ -92,24 +97,36 @@ export function Hero() {
       </div>
 
       <div className="container-page grid gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto] lg:items-center lg:gap-y-8 xl:gap-x-14">
-        <h1
-          id="hero-title"
-          className="display text-[clamp(1.7rem,8.9vw,4.4rem)] uppercase lg:self-end lg:text-[clamp(2.4rem,min(4.3vw,8.2svh),3.9rem)]"
-        >
-          {headline.map((line, index) => (
-            <span key={line} className="-my-[0.06em] block overflow-hidden py-[0.06em]">
-              <m.span
-                className="block transition-colors duration-700"
-                style={index > 2 ? { color: "var(--accent)" } : undefined}
-                initial={{ y: "112%" }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.95, delay: 0.1 + index * 0.085, ease: EASE }}
-              >
-                {line}{" "}
-              </m.span>
-            </span>
-          ))}
-        </h1>
+        <div className="lg:self-end">
+          {/* Wide screens only: phones show the logo in the header. Fades out sideways when the header shows its own. */}
+          <m.div
+            aria-hidden="true"
+            className="hero-brand mb-6 hidden lg:block"
+            initial={{ opacity: 0, x: -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, ease: EASE }}
+          >
+            <Logo large />
+          </m.div>
+          <h1
+            id="hero-title"
+            className="display text-[clamp(1.7rem,8.9vw,4.4rem)] uppercase lg:text-[clamp(2.2rem,min(4.3vw,6.4svh),3.9rem)] lang-ta:text-[clamp(1.6rem,8vw,3.8rem)] lg:lang-ta:text-[clamp(1.7rem,min(3.7vw,4.6svh),3.1rem)]"
+          >
+            {headline.map((line, index) => (
+              <span key={line} className="-my-[0.06em] block overflow-hidden py-[0.06em] lang-ta:-my-[0.12em] lang-ta:py-[0.2em]">
+                <m.span
+                  className="block transition-colors duration-700"
+                  style={index > 2 ? { color: "var(--accent)" } : undefined}
+                  initial={{ y: "112%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.95, delay: 0.1 + index * 0.085, ease: EASE }}
+                >
+                  {line}{" "}
+                </m.span>
+              </span>
+            ))}
+          </h1>
+        </div>
 
         <m.div
           className="relative lg:col-start-2 lg:row-span-2 lg:row-start-1"
@@ -121,11 +138,11 @@ export function Hero() {
         >
           <div style={{ perspective: 1500 }}>
             <m.ul
-              aria-label="Our three businesses"
+              aria-label={t("panes")}
               className="flex h-[17rem] gap-2 sm:h-[24rem] sm:gap-3 lg:h-[clamp(25rem,66svh,40rem)]"
               style={{ rotateX, rotateY }}
             >
-              {businesses.map(({ slug, name, href, sector, icon: Icon, accent, paneImage }, index) => {
+              {businesses.map(({ slug, name, href, icon: Icon, accent, paneImage }, index) => {
                 const isActive = index === active;
                 return (
                   <li
@@ -158,7 +175,7 @@ export function Hero() {
                     <button
                       type="button"
                       aria-pressed={isActive}
-                      aria-label={`Show ${name}`}
+                      aria-label={t("show", { name })}
                       onClick={() => choose(index)}
                       onPointerEnter={(event) => event.pointerType === "mouse" && setActive(index)}
                       className="absolute inset-0 rounded-[inherit] focus-visible:outline-offset-[-4px]"
@@ -171,12 +188,12 @@ export function Hero() {
                     >
                       <Icon aria-hidden="true" className="size-6 text-accent sm:size-8" />
                       <p className="card-title mt-2 text-lg sm:text-2xl">{name}</p>
-                      <p className="text-sm text-white/85 sm:text-base">{sector}</p>
+                      <p className="text-sm text-white/85 sm:text-base">{text(`${slug}.sector`)}</p>
                       <SiteLink
                         href={href}
                         className="pointer-events-auto mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline-offset-4 hover:underline"
                       >
-                        Explore <span className="sr-only">{name}</span>
+                        {t("open")} <span className="sr-only">{name}</span>
                         <ArrowRight aria-hidden="true" className="size-4" />
                       </SiteLink>
                     </div>
@@ -221,7 +238,7 @@ export function Hero() {
             <button
               type="button"
               onClick={() => setPlaying((value) => !value)}
-              aria-label={playing ? "Pause the rotating showcase" : "Play the rotating showcase"}
+              aria-label={playing ? t("pause") : t("play")}
               className="absolute top-3 right-3 z-10 grid size-11 place-items-center rounded-full bg-ink/60 text-white backdrop-blur-md transition hover:bg-ink/85 lg:top-auto lg:-right-1 lg:-bottom-14"
             >
               {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
@@ -236,18 +253,17 @@ export function Hero() {
           transition={{ duration: 0.9, delay: 0.55, ease: EASE }}
         >
           <p className="text-lg leading-snug font-medium sm:text-xl">
-            Welcome to Kalai Agency – bringing together travel, sustainable products, and construction services under one
-            trusted name.
+            {t("lead")}
           </p>
           <p className="mt-3 text-muted">
-            We believe in delivering quality, reliability, and customer satisfaction through every business we operate.
+            {t("text")}
           </p>
           <div className="relative mt-5 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/#businesses" className="whitespace-nowrap lg:max-xl:!px-5">
-              Explore Our Businesses <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover/btn:translate-x-1" />
+            <ButtonLink href="/#businesses" className="sm:whitespace-nowrap lg:max-xl:!px-5">
+              {t("explore")} <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover/btn:translate-x-1" />
             </ButtonLink>
-            <ButtonLink href="/contact" variant="glass" className="whitespace-nowrap lg:max-xl:!px-5">
-              Contact Us
+            <ButtonLink href="/contact" variant="glass" className="sm:whitespace-nowrap lg:max-xl:!px-5">
+              {t("contact")}
             </ButtonLink>
           </div>
         </m.div>
@@ -255,7 +271,7 @@ export function Hero() {
 
       <SiteLink
         href="/#businesses"
-        aria-label="Scroll down to our businesses"
+        aria-label={t("scroll")}
         className="absolute bottom-3 left-1/2 hidden h-14 w-11 -translate-x-1/2 place-items-center lg:grid"
       >
         <span aria-hidden="true" className="block h-10 w-px overflow-hidden bg-white/25">

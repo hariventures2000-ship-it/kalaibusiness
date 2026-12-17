@@ -1,0 +1,838 @@
+{
+  "meta": {
+    "homeTitle": "Kalai Agency | Travel, Eco Plates & Construction",
+    "homeDescription": "Three businesses, one vision. Kalai Agency brings together Kalai Travels, Kalai Eco Plates, and Kalai Construction under one trusted name.",
+    "aboutTitle": "About Us",
+    "aboutDescription": "Meet Kalai Agency, a multi-business organization in travel, eco-friendly plates, and construction. Read our mission and vision.",
+    "contactTitle": "Contact",
+    "contactDescription": "Contact Kalai Agency about travel, eco-friendly plates, or construction. Send an enquiry online or find our details.",
+    "privacyDescription": "How Kalai Agency collects, uses, and protects the details you share through this website.",
+    "termsDescription": "The terms that apply when you use the Kalai Agency website, send an enquiry, or request a booking."
+  },
+  "common": {
+    "skip": "Skip to content",
+    "home": "Kalai Agency, home",
+    "getInTouch": "Get in Touch",
+    "signIn": "Sign In",
+    "myAccount": "My Account",
+    "contactUs": "Contact Us",
+    "explore": "Explore",
+    "exploreName": "Explore {name}",
+    "toBeAdded": "To be added",
+    "back": "Back",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "language": "Language",
+    "switchTo": "Switch language to {language}",
+    "general": "General"
+  },
+  "navigation": {
+    "main": "Main",
+    "mobile": "Mobile",
+    "home": "Home",
+    "about": "About Us",
+    "businesses": "Our Businesses",
+    "why": "Why Choose Us",
+    "reviews": "Reviews",
+    "contact": "Contact",
+    "location": "Find Us",
+    "together": "Work With Us",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "sections": "Page sections",
+    "goTo": "Go to {section}",
+    "next": "Next: {section}"
+  },
+  "hero": {
+    "headline": [
+      "Three",
+      "businesses.",
+      "One vision.",
+      "Infinite",
+      "possibilities."
+    ],
+    "lead": "Welcome to Kalai Agency – bringing together travel, sustainable products, and construction services under one trusted name.",
+    "text": "We believe in delivering quality, reliability, and customer satisfaction through every business we operate.",
+    "explore": "Explore Our Businesses",
+    "panes": "Our three businesses",
+    "show": "Show {name}",
+    "pause": "Pause the rotating showcase",
+    "play": "Play the rotating showcase",
+    "open": "Explore",
+    "contact": "Contact Us",
+    "scroll": "Scroll down to our businesses"
+  },
+  "businesses": {
+    "title": "Our Businesses",
+    "text": "Different industries. Shared commitment to excellence.",
+    "divisionsTitle": "Our three divisions",
+    "divisionsText": "Each has its own craft. All of them answer to the same standards."
+  },
+  "why": {
+    "title": "Why choose us?",
+    "text": "Your trust is the foundation of everything we do.",
+    "features": [
+      {
+        "title": "Quality Commitment",
+        "text": "We focus on maintaining quality and delivering dependable services."
+      },
+      {
+        "title": "Customer Satisfaction",
+        "text": "Customer expectations and satisfaction remain central to our approach."
+      },
+      {
+        "title": "Multiple Business Solutions",
+        "text": "Three business divisions under one trusted agency."
+      },
+      {
+        "title": "Reliability and Trust",
+        "text": "We aim to establish long-term relationships through honest and dependable service."
+      },
+      {
+        "title": "Dedicated Service",
+        "text": "We value every customer and work towards providing a positive experience."
+      },
+      {
+        "title": "Continuous Growth",
+        "text": "We continuously strive to improve and grow across our business sectors."
+      }
+    ]
+  },
+  "about": {
+    "title": "About Kalai Agency",
+    "pageLead": "One organization, three businesses, and a shared commitment to the people we serve.",
+    "label": "Who we are",
+    "paragraphs": [
+      "Kalai Agency is a multi-business organization bringing together three distinct business divisions: Kalai Travels, Kalai Eco Plates, and Kalai Construction.",
+      "Our vision is to provide dependable services and quality solutions across different industries while maintaining a shared commitment to customer satisfaction, trust, and continuous improvement.",
+      "Through our diverse business operations, we aim to create meaningful value for customers and build long-lasting relationships."
+    ],
+    "missionTitle": "Our mission",
+    "mission": "To deliver reliable services and quality solutions through our diverse business operations while prioritizing customer satisfaction.",
+    "visionTitle": "Our vision",
+    "vision": "To grow as a trusted multi-business organization recognized for quality, reliability, and customer relationships.",
+    "more": "More about us"
+  },
+  "reviews": {
+    "title": "What our customers say",
+    "text": "Customer experiences inspire us to do better.",
+    "label": "Customer reviews",
+    "previous": "Previous review",
+    "next": "Next review",
+    "sample": "Sample",
+    "sampleName": "Customer name",
+    "sampleText": "This space is reserved for a real {name} customer, in their own words.",
+    "stars": "{rating} out of 5 stars",
+    "noRating": "No rating yet"
+  },
+  "contact": {
+    "title": "Let's connect",
+    "text": "Have a question, need our services, or want to work with us? We'd love to hear from you.",
+    "label": "Contact details and enquiry form",
+    "company": "Company",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "whatsappAction": "Chat with us",
+    "email": "Email",
+    "address": "Address",
+    "hours": "Business hours"
+  },
+  "location": {
+    "title": "Find us",
+    "text": "Visit Kalai Agency and connect with our team.",
+    "directions": "Get Directions",
+    "mapTitle": "Map showing the location of Kalai Agency",
+    "emptyTitle": "Address to be added",
+    "emptyText": "The map and directions will appear here once our address is confirmed."
+  },
+  "cta": {
+    "title": "Let's build something great together.",
+    "text": "Whether you are planning a journey, looking for eco-friendly solutions, or building your dream project, Kalai Agency is ready to connect with you.",
+    "contact": "Contact Kalai Agency"
+  },
+  "footer": {
+    "about": "Bringing together travel, eco-friendly products, and construction services under one trusted business group.",
+    "social": "Social media",
+    "socialLink": "Kalai Agency on {platform}",
+    "socialMissing": "{platform} link to be added",
+    "businesses": "Our Businesses",
+    "links": "Quick Links",
+    "details": "Contact Details",
+    "reviews": "Customer Reviews",
+    "contactUs": "Contact Us",
+    "phoneMissing": "Phone to be added",
+    "emailMissing": "Email to be added",
+    "addressMissing": "Address to be added",
+    "maps": "View on Google Maps",
+    "ourLocation": "Our location",
+    "rights": "© 2026 Kalai Agency. All Rights Reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions"
+  },
+  "enquiryForm": {
+    "name": "Full Name",
+    "email": "Email Address",
+    "phone": "Phone Number",
+    "business": "Select Business",
+    "choose": "Choose one",
+    "general": "General Enquiry",
+    "subject": "Subject",
+    "message": "Message",
+    "send": "Send Enquiry",
+    "sending": "Sending…",
+    "sentTitle": "Enquiry sent",
+    "sentText": "Thank you. Your message has reached our team and we will reply using the details you gave.",
+    "another": "Send another enquiry",
+    "trap": "Leave this empty"
+  },
+  "errors": {
+    "name": "Enter your full name.",
+    "email": "Enter a valid email, like name@example.com.",
+    "phone": "Enter a valid phone number with 7 to 15 digits.",
+    "business": "Choose which business this is about.",
+    "subject": "Add a short subject, at least 3 characters.",
+    "message": "Tell us a little more, at least 10 characters.",
+    "tooLong": "Keep this under {max} characters.",
+    "password": "Use at least 10 characters, with a letter and a number.",
+    "passwordRequired": "Enter your password.",
+    "confirm": "The two passwords don't match.",
+    "terms": "Accept the terms to create an account.",
+    "pickup": "Enter the pickup location.",
+    "drop": "Enter the drop location.",
+    "start": "Choose the pickup date and time.",
+    "end": "Choose a return date and time after the pickup.",
+    "distance": "Enter a distance between 1 and 10,000 km, or leave it empty.",
+    "passengers": "Enter the number of passengers, at least 1.",
+    "file": "Choose a JPG, PNG, or WebP photo under 2 MB.",
+    "CHECK_FIELDS": "Please check the highlighted fields.",
+    "GENERIC": "Something went wrong and nothing was saved. Please try again.",
+    "NETWORK": "Your message could not be sent. Check your connection and try again.",
+    "SEND_FAILED": "Your message could not be sent. Please try again in a moment.",
+    "ENQUIRIES_OFF": "Online enquiries aren't available right now, so your message was not sent. Please contact us directly.",
+    "TOO_LONG": "Your message is too long.",
+    "RATE_LIMITED": "Too many attempts. Please wait a few minutes and try again.",
+    "NOT_CONFIGURED": "Accounts aren't available yet. Please contact us directly.",
+    "INVALID_LOGIN": "That email and password don't match an account.",
+    "EMAIL_NOT_CONFIRMED": "Confirm your email first, using the link we sent you.",
+    "WEAK_PASSWORD": "That password is too easy to guess. Choose a stronger one.",
+    "SAME_PASSWORD": "Choose a password you haven't used here before.",
+    "LINK_EXPIRED": "That link has expired or was already used. Please request a new one.",
+    "OAUTH_FAILED": "Signing in with Google didn't finish. Please try again.",
+    "ACCOUNT_DISABLED": "This account has been disabled. Please contact us for help.",
+    "NOT_ALLOWED": "You don't have permission to do that.",
+    "NOT_FOUND": "We couldn't find that booking.",
+    "VEHICLE_UNAVAILABLE": "This vehicle isn't available for those dates. Choose another vehicle or change the dates.",
+    "NOT_ENOUGH_SEATS": "This vehicle doesn't have enough seats for your group.",
+    "INVALID_DATES": "Check the dates. The return must be after the pickup, and a trip can last up to 60 days.",
+    "TOO_SOON": "That pickup time is too soon for an online booking. Choose a later time or call us.",
+    "TOO_MANY_BOOKINGS": "You have several requests waiting for confirmation. Please wait for us to answer those first.",
+    "DUPLICATE_BOOKING": "You already have a booking for this vehicle on those dates.",
+    "PAYMENT_METHOD_UNAVAILABLE": "That payment option isn't available. Choose another one.",
+    "INVALID_STATUS": "This booking can no longer be changed that way.",
+    "TOO_LATE_TO_CANCEL": "It is too close to the trip to cancel online. Please contact us.",
+    "INVALID_INPUT": "Some details aren't valid. Please check them and try again.",
+    "CONFIRM_ELSEWHERE": "If you just confirmed your email, you're all set. Sign in to continue.",
+    "WRONG_PASSWORD": "Your current password isn't right.",
+    "GOOGLE_OFF": "Google sign-in isn't switched on yet. Please use your email and password for now.",
+    "OAUTH_CANCELLED": "Google sign-in was cancelled. You can try again or use your email.",
+    "PROFILE_FAILED": "You signed in, but we couldn't set up your account. Please try again later or contact us."
+  },
+  "business": {
+    "back": "Back to Kalai Agency",
+    "enquire": "Send an enquiry",
+    "offer": "See what we offer",
+    "bookVehicle": "Book a vehicle",
+    "galleryTitle": "Gallery",
+    "galleryText": "Representative photographs. Pictures of our own work will be added here.",
+    "galleryLarger": "View larger: {alt}",
+    "galleryViewer": "Photo viewer",
+    "galleryPrevious": "Previous photo",
+    "galleryNext": "Next photo",
+    "galleryClose": "Close photo viewer",
+    "others": "Also from Kalai Agency",
+    "kalai-travels": {
+      "sector": "Travel",
+      "description": "Discover comfortable and reliable travel solutions with Kalai Travels. We focus on making every journey convenient, safe, and memorable through dependable travel services.",
+      "heroTitle": "Every journey, well looked after.",
+      "heroText": "Comfortable, reliable travel with people who plan the details so you can enjoy the road.",
+      "introTitle": "Travel that feels easy from the first call",
+      "intro": [
+        "Kalai Travels is the travel division of Kalai Agency. We help individuals, families, and groups get where they are going in comfort, with clear communication at every step.",
+        "Tell us where you want to go, when, and who is coming along. We will work out the practical details with you and agree everything before you set off."
+      ],
+      "introAlt": "Driver at the wheel of a car at dusk",
+      "servicesTitle": "Travel services",
+      "services": [
+        {
+          "title": "Local and outstation trips",
+          "text": "Car travel within the city or across states, planned around your schedule and stops."
+        },
+        {
+          "title": "Airport and station transfers",
+          "text": "Pick-ups and drops arranged around your flight or train time."
+        },
+        {
+          "title": "Tour planning",
+          "text": "Help choosing destinations, routes, and stays for a holiday that suits your pace."
+        },
+        {
+          "title": "Family and group travel",
+          "text": "Suitable vehicles and coordinated plans for larger families, friends, and events."
+        }
+      ],
+      "gallery": [
+        "Houseboat on palm-lined backwaters",
+        "Classic yellow taxi on a city street",
+        "The Taj Mahal reflected in its long pool at dawn",
+        "Open highway leading towards snow-capped mountains",
+        "Touring coach parked below mountains at nightfall"
+      ],
+      "whyTitle": "Why travel with us",
+      "why": [
+        {
+          "title": "Safety comes first",
+          "text": "Your safety guides how each journey is planned and carried out."
+        },
+        {
+          "title": "Plans made around you",
+          "text": "Dates, stops, and timing are shaped by what your trip needs."
+        },
+        {
+          "title": "Clear communication",
+          "text": "You know what has been arranged before the journey begins."
+        }
+      ],
+      "enquiryTitle": "Plan your journey",
+      "enquiryText": "Share your destination, dates, and number of travellers. We will take it from there."
+    },
+    "kalai-eco-plates": {
+      "sector": "Sustainable products",
+      "description": "Choose a more sustainable future with Kalai Eco Plates. We offer eco-friendly plate solutions that encourage responsible consumption and environmentally conscious choices.",
+      "heroTitle": "Serve well. Waste less.",
+      "heroText": "Eco-friendly plates for homes, events, and food businesses that care about what is left behind.",
+      "introTitle": "A better plate for every gathering",
+      "intro": [
+        "Kalai Eco Plates is the sustainable products division of Kalai Agency. We supply eco-friendly plates as a considered alternative to conventional disposables.",
+        "Whether you are hosting at home, catering a wedding, or stocking a shop, tell us the quantity and size you have in mind and we will help you choose."
+      ],
+      "introAlt": "Young palm leaves in a green plantation",
+      "servicesTitle": "Products and supply",
+      "services": [
+        {
+          "title": "Plates for everyday use",
+          "text": "Eco-friendly plates for home meals, picnics, and small get-togethers."
+        },
+        {
+          "title": "Event and catering supply",
+          "text": "Quantities planned for weddings, functions, and community meals."
+        },
+        {
+          "title": "Retail and wholesale",
+          "text": "Supply enquiries from shops, distributors, and food businesses are welcome."
+        },
+        {
+          "title": "Bulk orders",
+          "text": "Share your quantity, size, and date, and we will confirm what is possible."
+        }
+      ],
+      "gallery": [
+        "Square natural plate with wooden cutlery on a dark table",
+        "Round disposable plates laid side by side",
+        "Natural plate with a single green leaf resting on its edge",
+        "Cake served on round white disposable plates",
+        "Close view of the veins in a green leaf"
+      ],
+      "whyTitle": "Why choose our plates",
+      "why": [
+        {
+          "title": "A conscious choice",
+          "text": "Products chosen to support more responsible consumption."
+        },
+        {
+          "title": "Less to leave behind",
+          "text": "A practical step away from conventional disposable plates."
+        },
+        {
+          "title": "Help with your order",
+          "text": "Guidance on size and quantity, from one table to a full hall."
+        }
+      ],
+      "enquiryTitle": "Ask about plates",
+      "enquiryText": "Tell us the plate size, quantity, and date you need. We will reply with the options."
+    },
+    "kalai-construction": {
+      "sector": "Construction",
+      "description": "Build your vision with Kalai Construction. We are committed to quality, dependable workmanship, and creating spaces that bring ideas to life.",
+      "heroTitle": "Drawn with care. Built to last.",
+      "heroText": "Construction services for homes and workplaces, carried from first drawing to finished space.",
+      "introTitle": "From an idea on paper to a place you can walk into",
+      "intro": [
+        "Kalai Construction is the building division of Kalai Agency. We work with homeowners and businesses who want dependable workmanship and straightforward answers.",
+        "Every project starts with listening: what the space is for, what the site allows, and what the budget needs to achieve. From there we plan the work and keep you informed as it moves forward."
+      ],
+      "introAlt": "Hands marking up architectural drawings on a desk",
+      "servicesTitle": "Construction services",
+      "services": [
+        {
+          "title": "Residential construction",
+          "text": "New homes built around how you and your family plan to live."
+        },
+        {
+          "title": "Commercial construction",
+          "text": "Shops, offices, and working spaces planned for daily use."
+        },
+        {
+          "title": "Renovation and extension",
+          "text": "Improving, repairing, or adding to a building you already have."
+        },
+        {
+          "title": "Planning and coordination",
+          "text": "Bringing drawings, materials, and site work together in the right order."
+        }
+      ],
+      "gallery": [
+        "Contemporary house lit from within at dusk",
+        "Apartment towers under construction",
+        "White modern villa beside a pool",
+        "Workers preparing reinforcement on a concrete slab",
+        "Crew assembling tall steel reinforcement columns"
+      ],
+      "whyTitle": "Why build with us",
+      "why": [
+        {
+          "title": "Dependable workmanship",
+          "text": "Care in the parts you see and in the parts you do not."
+        },
+        {
+          "title": "Planned before it starts",
+          "text": "Scope and sequence are agreed before work begins on site."
+        },
+        {
+          "title": "Kept in the picture",
+          "text": "Regular updates, so decisions are made with you and on time."
+        }
+      ],
+      "enquiryTitle": "Start your project",
+      "enquiryText": "Tell us about your site, the type of building, and your timeline. We will arrange the next step."
+    }
+  },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "text": "The address may have changed, or the link may be incomplete.",
+    "home": "Go to the homepage"
+  },
+  "errorPage": {
+    "title": "This page didn't load",
+    "text": "Something went wrong on our side. Reloading usually fixes it.",
+    "reload": "Reload the page"
+  },
+  "auth": {
+    "aside": "One account for travel, eco plates, and construction.",
+    "notConfigured": "Accounts aren't available yet. Our team is still setting this up. You can reach us through the contact page in the meantime.",
+    "or": "or",
+    "google": "Continue with Google",
+    "email": "Email address",
+    "password": "Password",
+    "newPassword": "New password",
+    "confirm": "Confirm password",
+    "passwordHint": "At least 10 characters, with a letter and a number.",
+    "show": "Show password",
+    "hide": "Hide password",
+    "working": "One moment…",
+    "login": {
+      "title": "Sign in",
+      "text": "Welcome back. Sign in to manage your bookings and enquiries.",
+      "submit": "Sign In",
+      "forgot": "Forgot password?",
+      "create": "Create an account",
+      "noAccount": "New to Kalai Agency?"
+    },
+    "register": {
+      "title": "Create your account",
+      "text": "One account works for all three Kalai businesses.",
+      "name": "Full name",
+      "phone": "Mobile number",
+      "accept": "I accept the <terms>Terms & Conditions</terms> and <privacy>Privacy Policy</privacy>.",
+      "submit": "Create Account",
+      "haveAccount": "Already have an account?",
+      "doneTitle": "Check your email",
+      "doneText": "If {email} can be used for a new account, we have sent a confirmation link to it. Already registered? Sign in or reset your password instead."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "text": "Enter your email and we will send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "doneTitle": "Check your email",
+      "doneText": "If {email} has an account, a reset link is on its way."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "text": "You will use this password the next time you sign in.",
+      "submit": "Save password"
+    }
+  },
+  "dashboard": {
+    "title": "My account",
+    "nav": {
+      "label": "Account",
+      "overview": "Overview",
+      "travels": "Travels",
+      "eco": "Eco Plates",
+      "construction": "Construction",
+      "notifications": "Notifications",
+      "settings": "Settings",
+      "help": "Help"
+    },
+    "signOut": "Sign out",
+    "welcome": "Welcome, {name}",
+    "welcomePlain": "Welcome",
+    "welcomeText": "Choose a business to get started.",
+    "staff": "This is a staff account. Operations are managed in the separate admin site.",
+    "open": "Open {name}",
+    "cards": {
+      "kalai-travels": "Book a vehicle and follow your trips.",
+      "kalai-eco-plates": "Browse products and send enquiries.",
+      "kalai-construction": "See services and request a quotation."
+    },
+    "recent": "Recent activity",
+    "recentEmpty": "Nothing here yet. Your bookings and enquiries will appear as you make them.",
+    "enquiryTo": "Enquiry: {subject}",
+    "bookingItem": "Booking {reference}",
+    "notificationsEmpty": "You have no notifications.",
+    "markRead": "Mark all as read",
+    "new": "New",
+    "viewAll": "View all",
+    "notificationTypes": {
+      "booking_pending": "We received your booking request {reference}. We will confirm it soon.",
+      "booking_confirmed": "Your booking {reference} is confirmed.",
+      "booking_vehicle_assigned": "A vehicle has been assigned to booking {reference}.",
+      "booking_driver_assigned": "A driver has been assigned to booking {reference}.",
+      "booking_trip_started": "Your trip {reference} has started.",
+      "booking_trip_completed": "Your trip {reference} is complete. Thank you for travelling with us.",
+      "booking_cancelled": "Booking {reference} was cancelled.",
+      "booking_rejected": "We could not accept booking {reference}.",
+      "booking_fare_set": "The fare for booking {reference} has been updated.",
+      "enquiry_responded": "We replied to your enquiry: {subject}",
+      "other": "There is an update to your account."
+    },
+    "settings": {
+      "profile": "Your profile",
+      "name": "Full name",
+      "phone": "Mobile number",
+      "email": "Email address",
+      "emailHint": "To change your email, please contact us.",
+      "language": "Preferred language",
+      "languageHint": "We use this for the website and for emails.",
+      "since": "Member since {date}",
+      "photo": "Profile photo",
+      "photoHint": "JPG, PNG, or WebP, up to 2 MB.",
+      "photoUpload": "Upload photo",
+      "photoRemove": "Remove photo",
+      "password": "Password",
+      "passwordText": "Use a password you don't use anywhere else.",
+      "passwordSaved": "Your password has been changed.",
+      "currentPassword": "Current password",
+      "noPassword": "Signed up with Google, or forgot it?",
+      "setPassword": "Set a password by email"
+    },
+    "help": {
+      "title": "Help and support",
+      "text": "Send us a message and our team will reply. You can follow it here in your account.",
+      "enquiries": "Your enquiries"
+    },
+    "module": {
+      "offerings": "What we offer",
+      "offeringsEmpty": "Details will be added here soon. Send us an enquiry and we will help you directly.",
+      "enquire": "Send an enquiry",
+      "quotation": "Request a quotation",
+      "kindEnquiry": "Enquiry",
+      "kindQuotation": "Quotation",
+      "history": "Your enquiries",
+      "historyEmpty": "You have not sent any enquiries yet.",
+      "reply": "Our reply",
+      "ecoTitle": "Kalai Eco Plates",
+      "constructionTitle": "Kalai Construction"
+    },
+    "enquiryStatus": {
+      "new": "Received",
+      "in_progress": "In progress",
+      "responded": "Replied",
+      "closed": "Closed"
+    }
+  },
+  "booking": {
+    "title": "Kalai Travels",
+    "book": "Book a vehicle",
+    "history": "Your bookings",
+    "historyEmpty": "You have no bookings yet.",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "vehicle_assigned": "Vehicle assigned",
+      "driver_assigned": "Driver assigned",
+      "trip_started": "Trip started",
+      "trip_completed": "Trip completed",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected"
+    },
+    "tripTypes": {
+      "one_way": "One-way trip",
+      "round_trip": "Round trip",
+      "local_rental": "Local rental",
+      "outstation": "Outstation trip",
+      "multi_day": "Multi-day trip"
+    },
+    "groups": {
+      "all": "All",
+      "car": "Cars",
+      "tempo_traveller": "Tempo Traveller",
+      "minivan": "Minivan",
+      "bus": "Bus"
+    },
+    "steps": [
+      "Vehicle",
+      "Journey",
+      "Passengers",
+      "Review"
+    ],
+    "stepOf": "Step {current} of {total}",
+    "vehicle": {
+      "title": "Choose a vehicle",
+      "empty": "No vehicles are available to book online yet. Send us an enquiry and we will arrange your trip.",
+      "seats": "{count, plural, one {# seat} other {# seats}}",
+      "bags": "{count, plural, one {# bag} other {# bags}}",
+      "ac": "Air conditioned",
+      "nonAc": "No air conditioning",
+      "priceOnRequest": "Price on request",
+      "from": "From {price}",
+      "units": {
+        "per_km": "per km",
+        "hourly": "per hour",
+        "full_day": "per day"
+      },
+      "choose": "Book Now",
+      "noPhoto": "Photo to be added"
+    },
+    "journey": {
+      "title": "Plan the journey",
+      "type": "Trip type",
+      "pickup": "Pickup location",
+      "drop": "Drop location",
+      "start": "Pickup date and time",
+      "end": "Return date and time",
+      "distance": "Approximate distance in km (optional)",
+      "distanceHint": "For the whole trip. Leave it empty if you are not sure and we will prepare a quotation.",
+      "timezone": "All times are India Standard Time."
+    },
+    "passengers": {
+      "title": "Who is travelling?",
+      "count": "Number of passengers",
+      "max": "Up to {count} in this vehicle.",
+      "name": "Main passenger's name",
+      "phone": "Contact number",
+      "email": "Email address",
+      "requirements": "Anything we should know? (optional)",
+      "requirementsHint": "For example child seats, extra luggage, or stops on the way."
+    },
+    "review": {
+      "title": "Check your booking",
+      "vehicle": "Vehicle",
+      "route": "Route",
+      "routeValue": "{pickup} to {drop}",
+      "start": "Pickup",
+      "end": "Return",
+      "endEstimated": "Expected end",
+      "duration": "Duration",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "distance": "Distance",
+      "km": "{count} km",
+      "passengers": "Passengers",
+      "contact": "Contact",
+      "requirements": "Requirements",
+      "payment": "Payment",
+      "confirm": "Confirm Booking",
+      "confirming": "Sending your booking…",
+      "edit": "Edit Booking",
+      "cancel": "Cancel",
+      "note": "This sends a booking request. The vehicle is reserved once our team confirms it."
+    },
+    "payment": {
+      "pay_later": "Pay later",
+      "cash": "Cash",
+      "online": "Online"
+    },
+    "paymentStatus": {
+      "pending": "Payment pending",
+      "partially_paid": "Partly paid",
+      "paid": "Paid"
+    },
+    "fare": {
+      "title": "Estimated fare",
+      "manualTitle": "Quotation needed",
+      "manual": "We need to check this trip before giving a price. Send the booking and our team will reply with a quotation.",
+      "total": "Estimated total",
+      "final": "Final fare",
+      "disclaimer": "This is an estimate. The final fare can change with the actual distance, time, and charges on the road.",
+      "tollActual": "Tolls are charged at actual cost.",
+      "parkingActual": "Parking is charged at actual cost.",
+      "waiting": "Waiting time is charged at {price} per hour.",
+      "lines": {
+        "per_km": "{quantity} km at {rate}",
+        "hourly": "{quantity, plural, one {# hour} other {# hours}} at {rate}",
+        "full_day": "{quantity, plural, one {# day} other {# days}} at {rate}",
+        "extra_km": "{quantity} extra km at {rate}",
+        "minimum_charge": "Minimum charge adjustment",
+        "driver_allowance": "Driver allowance, {quantity, plural, one {# day} other {# days}}",
+        "night_charge": "Night charge, {quantity, plural, one {# night} other {# nights}}",
+        "toll": "Toll",
+        "parking": "Parking"
+      }
+    },
+    "detail": {
+      "title": "Booking {reference}",
+      "received": "Your request has been sent. Keep this reference: {reference}",
+      "print": "Print summary",
+      "driver": "Your vehicle and driver",
+      "driverPending": "Vehicle and driver details appear here once they are assigned.",
+      "registration": "Registration",
+      "driverName": "Driver",
+      "driverPhone": "Driver's phone",
+      "timeline": "Progress",
+      "cancelTitle": "Cancel this booking",
+      "cancelText": "This cannot be undone. Confirmed trips can be cancelled online up to {hours} hours before pickup.",
+      "cancelReason": "Reason (optional)",
+      "cancelAction": "Cancel booking",
+      "cancelling": "Cancelling…",
+      "note": "Note",
+      "support": "Questions about this trip?",
+      "booked": "Requested on {date}"
+    },
+    "next": "Continue",
+    "back": "Back"
+  },
+  "email": {
+    "bookingSubject": "Booking request received: {reference}",
+    "bookingBody": "Hello {name},\n\nWe have received your booking request {reference}.\n\nVehicle: {vehicle}\nRoute: {pickup} to {drop}\nPickup: {start}\n\nThis is not yet a confirmed booking. Our team will check availability and update you.\n\nFollow your booking: {url}\n\nKalai Travels"
+  },
+  "legal": {
+    "updated": "Last updated {date}",
+    "date": "13 December 2026",
+    "privacyTitle": "Privacy Policy",
+    "termsTitle": "Terms & Conditions",
+    "privacy": [
+      {
+        "title": "Who we are",
+        "body": [
+          "This website is run by Kalai Agency, which operates Kalai Travels, Kalai Eco Plates, and Kalai Construction. In this policy, “we” means Kalai Agency and its three divisions."
+        ]
+      },
+      {
+        "title": "What we collect",
+        "body": [
+          "We receive the details you give us when you use the website:"
+        ],
+        "list": [
+          "account details: your name, email address, mobile number, preferred language, and a photo if you add one",
+          "enquiries: your contact details, the business you are asking about, and your message",
+          "bookings: pickup and drop locations, dates, passenger names, contact details, and any special requirements"
+        ],
+        "after": [
+          "If you sign in with Google, Google shares your name and email address with us. We never see your Google password. Our server also uses your IP address, in a scrambled form, to limit repeated attempts and protect the site from abuse. We do not ask for card or bank details on this website."
+        ]
+      },
+      {
+        "title": "How we use it",
+        "body": [
+          "We use your details to run your account, answer enquiries, arrange bookings, and send updates about them. We do not sell them, and we do not add you to a marketing list because you contacted us."
+        ]
+      },
+      {
+        "title": "Who can see it",
+        "body": [
+          "Your details are visible to the team responsible for your request. A driver assigned to your trip sees your name, phone number, and journey, but not your email or payment details. Our hosting, database, sign-in, and email providers process information on our behalf. We may also disclose it where the law requires us to."
+        ]
+      },
+      {
+        "title": "Cookies and Google services",
+        "body": [
+          "We use only the cookies needed to keep you signed in and remember your language. We do not set advertising or analytics cookies. Pages with a map load it from Google, which receives your IP address and may set its own cookies under Google's <google>privacy policy</google>."
+        ]
+      },
+      {
+        "title": "How long we keep it",
+        "body": [
+          "We keep account, enquiry, and booking records for as long as we need them to provide the service and to meet legal or accounting duties. After that they are deleted."
+        ]
+      },
+      {
+        "title": "Your choices",
+        "body": [
+          "You can correct your profile in your account settings. You can also ask us for a copy of your details, or ask us to delete them. Send your request through our <contact>contact page</contact> and we will confirm once it is done."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "title": "Using this website",
+        "body": [
+          "These terms apply to this website, run by Kalai Agency for its divisions Kalai Travels, Kalai Eco Plates, and Kalai Construction. By using the site you agree to them. If you do not agree, please do not use the site."
+        ]
+      },
+      {
+        "title": "Your account",
+        "body": [
+          "Give accurate details, keep your password private, and tell us if you think someone else has used your account. We may disable accounts that are used to abuse the service."
+        ]
+      },
+      {
+        "title": "Information on the site",
+        "body": [
+          "We describe our services in general terms and try to keep the content accurate and current. Photographs illustrate the kind of work each division does and may not show our own projects, vehicles, or products. Please confirm details with us before relying on them."
+        ]
+      },
+      {
+        "title": "Travel bookings",
+        "body": [
+          "A booking made on this website is a request. It becomes a booking when we confirm it. Fares shown online are estimates, and the final fare can change with the actual distance, time, tolls, parking, and other charges. The booking page shows how close to the trip you can still cancel online."
+        ]
+      },
+      {
+        "title": "Enquiries and quotations",
+        "body": [
+          "Sending an enquiry or asking for a quotation does not create an order or contract. Prices, dates, quantities, scope, and payment are agreed separately in writing with the division concerned, and those terms apply to that work."
+        ]
+      },
+      {
+        "title": "Acceptable use",
+        "body": [
+          "When using this website, please do not:"
+        ],
+        "list": [
+          "send false, unlawful, or abusive messages or bookings",
+          "attempt to disrupt the site or reach other people's information",
+          "use automated tools to submit forms"
+        ]
+      },
+      {
+        "title": "Content and branding",
+        "body": [
+          "The Kalai Agency name, logo, and text on this site belong to Kalai Agency. Photographs belong to their respective owners and are used under licence. Please ask before reusing any of it."
+        ]
+      },
+      {
+        "title": "Liability",
+        "body": [
+          "The site is provided as it is, and we cannot promise it will always be available or free of errors. As far as the law allows, we are not responsible for losses that result from relying on the website alone. Nothing here limits rights you have by law."
+        ]
+      },
+      {
+        "title": "Changes and questions",
+        "body": [
+          "We may update these terms, and the date at the top shows the latest version. If anything is unclear, reach us through our <contact>contact page</contact>."
+        ]
+      }
+    ]
+  }
+}

@@ -1,37 +1,39 @@
 import { Star } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
-import { getBusiness, type BusinessSlug } from "@/data/businesses";
-import { sampleTestimonials, testimonials } from "@/data/testimonials";
+import { businesses, getBusiness, type BusinessSlug } from "@/data/businesses";
+import { getTestimonials } from "@/lib/content";
+import { Scene } from "./home/Scene";
 import { ReviewCarousel } from "./ReviewCarousel";
 import { Reveal } from "./ui/Reveal";
 import { SectionHeading } from "./ui/SectionHeading";
 
 interface ReviewCardProps {
   business: BusinessSlug;
-  review: string;
+  review?: string;
   customer?: string;
   rating?: number;
 }
 
-const initials = (name: string) =>
-  name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
+const initials = (name: string) => name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 
 /** A card without a customer is a layout sample and says so. */
-function ReviewCard({ business, review, customer, rating }: ReviewCardProps) {
+async function ReviewCard({ business, review, customer, rating }: ReviewCardProps) {
+  const t = await getTranslations("reviews");
   const { name, accent } = getBusiness(business);
   return (
     <article style={{ "--accent": accent } as CSSProperties} className="glass glass-glow flex h-full flex-col rounded-3xl p-7">
       <div className="flex items-center justify-between gap-4">
-        <span className="flex gap-1 text-accent" role="img" aria-label={rating ? `${rating} out of 5 stars` : "No rating yet"}>
+        <span className="flex gap-1 text-accent" role="img" aria-label={rating ? t("stars", { rating }) : t("noRating")}>
           {[1, 2, 3, 4, 5].map((star) => (
             <Star key={star} aria-hidden="true" className={`size-5 ${rating && star <= rating ? "fill-current" : "opacity-45"}`} />
           ))}
         </span>
         {!customer && (
-          <span className="rounded-full border border-dashed border-accent px-3 py-1 text-sm font-medium text-accent">Sample</span>
+          <span className="rounded-full border border-dashed border-accent px-3 py-1 text-sm font-medium text-accent">{t("sample")}</span>
         )}
       </div>
-      <p className="mt-6 grow text-lg leading-relaxed">{review}</p>
+      <p className="mt-6 grow text-lg leading-relaxed">{review ?? t("sampleText", { name })}</p>
       <div className="mt-7 flex items-center gap-4">
         <span
           aria-hidden="true"
@@ -40,7 +42,7 @@ function ReviewCard({ business, review, customer, rating }: ReviewCardProps) {
           {customer ? initials(customer) : "–"}
         </span>
         <div>
-          <p className="font-semibold">{customer ?? "Customer name"}</p>
+          <p className="font-semibold">{customer ?? t("sampleName")}</p>
           <p className="text-base text-muted">{name}</p>
         </div>
       </div>
@@ -48,35 +50,39 @@ function ReviewCard({ business, review, customer, rating }: ReviewCardProps) {
   );
 }
 
-export function Testimonials() {
-  const hasReviews = testimonials.length > 0;
+export async function Testimonials() {
+  const t = await getTranslations("reviews");
+  const reviews = await getTestimonials();
   return (
-    <section id="reviews" tabIndex={-1} aria-labelledby="reviews-title" className="relative overflow-hidden bg-navy py-20 sm:py-28">
+    <section id="reviews" data-scene="" tabIndex={-1} aria-labelledby="reviews-title" className="scene relative overflow-hidden bg-navy py-20 sm:py-28">
       <div aria-hidden="true" className="orb top-0 right-[-14%] size-[46rem] opacity-30" />
-      <div className="container-page relative">
-        <SectionHeading id="reviews-title" title="What our customers say" text="Customer experiences inspire us to do better." />
-        <Reveal className="mt-10">
-          <ReviewCarousel label="Customer reviews">
-            {hasReviews
-              ? testimonials.map(({ id, ...review }) => <ReviewCard key={id} {...review} />)
-              : sampleTestimonials.map(({ id, ...sample }) => <ReviewCard key={id} {...sample} />)}
-          </ReviewCarousel>
-        </Reveal>
-      </div>
+      <Scene>
+        <div className="container-page relative">
+          <SectionHeading id="reviews-title" title={t("title")} text={t("text")} />
+          <Reveal from="right" className="mt-10">
+            <ReviewCarousel label={t("label")}>
+              {reviews.length > 0
+                ? reviews.map(({ id, ...review }) => <ReviewCard key={id} {...review} />)
+                : businesses.map(({ slug }) => <ReviewCard key={slug} business={slug} />)}
+            </ReviewCarousel>
+          </Reveal>
+        </div>
+      </Scene>
     </section>
   );
 }
 
 /** Genuine reviews for one business. Shows nothing until there are some. */
-export function BusinessReviews({ slug }: { slug: BusinessSlug }) {
-  const reviews = testimonials.filter((item) => item.business === slug);
+export async function BusinessReviews({ slug }: { slug: BusinessSlug }) {
+  const t = await getTranslations("reviews");
+  const reviews = await getTestimonials(slug);
   if (reviews.length === 0) return null;
   return (
     <section aria-labelledby="business-reviews-title" className="bg-navy py-20 sm:py-28">
       <div className="container-page">
-        <SectionHeading id="business-reviews-title" title="Customer reviews" />
+        <SectionHeading id="business-reviews-title" title={t("label")} />
         <div className="mt-10">
-          <ReviewCarousel label="Customer reviews">
+          <ReviewCarousel label={t("label")}>
             {reviews.map(({ id, ...review }) => <ReviewCard key={id} {...review} />)}
           </ReviewCarousel>
         </div>

@@ -1,4 +1,5 @@
 import "server-only";
+import { getTranslations } from "next-intl/server";
 import nodemailer from "nodemailer";
 import { topicLabel, type Enquiry } from "./enquiry";
 
@@ -7,8 +8,15 @@ export function isMailConfigured(): boolean {
   return Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS && CONTACT_TO_EMAIL);
 }
 
-/** Emails one enquiry to the company inbox. Throws if the mail server does not accept it. */
-export async function sendEnquiryEmail(enquiry: Enquiry): Promise<void> {
+interface Mail {
+  to: string;
+  subject: string;
+  // Plain text only, so nothing a visitor types can act as markup in the inbox.
+  text: string;
+  replyTo?: { name: string; address: string };
+}
+
+async function send(mail: Mail): Promise<void> {
   const port = Number(process.env.SMTP_PORT || 465);
   const transport = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
@@ -21,16 +29,21 @@ export async function sendEnquiryEmail(enquiry: Enquiry): Promise<void> {
     greetingTimeout: 8000,
     socketTimeout: 12000,
   });
-
-  const business = topicLabel(enquiry.business);
-  // Plain text only, so nothing a visitor types can act as markup in the inbox.
   await transport.sendMail({
-    from: { name: "Kalai Agency website", address: process.env.CONTACT_FROM_EMAIL || process.env.SMTP_USER! },
-    to: process.env.CONTACT_TO_EMAIL,
+    from: { name: "Kalai Agency", address: process.env.CONTACT_FROM_EMAIL || process.env.SMTP_USER! },
+    ...mail,
+  });
+}
+
+/** Emails one enquiry to the company inbox. Throws if the mail server does not accept it. */
+export async function sendEnquiryEmail(enquiry: Enquiry, isQuotation: boolean): Promise<void> {
+  const business = topicLabel(enquiry.business);
+  await send({
+    to: process.env.CONTACT_TO_EMAIL!,
     replyTo: { name: enquiry.name, address: enquiry.email },
     subject: `[${business}] ${enquiry.subject}`,
     text: [
-      `New enquiry for ${business}`,
+      `New ${isQuotation ? "quotation request" : "enquiry"} for ${business}`,
       "",
       `Name:    ${enquiry.name}`,
       `Email:   ${enquiry.email}`,
@@ -41,5 +54,34 @@ export async function sendEnquiryEmail(enquiry: Enquiry): Promise<void> {
       "",
       "Reply to this email to answer the customer directly.",
     ].join("\n"),
+  });
+}
+
+interface BookingMail {
+  locale: "en" | "ta";
+  name: string;
+  email: string;
+  reference: string;
+  vehicle: string;
+  pickup: string;
+  drop: string;
+  start: string;
+  url: string;
+}
+
+/** Tells the customer and the company about a new request. Never throws: the booking is already saved. */
+export async function sendBookingEmails({ locale, email, ...booking }: BookingMail): Promise<void> {
+  if (!isMailConfigured()) return;
+  const t = await getTranslations({ locale, namespace: "email" });
+  const results = await Promise.allSettled([
+    send({ to: email, subject: t("bookingSubject", booking), text: t("bookingBody", booking) }),
+    send({
+      to: process.env.CONTACT_TO_EMAIL!,
+      subject: `New booking request ${booking.reference}`,
+      text: `${booking.name} requested ${booking.vehicle}.\n${booking.pickup} to ${booking.drop}\nPickup: ${booking.start}\n\nOpen the admin site to confirm it.`,
+    }),
+  ]);
+  results.forEach((result) => {
+    if (result.status === "rejected") console.error("[mail] Booking email failed:", (result.reason as Error)?.message ?? "unknown");
   });
 }

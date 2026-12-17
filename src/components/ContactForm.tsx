@@ -3,6 +3,7 @@
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { CircleAlert, CircleCheck, LoaderCircle, Send } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   enquiryFields, enquiryTopics, fieldLimits, normaliseEnquiry, validateEnquiry,
@@ -11,17 +12,26 @@ import {
 import { buttonClass } from "./ui/Button";
 
 const TIMEOUT_MS = 30_000;
-const GENERIC_ERROR = "Your message could not be sent. Check your connection and try again.";
 
-type Status = { state: "idle" } | { state: "sending" } | { state: "sent" } | { state: "failed"; message: string };
+type Status = { state: "idle" } | { state: "sending" } | { state: "sent" } | { state: "failed"; code: string };
 
 function createSubmissionId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export function ContactForm({ defaultTopic = "" }: { defaultTopic?: EnquiryTopic | "" }) {
-  const empty: Enquiry = { name: "", email: "", phone: "", business: defaultTopic, subject: "", message: "" };
+interface ContactFormProps {
+  defaultTopic?: EnquiryTopic | "";
+  kind?: "enquiry" | "quotation";
+  /** Known details of a signed-in customer. */
+  person?: { name: string; email: string; phone: string };
+  onSent?: () => void;
+}
+
+export function ContactForm({ defaultTopic = "", kind = "enquiry", person, onSent }: ContactFormProps) {
+  const t = useTranslations("enquiryForm");
+  const problem = useTranslations("errors");
+  const empty: Enquiry = { name: person?.name ?? "", email: person?.email ?? "", phone: person?.phone ?? "", business: defaultTopic, subject: "", message: "" };
   const formId = useId();
   const [values, setValues] = useState(empty);
   const [errors, setErrors] = useState<EnquiryErrors>({});
@@ -78,23 +88,24 @@ export function ContactForm({ defaultTopic = "" }: { defaultTopic?: EnquiryTopic
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...enquiry, website, submissionId: submission.current.id }),
+        body: JSON.stringify({ ...enquiry, kind, website, submissionId: submission.current.id }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       const result = (await response.json().catch(() => null)) as
-        | { ok?: boolean; message?: string; errors?: EnquiryErrors }
+        | { ok?: boolean; code?: string; errors?: EnquiryErrors }
         | null;
 
       if (response.ok && result?.ok === true) {
         setValues(empty);
         submission.current = { id: "", content: "" };
         setStatus({ state: "sent" });
+        onSent?.();
       } else {
-        setStatus({ state: "failed", message: result?.message ?? GENERIC_ERROR });
+        setStatus({ state: "failed", code: result?.code && problem.has(result.code) ? result.code : "NETWORK" });
         if (result?.errors) showErrors(result.errors);
       }
     } catch {
-      setStatus({ state: "failed", message: GENERIC_ERROR });
+      setStatus({ state: "failed", code: "NETWORK" });
     } finally {
       inFlight.current = false;
     }
@@ -110,13 +121,13 @@ export function ContactForm({ defaultTopic = "" }: { defaultTopic?: EnquiryTopic
       >
         <CircleCheck aria-hidden="true" strokeWidth={1.4} className="size-16 text-[#7be8a4]" />
         <h3 ref={sentRef} tabIndex={-1} className="card-title mt-5 text-2xl outline-none">
-          Enquiry sent
+          {t("sentTitle")}
         </h3>
         <p className="mt-2 max-w-[36ch] text-muted">
-          Thank you. Your message has reached our team and we will reply using the details you gave.
+          {t("sentText")}
         </p>
         <button type="button" onClick={() => setStatus({ state: "idle" })} className={buttonClass("glass", "mt-7")}>
-          Send another enquiry
+          {t("another")}
         </button>
       </m.div>
     );
@@ -134,15 +145,15 @@ export function ContactForm({ defaultTopic = "" }: { defaultTopic?: EnquiryTopic
     className: "field",
   });
 
-  const row = (field: EnquiryField, label: string, control: ReactNode, wide = false) => (
+  const row = (field: EnquiryField, control: ReactNode, wide = false) => (
     <div className={wide ? "sm:col-span-2" : undefined}>
       <label htmlFor={`${formId}-${field}`} className="mb-1.5 block font-medium">
-        {label}
+        {t(field)}
       </label>
       {control}
       {errors[field] && (
         <p id={`${formId}-${field}-error`} className="mt-1.5 text-base text-[var(--danger)]">
-          {errors[field]}
+          {problem(errors[field], { max: fieldLimits[field] })}
         </p>
       )}
     </div>
@@ -160,30 +171,29 @@ export function ContactForm({ defaultTopic = "" }: { defaultTopic?: EnquiryTopic
       className="glass rounded-3xl p-5 sm:p-8"
     >
       <div className="relative grid gap-5 sm:grid-cols-2">
-        {row("name", "Full Name", <input type="text" autoComplete="name" maxLength={fieldLimits.name} {...fieldProps("name")} />)}
-        {row("email", "Email Address", <input type="email" inputMode="email" autoComplete="email" maxLength={fieldLimits.email} {...fieldProps("email")} />)}
-        {row("phone", "Phone Number", <input type="tel" inputMode="tel" autoComplete="tel" maxLength={fieldLimits.phone} {...fieldProps("phone")} />)}
+        {row("name", <input type="text" autoComplete="name" maxLength={fieldLimits.name} {...fieldProps("name")} />)}
+        {row("email", <input type="email" inputMode="email" autoComplete="email" maxLength={fieldLimits.email} {...fieldProps("email")} />)}
+        {row("phone", <input type="tel" inputMode="tel" autoComplete="tel" maxLength={fieldLimits.phone} {...fieldProps("phone")} />)}
         {row(
           "business",
-          "Select Business",
           <select {...fieldProps("business")}>
             <option value="" disabled>
-              Choose one
+              {t("choose")}
             </option>
             {enquiryTopics.map((topic) => (
               <option key={topic.value} value={topic.value}>
-                {topic.label}
+                {topic.value === "general" ? t("general") : topic.label}
               </option>
             ))}
           </select>,
         )}
-        {row("subject", "Subject", <input type="text" autoComplete="off" maxLength={fieldLimits.subject} {...fieldProps("subject")} />, true)}
-        {row("message", "Message", <textarea rows={5} maxLength={fieldLimits.message} {...fieldProps("message")} />, true)}
+        {row("subject", <input type="text" autoComplete="off" maxLength={fieldLimits.subject} {...fieldProps("subject")} />, true)}
+        {row("message", <textarea rows={5} maxLength={fieldLimits.message} {...fieldProps("message")} />, true)}
 
         {/* Trap for automated form fillers; hidden from people and assistive technology. */}
         <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
           <label>
-            Leave this empty
+            {t("trap")}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
@@ -199,7 +209,7 @@ export function ContactForm({ defaultTopic = "" }: { defaultTopic?: EnquiryTopic
                   className="mb-4 flex items-start gap-3 rounded-xl border border-[var(--danger)]/50 bg-[#ff6b7a]/10 p-4 text-[var(--danger)]"
                 >
                   <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-                  {status.message}
+                  {problem(status.code)}
                 </m.p>
               )}
             </AnimatePresence>
@@ -207,11 +217,11 @@ export function ContactForm({ defaultTopic = "" }: { defaultTopic?: EnquiryTopic
           <button type="submit" disabled={sending} className={buttonClass("primary", "w-full disabled:opacity-75 sm:w-auto")}>
             {sending ? (
               <>
-                <LoaderCircle aria-hidden="true" className="size-5 animate-spin" /> Sending…
+                <LoaderCircle aria-hidden="true" className="size-5 animate-spin" /> {t("sending")}
               </>
             ) : (
               <>
-                <Send aria-hidden="true" className="size-4" /> Send Enquiry
+                <Send aria-hidden="true" className="size-4" /> {t("send")}
               </>
             )}
           </button>

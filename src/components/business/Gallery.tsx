@@ -2,6 +2,7 @@
 
 import { useLenis } from "lenis/react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { getBusiness, type BusinessSlug } from "@/data/businesses";
@@ -9,7 +10,9 @@ import { Reveal } from "../ui/Reveal";
 
 /** Photo grid; each photo opens in a larger viewer with keyboard support. */
 export function Gallery({ slug }: { slug: BusinessSlug }) {
-  const images = getBusiness(slug).gallery;
+  const t = useTranslations("business");
+  const captions = t.raw(`${slug}.gallery`) as string[];
+  const images = getBusiness(slug).gallery.map((src, index) => ({ src, alt: captions[index] }));
   const dialog = useRef<HTMLDialogElement>(null);
   const lenis = useLenis();
   const [current, setCurrent] = useState<number | null>(null);
@@ -38,7 +41,7 @@ export function Gallery({ slug }: { slug: BusinessSlug }) {
             <button
               type="button"
               onClick={() => open(index)}
-              aria-label={`View larger: ${alt}`}
+              aria-label={t("galleryLarger", { alt })}
               className="group relative block size-full overflow-hidden rounded-2xl sm:rounded-3xl"
             >
               <Image
@@ -60,7 +63,7 @@ export function Gallery({ slug }: { slug: BusinessSlug }) {
 
       <dialog
         ref={dialog}
-        aria-label="Photo viewer"
+        aria-label={t("galleryViewer")}
         onKeyDown={handleKeys}
         onClose={() => {
           setCurrent(null);
@@ -77,13 +80,13 @@ export function Gallery({ slug }: { slug: BusinessSlug }) {
             <div className="flex items-center justify-between gap-4 p-4 sm:px-6">
               <p aria-live="polite" className="text-base text-muted">{shown.alt}</p>
               <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={control}>
+                <button type="button" onClick={() => step(-1)} aria-label={t("galleryPrevious")} className={control}>
                   <ArrowLeft aria-hidden="true" className="size-5" />
                 </button>
-                <button type="button" onClick={() => step(1)} aria-label="Next photo" className={control}>
+                <button type="button" onClick={() => step(1)} aria-label={t("galleryNext")} className={control}>
                   <ArrowRight aria-hidden="true" className="size-5" />
                 </button>
-                <button type="button" onClick={() => dialog.current?.close()} aria-label="Close photo viewer" className={control}>
+                <button type="button" onClick={() => dialog.current?.close()} aria-label={t("galleryClose")} className={control}>
                   <X aria-hidden="true" className="size-5" />
                 </button>
               </div>
