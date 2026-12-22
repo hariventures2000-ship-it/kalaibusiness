@@ -3,12 +3,13 @@ import Link from "next/link";
 import { saveCategory } from "@/actions/vehicles";
 import { Checkbox, Form, Input, Select } from "@/components/Form";
 import { Empty, Filters, PageTitle, Panel, Pill, Table } from "@/components/ui";
-import { requireAccess } from "@/lib/access";
+import { travelsOnly } from "@/components/TravelsOnly";
+import { requireOwner } from "@/lib/access";
 import { need, oneOf } from "@/lib/data";
 import { getShow } from "@/lib/show";
 import { createClient } from "@/lib/supabase/server";
 
-const statuses = ["active", "inactive", "maintenance"] as const;
+const statuses = ["active", "inactive", "maintenance", "unavailable", "archived"] as const;
 const groups = ["car", "tempo_traveller", "minivan", "bus"] as const;
 
 export async function generateMetadata() {
@@ -16,21 +17,24 @@ export async function generateMetadata() {
 }
 
 export default async function VehiclesPage({ searchParams }: PageProps<"/vehicles">) {
-  await requireAccess("kalai-travels");
+  await requireOwner();
   const status = oneOf((await searchParams).status, statuses);
   const t = await getTranslations("vehicle");
   const nav = await getTranslations("nav");
+  const other = await travelsOnly(nav("vehicles"));
+  if (other) return other;
   const common = await getTranslations("common");
   const show = await getShow();
   const supabase = await createClient();
 
-  let query = supabase.from("vehicles").select("id, name, registration_number, seats, status, vehicle_categories(name_en), vehicle_pricing(model, rate, is_active)").order("name");
-  if (status) query = query.eq("status", status);
+  let query = supabase.from("vehicles").select("id, name, registration_number, seats, status, online_booking, vehicle_categories(name_en), vehicle_pricing(model, rate, is_active)").order("name");
+  query = status === "archived" ? query.not("archived_at", "is", null) : query.is("archived_at", null);
+  if (status && status !== "archived") query = query.eq("status", status);
   const [vehicles, categories] = await Promise.all([
     query.then(need),
     supabase.from("vehicle_categories").select("*").order("vehicle_group").order("sort_order").then(need),
   ]);
-  type Row = { id: string; name: string; registration_number: string | null; seats: number; status: string; vehicle_categories: { name_en: string }; vehicle_pricing: { model: string; rate: number; is_active: boolean } | null };
+  type Row = { id: string; name: string; registration_number: string | null; seats: number; status: string; online_booking: boolean; vehicle_categories: { name_en: string }; vehicle_pricing: { model: string; rate: number; is_active: boolean } | null };
 
   const categoryFields = (item?: (typeof categories)[number]) => (
     <>
@@ -48,8 +52,8 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/vehicle
       <PageTitle title={nav("vehicles")} action={<Link href="/vehicles/new" className="button">{t("add")}</Link>} />
       <Filters path="/vehicles" param="status" current={status} options={statuses.map((value) => ({ value, label: t(`status.${value}`) }))} />
       <Panel className="mt-5">
-        {vehicles.length === 0 ? <Empty>{t("empty")}</Empty> : (
-          <Table head={[t("name"), t("category"), t("registration"), t("seats"), t("price"), common("status")]}>
+        {vehicles.length === 0 ? <Empty>{status ? t("noMatch") : t("emptyFleet")}</Empty> : (
+          <Table head={[t("name"), t("category"), t("registration"), t("seats"), t("price"), t("onlineShort"), common("status")]}>
             {(vehicles as unknown as Row[]).map((row) => (
               <tr key={row.id}>
                 <td><Link href={`/vehicles/${row.id}`} className="link">{row.name}</Link></td>
@@ -57,6 +61,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/vehicle
                 <td className="whitespace-nowrap">{row.registration_number ?? "–"}</td>
                 <td>{row.seats}</td>
                 <td className="whitespace-nowrap">{row.vehicle_pricing?.is_active ? `${show.money(row.vehicle_pricing.rate)} ${t(`units.${row.vehicle_pricing.model}`)}` : t("noPrice")}</td>
+                <td>{t(row.online_booking ? "onlineYes" : "onlineNo")}</td>
                 <td><Pill status={row.status}>{t(`status.${row.status}`)}</Pill></td>
               </tr>
             ))}

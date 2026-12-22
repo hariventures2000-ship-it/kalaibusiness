@@ -3,14 +3,19 @@ import { randomBytes } from "node:crypto";
 import { createServiceClient } from "./supabase/server";
 
 const adminUrl = (process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:3001").replace(/\/$/, "");
+/** Drivers sign in to their own portal, never to this one. */
+const driverPortalUrl = (process.env.NEXT_PUBLIC_DRIVER_URL || "http://localhost:3002").replace(/\/$/, "");
 
-export const callbackUrl = (next: string) => `${adminUrl}/auth/callback?next=${encodeURIComponent(next)}`;
+export const callbackUrl = (next: string, base = adminUrl) => `${base}/auth/callback?next=${encodeURIComponent(next)}`;
 
 /**
+ * For drivers only: nobody can be invited to this portal, which has a single owner.
  * Finds the account for this email, or creates one by emailing an invitation.
  * Grants nothing by itself: the caller then uses a database function that checks their own permission.
  */
-export async function findOrInvite(email: string, name: string): Promise<{ userId: string; invited: boolean } | { code: string }> {
+export async function findOrInvite(
+  email: string, name: string,
+): Promise<{ userId: string; invited: boolean } | { code: string }> {
   const service = createServiceClient();
   if (!service) return { code: "INVITES_OFF" };
   const { data: existing } = await service.from("profiles").select("id").eq("email", email).maybeSingle();
@@ -26,7 +31,7 @@ export async function findOrInvite(email: string, name: string): Promise<{ userI
     if (profileError) return { code: "INVITE_FAILED" };
   }
   const { data, error } = await service.auth.admin.inviteUserByEmail(email, {
-    redirectTo: callbackUrl("/set-password"),
+    redirectTo: callbackUrl("/set-password", driverPortalUrl),
     data: { full_name: name },
   });
   if (error || !data.user) {

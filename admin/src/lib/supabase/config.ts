@@ -33,6 +33,8 @@ export const mediaUrl = (path: string) => `${supabaseUrl}/storage/v1/object/publ
 const runsOnLocalHttp = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(process.env.NEXT_PUBLIC_ADMIN_URL ?? "");
 
 export const sessionCookieOptions = {
+  // Its own name: browsers share cookies between ports, so on localhost the three apps would otherwise share one session.
+  name: "kalai-owner-auth",
   // The browser never needs to read the session, so scripts cannot either.
   httpOnly: true,
   // Always secure on the live site (https). Only a local http address, or ALLOW_HTTP_COOKIES, turns it off.

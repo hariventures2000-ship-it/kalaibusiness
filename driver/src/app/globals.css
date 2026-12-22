@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@custom-variant lang-ta (&:lang(ta));
+
+@theme {
+  --color-ink: #0a0d1f;
+  --color-navy: #10152c;
+  --color-panel: #181d3a;
+  --color-violet: #8b5cf6;
+  --color-violet-deep: #6d3be6;
+  --color-cyan: #38d9f8;
+  --color-muted: #b4bad6;
+  --color-line: rgb(255 255 255 / 0.13);
+  --color-danger: #ffa3ad;
+  --font-sans: var(--font-archivo), var(--font-tamil), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: #fff;
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    background: radial-gradient(60rem 40rem at 100% -10%, rgb(109 59 230 / 0.28), transparent 70%), var(--color-ink);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled), summary, select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .title {
+    font-stretch: 118%;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .title:lang(ta) {
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .panel {
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    background: color-mix(in srgb, var(--color-panel) 88%, transparent);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: 0.7rem;
+    border: 1px solid rgb(188 193 218 / 0.42);
+    background: rgb(8 11 28 / 0.55);
+    padding: 0.55rem 0.8rem;
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 0 3px rgb(56 217 248 / 0.22);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+
+  .button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.5rem 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+    background: var(--color-violet-deep);
+    transition: background-color 0.2s;
+  }
+
+  .button:hover { background: #7a49f0; }
+  .button:disabled { opacity: 0.6; }
+
+  .button-quiet {
+    border: 1px solid var(--color-line);
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  .button-quiet:hover { background: rgb(255 255 255 / 0.14); }
+
+  .button-danger { background: #b32c3e; }
+  .button-danger:hover { background: #cc3a4d; }
+
+  .link {
+    color: var(--color-cyan);
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+
+  .link:hover { text-decoration: underline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Receipts and reports print as plain documents: no menus, buttons or dark background. */
+@media print {
+  header, aside, .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .panel { background: #fff !important; border-color: #ccc !important; box-shadow: none !important; }
+  .text-muted { color: #444 !important; }
+  a { color: #000 !important; text-decoration: none !important; }
+}

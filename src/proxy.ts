@@ -29,6 +29,8 @@ export async function proxy(request: NextRequest) {
   const isDev = process.env.NODE_ENV === "development";
   const isHttps = (request.headers.get("x-forwarded-proto") ?? request.nextUrl.protocol).startsWith("https");
   const supabaseOrigin = isSupabaseConfigured ? ` ${new URL(supabaseUrl).origin}` : "";
+  // Razorpay Checkout opens in a frame and reports back to its own servers.
+  const razorpay = /^rzp_(test|live)_\w+$/.test(process.env.RAZORPAY_KEY_ID ?? "");
 
   const csp = [
     "default-src 'self'",
@@ -38,10 +40,10 @@ export async function proxy(request: NextRequest) {
     `style-src-elem 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     "style-src-attr 'unsafe-inline'",
     // Google profile pictures come from googleusercontent.com.
-    `img-src 'self' data: blob:${supabaseOrigin}${isSupabaseConfigured ? " https://*.googleusercontent.com" : ""}`,
+    `img-src 'self' data: blob:${supabaseOrigin}${isSupabaseConfigured ? " https://*.googleusercontent.com" : ""}${razorpay ? " https://cdn.razorpay.com" : ""}`,
     "font-src 'self'",
-    `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
-    "frame-src https://www.google.com https://maps.google.com",
+    `connect-src 'self'${isDev ? " ws: wss:" : ""}${razorpay ? " https://api.razorpay.com https://lumberjack.razorpay.com" : ""}`,
+    `frame-src https://www.google.com https://maps.google.com${razorpay ? " https://api.razorpay.com https://checkout.razorpay.com" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     // "Continue with Google" leaves through Supabase.

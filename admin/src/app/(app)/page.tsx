@@ -1,60 +1,64 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { Empty, PageTitle, Panel, Pill, Table } from "@/components/ui";
-import { getAccount, requireAccess } from "@/lib/access";
+import { Bars, MonthChart } from "@/components/Charts";
+import { AutoRefresh } from "@/components/HeaderTools";
+import { Empty, PageTitle, Panel, Pill, Stat, StatGrid, Table } from "@/components/ui";
+import { businessNames, getBusiness, requireOwner, type BusinessSlug } from "@/lib/access";
+import { axisMoney, getDashboard, monthName } from "@/lib/dashboard";
 import { need } from "@/lib/data";
-import { getShow, indiaDay } from "@/lib/show";
+import { describeLog } from "@/lib/log";
+import { describeNotice, type Notice } from "@/lib/notices";
+import { getShow } from "@/lib/show";
 import { createClient } from "@/lib/supabase/server";
 
 interface Row { id: string; reference: string; contact_name: string; vehicle_name: string; starts_at: string; pickup_location: string; drop_location: string; status: string }
-
 const columns = "id, reference, contact_name, vehicle_name, starts_at, pickup_location, drop_location, status";
-const OPEN = ["pending", "confirmed", "vehicle_assigned", "driver_assigned", "trip_started"];
+const none = Promise.resolve([]);
 
 export default async function OverviewPage() {
-  // Drivers have no overview; their trips are their home page.
-  if ((await getAccount())?.can("driver")) redirect("/trips");
-  const account = await requireAccess("staff");
+  const owner = await requireOwner();
+  const business = await getBusiness();
   const t = await getTranslations("overview");
   const nav = await getTranslations("nav");
   const status = await getTranslations("booking.status");
+  const enquiry = await getTranslations("enquiry");
+  const method = await getTranslations("booking.paymentMethod");
   const show = await getShow();
+  const month = await monthName();
+  const axis = await axisMoney();
   const supabase = await createClient();
-  const travels = account.can("kalai-travels");
+  const trips = !business || business === "kalai-travels";
 
-  const count = async (query: PromiseLike<{ count: number | null; error: { message: string } | null }>) => {
-    const { count: total, error } = await query;
-    if (error) throw new Error(`Database: ${error.message}`);
-    return total ?? 0;
-  };
-  const head = { count: "exact" as const, head: true };
-  const today = indiaDay().toISOString();
-  const tomorrow = indiaDay(1).toISOString();
+  let enquiryQuery = supabase.from("customer_enquiries").select("id, subject, name, status, business_slug, created_at").in("status", ["new", "in_progress"]).order("created_at").limit(5);
+  if (business) enquiryQuery = enquiryQuery.eq("business_slug", business);
+  let logQuery = supabase.from("activity_logs").select("id, action, entity, created_at").neq("entity", "security").order("id", { ascending: false }).limit(6);
+  if (business) logQuery = logQuery.eq("business_slug", business);
 
-  const [enquiries, customers, pending, trips, vehicles, drivers, waiting, upcoming] = await Promise.all([
-    count(supabase.from("customer_enquiries").select("id", head).eq("status", "new")),
-    count(supabase.from("user_roles").select("user_id", head).eq("role", "CUSTOMER")),
-    travels ? count(supabase.from("bookings").select("id", head).eq("status", "pending")) : 0,
-    travels ? count(supabase.from("bookings").select("id", head).gte("starts_at", today).lt("starts_at", tomorrow).in("status", OPEN)) : 0,
-    travels ? count(supabase.from("vehicles").select("id", head).eq("status", "active")) : 0,
-    travels ? count(supabase.from("drivers").select("id", head).eq("is_active", true)) : 0,
-    travels ? supabase.from("bookings").select(columns).eq("status", "pending").order("created_at").limit(6).then(need) : [],
-    travels ? supabase.from("bookings").select(columns).gte("starts_at", today).in("status", OPEN.slice(1)).order("starts_at").limit(6).then(need) : [],
+  const [data, waiting, active, payments, enquiries, logs, notices] = await Promise.all([
+    getDashboard(business),
+    trips ? supabase.from("bookings").select(columns).eq("status", "pending").order("created_at").limit(5).then(need) as Promise<Row[]> : none as Promise<Row[]>,
+    trips ? supabase.from("bookings").select(columns).in("status", ["driver_en_route", "driver_arrived", "trip_started"]).order("starts_at").limit(5).then(need) as Promise<Row[]> : none as Promise<Row[]>,
+    trips ? supabase.from("payments").select("id, amount, method, created_at, bookings(id, reference)").order("created_at", { ascending: false }).limit(5).then(need) : none,
+    enquiryQuery.then(need),
+    logQuery.then(need),
+    supabase.from("notifications").select("id, type, data, read_at, created_at").eq("user_id", owner.id).is("read_at", null).order("created_at", { ascending: false }).limit(5).then(need) as Promise<Notice[]>,
   ]);
-
-  const cards = [
-    ...(travels ? [
-      { label: t("pending"), value: pending, href: "/bookings?status=pending" },
-      { label: t("today"), value: trips, href: "/bookings?when=today" },
-      { label: t("vehicles"), value: vehicles, href: "/vehicles" },
-      { label: t("drivers"), value: drivers, href: "/drivers" },
-    ] : []),
-    { label: t("enquiries"), value: enquiries, href: "/enquiries?status=new" },
-    { label: t("customers"), value: customers, href: "/customers" },
-  ];
-
-  const list = (rows: Row[]) => (
+  const logText = await describeLog();
+  const noticeText = await describeNotice();
+  const { travel, months } = data;
+  const money = travel?.money;
+  const net = (row: { captured: number | string; refunded: number | string }) => Number(row.captured) - Number(row.refunded);
+  const count = (value: number) => show.count(value);
+  const series = (pick: (row: (typeof months)[number]) => number, shown: (value: number) => string) =>
+    months.map((row) => ({ label: month(row.month), value: pick(row), shown: shown(pick(row)) }));
+  const chart = (title: string, points: ReturnType<typeof series>, kind: "columns" | "line", isMoney = false) => (
+    <Panel title={title}>
+      {points.some(({ value }) => value !== 0)
+        ? <MonthChart points={points} kind={kind} axis={isMoney ? axis : count} head={[t("month"), title]} whole={!isMoney} />
+        : <Empty>{t("noData")}</Empty>}
+    </Panel>
+  );
+  const bookingTable = (rows: Row[]) => (
     <Table head={[t("reference"), t("customer"), t("trip"), t("starts"), t("status")]}>
       {rows.map((row) => (
         <tr key={row.id}>
@@ -70,24 +74,134 @@ export default async function OverviewPage() {
 
   return (
     <>
-      <PageTitle title={nav("overview")} text={t("hello", { name: account.name })} />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6">
-        {cards.map(({ label, value, href }) => (
-          <li key={href} className="min-w-0">
-            <Link href={href} className="panel flex h-full min-w-0 flex-col justify-between gap-3 p-4 transition-colors hover:border-cyan sm:p-5">
-              <span className="text-[0.95rem] wrap-anywhere text-muted lang-ta:text-sm">{label}</span>
-              <span className="title text-3xl">{show.count(value)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {travels && (
-        <div className="mt-6 grid gap-6">
-          <Panel title={t("waiting")}>{waiting.length ? list(waiting as Row[]) : <Empty>{t("waitingEmpty")}</Empty>}</Panel>
-          <Panel title={t("upcoming")}>{upcoming.length ? list(upcoming as Row[]) : <Empty>{t("upcomingEmpty")}</Empty>}</Panel>
+      <AutoRefresh seconds={60} />
+      <PageTitle title={nav("overview")} text={t("hello", { name: owner.name, business: business ? businessNames[business] : t("everything") })} />
+      <div className="grid gap-6">
+        {money && (
+          <StatGrid label={t("moneyTitle")}>
+            <Stat label={t("net")} value={show.money(Number(money.captured) - Number(money.refunded))} note={t("netNote")} href="/finance" />
+            <Stat label={t("captured")} value={show.money(money.captured)} note={t("capturedNote")} href="/finance" />
+            <Stat label={t("pendingPayments")} value={show.money(money.pending.amount)} note={t("bookingsCount", { count: money.pending.count })} href="/finance" />
+            <Stat label={t("failedPayments")} value={count(money.failed.count)} note={t("failedNote")} href="/finance?view=attempts" />
+            <Stat label={t("refundRequests")} value={count(money.refunds_open.count)} note={show.money(money.refunds_open.amount)} href="/finance?view=refunds" />
+          </StatGrid>
+        )}
+        <StatGrid label={t("operations")}>
+          {travel && (
+            <>
+              <Stat label={t("totalBookings")} value={count(travel.bookings.total)} href="/bookings" />
+              <Stat label={t("pending")} value={count(travel.bookings.pending)} href="/bookings?status=pending" />
+              <Stat label={t("confirmed")} value={count(travel.bookings.confirmed)} href="/bookings?status=confirmed" />
+              <Stat label={t("activeTrips")} value={count(travel.bookings.active)} href="/live" />
+              <Stat label={t("completedTrips")} value={count(travel.bookings.completed)} href="/bookings?status=trip_completed" />
+              <Stat label={t("drivers")} value={count(travel.drivers)} note={t("driversNote", { active: travel.active_drivers, waiting: travel.drivers_to_verify })} href="/drivers" />
+              <Stat label={t("vehicles")} value={count(travel.active_vehicles)} href="/vehicles" />
+            </>
+          )}
+          <Stat label={t("customers")} value={count(data.customers)} href="/customers" />
+          <Stat label={t("enquiries")} value={count(data.enquiries.open)} note={t("enquiriesNote", { count: data.enquiries.new })} href="/enquiries?status=new" />
+          <Stat label={t("quotes")} value={count(data.enquiries.quotes_waiting)} note={t("quotesNote", { amount: show.money(data.enquiries.accepted_value) })} href="/enquiries?quote=sent" />
+        </StatGrid>
+
+        <div className="grid gap-6 xl:grid-cols-2">
+          {travel && chart(t("revenueTrend"), series(net, show.money), "columns", true)}
+          {travel && chart(t("bookingTrend"), series((row) => row.bookings, count), "line")}
+          {chart(t("enquiryTrend"), series((row) => row.enquiries, count), "line")}
+          {!business && chart(t("customerGrowth"), series((row) => row.customers, count), "columns")}
         </div>
-      )}
-      {account.businesses.length === 0 && <p className="mt-6 text-muted">{t("noBusinesses")}</p>}
+
+        {!business && (
+          <Panel title={t("byBusiness")}>
+            <div className="grid gap-4 md:grid-cols-3">
+              {data.businesses.map((row) => (
+                <div key={row.slug} className="rounded-2xl border border-line p-4">
+                  <p className="title">{businessNames[row.slug]}</p>
+                  <dl className="mt-3 grid gap-1.5">
+                    {([
+                      row.slug === "kalai-travels" ? [t("totalBookings"), count(row.bookings)] : [t("quotesAccepted"), show.money(row.accepted_value)],
+                      [t("revenue"), row.slug === "kalai-travels" ? show.money(row.net) : t("notTracked")],
+                      [t("openEnquiries"), count(row.open_enquiries)],
+                    ] as [string, string][]).map(([label, value]) => (
+                      <div key={label} className="flex justify-between gap-3"><dt className="text-muted">{label}</dt><dd className="text-right font-semibold">{value}</dd></div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-sm text-muted">{t("notTrackedText")}</p>
+            {data.enquiries.total > 0 && (
+              <div className="mt-6 max-w-xl"><h3 className="mb-3 font-semibold">{t("enquiriesByBusiness")}</h3>
+                <Bars format={count} rows={data.businesses.map((row) => ({ label: businessNames[row.slug], value: row.enquiries }))} />
+              </div>
+            )}
+          </Panel>
+        )}
+
+        {travel && (
+          <Panel title={t("monthly")}>
+            <Table head={[t("month"), t("transactions"), t("captured"), t("refunded"), t("net")]}>
+              {months.slice(-6).reverse().map((row) => (
+                <tr key={row.month}>
+                  <td>{month(row.month)}</td><td>{count(row.transactions)}</td><td>{show.money(row.captured)}</td><td>{show.money(row.refunded)}</td>
+                  <td className="font-semibold">{show.money(net(row))}</td>
+                </tr>
+              ))}
+            </Table>
+          </Panel>
+        )}
+
+        {travel && (
+          <>
+            <Panel title={t("waiting")}>{waiting.length ? bookingTable(waiting) : <Empty>{t("waitingEmpty")}</Empty>}</Panel>
+            <Panel title={t("activeNow")} action={<Link href="/live" className="link">{nav("live")}</Link>}>{active.length ? bookingTable(active) : <Empty>{t("activeEmpty")}</Empty>}</Panel>
+          </>
+        )}
+        <div className="grid gap-6 xl:grid-cols-2">
+          <Panel title={t("pendingEnquiries")} action={<Link href="/enquiries" className="link">{t("all")}</Link>}>
+            {enquiries.length === 0 ? <Empty>{t("enquiriesEmpty")}</Empty> : (
+              <ul className="divide-y divide-line">
+                {enquiries.map((row) => (
+                  <li key={row.id} className="flex items-center justify-between gap-3 py-3">
+                    <span className="min-w-0"><Link href={`/enquiries/${row.id}`} className="link break-words">{row.subject}</Link><span className="block text-sm text-muted">{row.name} · {row.business_slug ? businessNames[row.business_slug as BusinessSlug] : enquiry("general")}</span></span>
+                    <Pill status={row.status}>{enquiry(`status.${row.status}`)}</Pill>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+          {travel && (
+            <Panel title={t("recentPayments")} action={<Link href="/finance" className="link">{t("all")}</Link>}>
+              {payments.length === 0 ? <Empty>{t("paymentsEmpty")}</Empty> : (
+                <ul className="divide-y divide-line">
+                  {(payments as unknown as { id: string; amount: number; method: string; created_at: string; bookings: { id: string; reference: string } }[]).map((row) => (
+                    <li key={row.id} className="flex items-center justify-between gap-3 py-3">
+                      <span><Link href={`/bookings/${row.bookings.id}`} className="link">{row.bookings.reference}</Link><span className="block text-sm text-muted">{method(row.method)} · {show.time(row.created_at)}</span></span>
+                      <span className="font-semibold">{show.money(row.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          )}
+          <Panel title={t("notices")} action={<Link href="/notifications" className="link">{t("all")}</Link>}>
+            {notices.length === 0 ? <Empty>{t("noticesEmpty")}</Empty> : (
+              <ul className="divide-y divide-line">
+                {notices.map((row) => {
+                  const { text, href } = noticeText(row);
+                  return <li key={row.id} className="py-3">{href ? <Link href={href} className="link">{text}</Link> : text}<span className="block text-sm text-muted">{show.time(row.created_at)}</span></li>;
+                })}
+              </ul>
+            )}
+          </Panel>
+          <Panel title={t("recentActivity")} action={<Link href="/activity" className="link">{t("all")}</Link>}>
+            {logs.length === 0 ? <Empty>{t("activityEmpty")}</Empty> : (
+              <ul className="divide-y divide-line">
+                {logs.map((row) => <li key={row.id} className="py-3">{logText(row)}<span className="block text-sm text-muted">{show.time(row.created_at)}</span></li>)}
+              </ul>
+            )}
+          </Panel>
+        </div>
+      </div>
     </>
   );
 }

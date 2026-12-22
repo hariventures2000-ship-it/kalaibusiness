@@ -1,17 +1,15 @@
 import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
 import { setPassword, updateAccount } from "@/actions/auth";
 import { Form, Input, PasswordInput } from "@/components/Form";
 import { PageTitle, Panel } from "@/components/ui";
-import { getAccount } from "@/lib/access";
+import { requireOwner } from "@/lib/access";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("nav"))("account") };
 }
 
 export default async function AccountPage() {
-  const account = await getAccount();
-  if (!account?.isActive || account.role === "CUSTOMER") redirect("/login");
+  const account = await requireOwner();
   const t = await getTranslations("auth");
   const nav = await getTranslations("nav");
   const common = await getTranslations("common");

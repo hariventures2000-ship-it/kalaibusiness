@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { checkAccess } from "@/lib/access";
+import { checkOwner } from "@/lib/access";
 import { databaseCode } from "@/lib/database-error";
 import { readUpload } from "@/lib/files";
 import { failed, field, parseForm, type FormState } from "@/lib/form";
@@ -13,6 +13,9 @@ const done = (): FormState => {
   revalidatePath("/", "layout");
   return { ok: true };
 };
+
+const optionalDate = z.string().optional().transform((value) => value || null)
+  .refine((value) => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))), "date");
 
 const vehicle = z.object({
   id: field.optionalUuid,
@@ -25,13 +28,21 @@ const vehicle = z.object({
   features: field.optional(400).transform((value) => (value ?? "").split(",").map((item) => item.trim().slice(0, 40)).filter(Boolean).slice(0, 12)),
   description_en: field.optional(1000),
   description_ta: field.optional(1500),
-  status: z.enum(["active", "inactive", "maintenance"], "required"),
+  status: z.enum(["active", "inactive", "maintenance", "unavailable"], "required"),
+  model: field.optional(80),
+  online_booking: field.checkbox,
+  insurance_number: field.optional(40),
+  insurance_expiry: optionalDate,
+  permit_number: field.optional(40),
+  permit_expiry: optionalDate,
+  fitness_number: field.optional(40),
+  fitness_expiry: optionalDate,
 });
 
 export async function saveVehicle(_: FormState, form: FormData): Promise<FormState> {
   const { data, state } = parseForm(vehicle, form);
   if (state) return state;
-  if (!(await checkAccess("kalai-travels"))) return { code: "NOT_ALLOWED" };
+  if (!(await checkOwner())) return { code: "NOT_ALLOWED" };
   const { id, ...values } = data;
   const supabase = await createClient();
   if (id) {
@@ -44,10 +55,21 @@ export async function saveVehicle(_: FormState, form: FormData): Promise<FormSta
   redirect(`/vehicles/${created.id}`);
 }
 
+/** Takes a vehicle out of use but keeps its records. The database refuses while it has open bookings. */
+export async function archiveVehicle(_: FormState, form: FormData): Promise<FormState> {
+  const { data, state } = parseForm(z.object({ id: field.uuid, archive: z.enum(["yes", "no"], "INVALID_INPUT") }), form);
+  if (state) return state;
+  if (!(await checkOwner())) return { code: "NOT_ALLOWED" };
+  const supabase = await createClient();
+  const { error } = await supabase.from("vehicles")
+    .update({ status: "inactive", archived_at: data.archive === "yes" ? new Date().toISOString() : null }).eq("id", data.id);
+  return error ? { code: databaseCode(error) } : done();
+}
+
 export async function deleteVehicle(_: FormState, form: FormData): Promise<FormState> {
   const { data, state } = parseForm(z.object({ id: field.uuid }), form);
   if (state) return state;
-  if (!(await checkAccess("kalai-travels"))) return { code: "NOT_ALLOWED" };
+  if (!(await checkOwner())) return { code: "NOT_ALLOWED" };
   const supabase = await createClient();
   const { data: images } = await supabase.from("vehicle_images").select("path").eq("vehicle_id", data.id);
   // Refused by the database when the vehicle has bookings; deactivate it instead.
@@ -64,8 +86,11 @@ const pricing = z.object({
   vehicle_id: field.uuid,
   model: z.enum(["per_km", "hourly", "full_day"], "required"),
   rate: money,
+  base_fare: money,
+  per_stop_charge: money,
+  discount_percent: field.number(0, 90),
   minimum_charge: money,
-  included_km_per_day: field.optionalNumber(0, 10_000).pipe(z.int("number").nullable()),
+  included_km_per_day: field.optionalNumber(0, 1_000).pipe(z.int("number").nullable()),
   extra_km_rate: optionalMoney,
   driver_allowance_per_day: money,
   night_charge: money,
@@ -80,7 +105,7 @@ const pricing = z.object({
 export async function savePricing(_: FormState, form: FormData): Promise<FormState> {
   const { data, state } = parseForm(pricing, form);
   if (state) return state;
-  if (!(await checkAccess("kalai-travels"))) return { code: "NOT_ALLOWED" };
+  if (!(await checkOwner())) return { code: "NOT_ALLOWED" };
   const { fee_label, fee_amount, ...values } = data;
   const supabase = await createClient();
   const { error } = await supabase
@@ -92,7 +117,7 @@ export async function savePricing(_: FormState, form: FormData): Promise<FormSta
 export async function uploadVehicleImage(_: FormState, form: FormData): Promise<FormState> {
   const { data, state } = parseForm(z.object({ id: field.uuid }), form);
   if (state) return state;
-  if (!(await checkAccess("kalai-travels"))) return { code: "NOT_ALLOWED" };
+  if (!(await checkOwner())) return { code: "NOT_ALLOWED" };
   const file = await readUpload(form.get("file"));
   if (!file) return { code: "FILE_IMAGE" };
   const supabase = await createClient();
@@ -112,7 +137,7 @@ export async function uploadVehicleImage(_: FormState, form: FormData): Promise<
 export async function deleteVehicleImage(_: FormState, form: FormData): Promise<FormState> {
   const { data, state } = parseForm(z.object({ image: field.uuid }), form);
   if (state) return state;
-  if (!(await checkAccess("kalai-travels"))) return { code: "NOT_ALLOWED" };
+  if (!(await checkOwner())) return { code: "NOT_ALLOWED" };
   const supabase = await createClient();
   const { data: removed, error } = await supabase.from("vehicle_images").delete().eq("id", data.image).select("path").maybeSingle();
   if (error) return { code: databaseCode(error) };
@@ -124,7 +149,7 @@ export async function blockVehicle(_: FormState, form: FormData): Promise<FormSt
   const { data, state } = parseForm(z.object({ vehicle: field.uuid, from: field.moment, to: field.moment, reason: field.optional(200) }), form);
   if (state) return state;
   if (data.to <= data.from) return { ...failed(form, "CHECK_FIELDS"), errors: { to: "dateOrder" } };
-  if (!(await checkAccess("kalai-travels"))) return { code: "NOT_ALLOWED" };
+  if (!(await checkOwner())) return { code: "NOT_ALLOWED" };
   const supabase = await createClient();
   const { error } = await supabase
     .from("vehicle_availability").insert({ vehicle_id: data.vehicle, period: `[${data.from},${data.to})`, reason: data.reason });
@@ -134,7 +159,7 @@ export async function blockVehicle(_: FormState, form: FormData): Promise<FormSt
 export async function unblockVehicle(_: FormState, form: FormData): Promise<FormState> {
   const { data, state } = parseForm(z.object({ block: field.uuid }), form);
   if (state) return state;
-  if (!(await checkAccess("kalai-travels"))) return { code: "NOT_ALLOWED" };
+  if (!(await checkOwner())) return { code: "NOT_ALLOWED" };
   const supabase = await createClient();
   const { error } = await supabase.from("vehicle_availability").delete().eq("id", data.block);
   return error ? { code: databaseCode(error) } : done();
@@ -152,7 +177,7 @@ const category = z.object({
 export async function saveCategory(_: FormState, form: FormData): Promise<FormState> {
   const { data, state } = parseForm(category, form);
   if (state) return state;
-  if (!(await checkAccess("kalai-travels"))) return { code: "NOT_ALLOWED" };
+  if (!(await checkOwner())) return { code: "NOT_ALLOWED" };
   const { id, ...values } = data;
   const supabase = await createClient();
   const { error } = id

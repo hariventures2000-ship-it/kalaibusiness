@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { before, describe, test } from "node:test";
-import { createDatabase } from "./harness.mjs";
+import { approveDriver, createDatabase } from "./harness.mjs";
 
 let h, people, vehicle, bigVehicle, driver, driver2;
 const day = (days, hour = 9) => {
@@ -23,12 +23,9 @@ const statusOf = async (id) => (await h.admin("select status from bookings where
 before(async () => {
   h = await createDatabase();
   people = {};
-  for (const name of ["alice", "bob", "driver", "driver2", "admin", "eco", "root"]) people[name] = await h.addUser(`${name}@example.com`, { full_name: name });
+  for (const name of ["alice", "bob", "driver", "driver2", "root"]) people[name] = await h.addUser(`${name}@example.com`, { full_name: name });
   await h.admin("select private.make_first_super_admin('root@example.com')");
-  const root = h.as(people.root);
-  await root("select set_admin_account($1,'ADMIN',true,true,$2)", [people.admin, ["kalai-travels"]]);
-  await root("select set_admin_account($1,'ADMIN',true,false,$2)", [people.eco, ["kalai-eco-plates"]]);
-  const admin = h.as(people.admin);
+  const admin = h.as(people.root);
   const [sedan] = await h.admin("select id from vehicle_categories where name_en='Sedan'");
   const add = async (name, seats, reg) =>
     (await admin("insert into vehicles (category_id,name,seats,registration_number,status) values ($1,$2,$3,$4,'active') returning id", [sedan.id, name, seats, reg]))[0].id;
@@ -39,6 +36,7 @@ before(async () => {
   driver2 = (await admin("insert into drivers (full_name,phone) values ('Driver Two','+91 90000 00002') returning id"))[0].id;
   await admin("select link_driver_account($1,$2)", [driver, people.driver]);
   await admin("select link_driver_account($1,$2)", [driver2, people.driver2]);
+  for (const id of [driver, driver2]) await approveDriver(h, admin, id, people.root);
 });
 
 describe("structure", () => {
@@ -52,7 +50,7 @@ describe("structure", () => {
   });
   test("signed-out visitors read only public information", async () => {
     const rows = await h.admin("select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and has_table_privilege('anon', oid, 'select') order by 1");
-    assert.deepEqual(rows.map((r) => r.relname), ["business_services", "businesses", "company_settings", "social_links", "testimonials"]);
+    assert.deepEqual(rows.map((r) => r.relname), ["business_services", "businesses", "company_settings", "project_images", "projects", "social_links", "testimonials"]);
   });
   test("every security definer function pins its search path", async () => {
     const rows = await h.admin("select proname from pg_proc where pronamespace in ('public'::regnamespace,'private'::regnamespace) and prosecdef and not coalesce(proconfig::text,'') like '%search_path%'");
@@ -68,10 +66,10 @@ describe("accounts and roles", () => {
   test("customers cannot change roles, status, or email directly", async () => {
     const alice = h.as(people.alice);
     await assert.rejects(alice("update user_roles set role='SUPER_ADMIN'"), denied);
-    await assert.rejects(alice("insert into admin_profiles (user_id) values ($1)", [people.alice]), denied);
     await assert.rejects(alice("update profiles set status='active'"), denied);
     await assert.rejects(alice("update profiles set email='x@y.zz'"), denied);
-    await assert.rejects(alice("select set_admin_account($1,'SUPER_ADMIN',true,true,'{}')", [people.alice]), /NOT_ALLOWED/);
+    await assert.rejects(alice("insert into user_roles (user_id, role) values ($1,'SUPER_ADMIN')", [people.alice]), denied);
+    assert.deepEqual(await alice("select role from user_roles"), [{ role: "CUSTOMER" }]);
   });
   test("Google sign-in keeps Google's name and picture, and nothing else", async () => {
     const pic = "https://lh3.googleusercontent.com/a/sample=s96-c";
@@ -98,28 +96,35 @@ describe("accounts and roles", () => {
     assert.equal((await alice("update profiles set full_name='Hacked' where id=$1 returning id", [people.bob])).length, 0);
     assert.equal((await alice("update profiles set full_name='Alice A' where id=$1 returning id", [people.alice])).length, 1);
   });
-  test("admins cannot use super admin powers", async () => {
-    const admin = h.as(people.admin);
-    await assert.rejects(admin("select set_admin_account($1,'ADMIN',true,true,'{}')", [people.bob]), /NOT_ALLOWED/);
-    await assert.rejects(admin("select set_customer_status($1,'disabled')", [people.bob]), /NOT_ALLOWED/);
-    assert.equal((await admin("select * from activity_logs")).length, 0);
-    assert.equal((await admin("update company_settings set phone='123' returning id")).length, 0);
+  test("there is one owner and no ADMIN role, even for the server", async () => {
+    for (const who of ["alice", "driver"]) {
+      const person = h.as(people[who]);
+      await assert.rejects(person("select set_customer_status($1,'disabled')", [people.bob]), /NOT_ALLOWED/);
+      await assert.rejects(person("select owner_dashboard()"), /NOT_ALLOWED/);
+      await assert.rejects(person("select * from owner_customers()"), /NOT_ALLOWED/);
+      assert.equal((await person("select * from activity_logs")).length, 0);
+      assert.equal((await person("update company_settings set phone='123' returning id")).length, 0);
+    }
+    await assert.rejects(h.admin("update user_roles set role='ADMIN' where user_id=$1", [people.alice]), /user_roles_no_admin_role/);
+    await assert.rejects(h.admin("update user_roles set role='SUPER_ADMIN' where user_id=$1", [people.alice]), /user_roles_single_owner/);
+    assert.deepEqual(await h.admin("select 1 from pg_class where relname='admin_profiles' union all select 1 from pg_proc where proname='set_admin_account'"), []);
   });
-  test("super admins cannot lock themselves out, and only one bootstrap is possible", async () => {
-    await assert.rejects(h.as(people.root)("select set_admin_account($1,'CUSTOMER',true,true,'{}')", [people.root]), /CANNOT_CHANGE_SELF/);
-    await assert.rejects(h.admin("select private.make_first_super_admin('alice@example.com')"), /already exists/);
+  test("the owner can be created once, and only from the database itself", async () => {
+    await assert.rejects(h.admin("select private.make_first_super_admin('alice@example.com')"), /only one/);
+    assert.match((await h.admin("select private.make_first_super_admin('ROOT@example.com') r"))[0].r, /already the owner/);
     await assert.rejects(h.as(people.alice)("select private.make_first_super_admin('alice@example.com')"), denied);
+    await assert.rejects(h.as(people.root)("select set_customer_status($1,'disabled')", [people.root]), /NOT_ALLOWED|CANNOT/);
   });
-  test("an admin cannot turn a staff account into a driver", async () => {
-    const [extra] = await h.as(people.admin)("insert into drivers (full_name,phone) values ('Extra','+91 90000 00003') returning id");
-    await assert.rejects(h.as(people.admin)("select link_driver_account($1,$2)", [extra.id, people.root]), /ACCOUNT_IN_USE/);
-    await assert.rejects(h.as(people.admin)("update drivers set user_id=$1 where id=$2", [people.bob, extra.id]), denied);
+  test("a disabled owner account loses access at once", async () => {
+    await h.admin("update profiles set status='disabled' where id=$1", [people.root]);
+    assert.equal((await h.as(people.root)("select * from user_roles")).filter((r) => r.user_id !== people.root).length, 0);
+    await assert.rejects(h.as(people.root)("select owner_dashboard()"), /NOT_ALLOWED/);
+    await h.admin("update profiles set status='active' where id=$1", [people.root]);
   });
-  test("disabling an admin removes access at once", async () => {
-    const root = h.as(people.root);
-    await root("select set_admin_account($1,'ADMIN',false,false,$2)", [people.eco, ["kalai-eco-plates"]]);
-    assert.equal((await h.as(people.eco)("select * from profiles")).length, 1);
-    await root("select set_admin_account($1,'ADMIN',true,false,$2)", [people.eco, ["kalai-eco-plates"]]);
+  test("the owner's own account cannot become a driver", async () => {
+    const [extra] = await h.as(people.root)("insert into drivers (full_name,phone) values ('Extra','+91 90000 00003') returning id");
+    await assert.rejects(h.as(people.root)("select link_driver_account($1,$2)", [extra.id, people.root]), /ACCOUNT_IN_USE/);
+    await assert.rejects(h.as(people.root)("update drivers set user_id=$1 where id=$2", [people.bob, extra.id]), denied);
   });
 });
 
@@ -155,7 +160,7 @@ describe("bookings", () => {
   test("signed-out visitors cannot book", async () => assert.rejects(book(null), denied));
   test("creates a pending booking with a server-side fare, history, and notification", async () => {
     const b = await book(people.alice);
-    assert.match(b.reference, /^KT-\d{6}-[0-9A-F]{6}$/);
+    assert.match(b.reference, /^KLT-\d{4}-\d{6}$/);
     const [row] = await h.as(people.alice)("select * from bookings where id=$1", [b.id]);
     assert.equal(row.status, "pending");
     assert.equal(Number(row.estimated_total), 2600);
@@ -201,7 +206,7 @@ describe("bookings", () => {
   test("a vehicle can only be confirmed for one of two overlapping trips", async () => {
     const a = await book(people.alice, { start: day(40), end: day(42) });
     const b = await book(people.bob, { start: day(41), end: day(43) });
-    const admin = h.as(people.admin);
+    const admin = h.as(people.root);
     await admin("select confirm_booking($1)", [a.id]);
     await assert.rejects(admin("select confirm_booking($1)", [b.id]), /VEHICLE_UNAVAILABLE/);
     assert.equal(await statusOf(b.id), "pending");
@@ -229,9 +234,9 @@ describe("bookings", () => {
   });
   test("cancellation cut-off applies to confirmed trips", async () => {
     const b = await book(people.alice, { start: new Date(Date.now() + 5 * 3.6e6).toISOString(), end: new Date(Date.now() + 9 * 3.6e6).toISOString() });
-    await h.as(people.admin)("select confirm_booking($1)", [b.id]);
+    await h.as(people.root)("select confirm_booking($1)", [b.id]);
     await assert.rejects(h.as(people.alice)("select cancel_booking($1)", [b.id]), /TOO_LATE_TO_CANCEL/);
-    await h.as(people.admin)("select cancel_booking($1)", [b.id]);
+    await h.as(people.root)("select cancel_booking($1)", [b.id]);
   });
 });
 
@@ -240,14 +245,15 @@ describe("drivers", () => {
     const start = new Date(Date.now() + 4 * 3.6e6).toISOString();
     const end = new Date(Date.now() + 8 * 3.6e6).toISOString();
     const b = await book(people.alice, { start, end });
-    const admin = h.as(people.admin), mine = h.as(people.driver), other = h.as(people.driver2);
+    const admin = h.as(people.root), mine = h.as(people.driver), other = h.as(people.driver2);
     await admin("select assign_booking($1,$2,$3)", [b.id, vehicle, driver]);
     const trips = await mine("select * from driver_trips()");
     assert.equal(trips.length, 1);
-    assert.equal(trips[0].contact_phone, "+91 90000 00000");
+    // The customer's number appears only once the driver has accepted the trip.
+    assert.equal(trips[0].contact_phone, null);
     for (const hidden of ["estimated_total", "final_fare", "contact_email", "customer_id"]) assert.ok(!(hidden in trips[0]));
     assert.equal((await other("select * from driver_trips()")).length, 0);
-    for (const table of ["bookings", "payments", "booking_assignments", "vehicles", "driver_profiles", "customer_enquiries"])
+    for (const table of ["bookings", "payments", "booking_assignments", "vehicles", "customer_enquiries", "booking_notes"])
       assert.equal((await mine(`select * from ${table}`)).length, 0, table);
     await assert.rejects(other("select driver_update_trip($1,'trip_started')", [b.id]), /NOT_FOUND/);
     await assert.rejects(mine("select driver_update_trip($1,'trip_completed')", [b.id]), /INVALID_STATUS/);
@@ -257,6 +263,11 @@ describe("drivers", () => {
     assert.equal(contact.registration_number, "TEST-1");
     assert.equal(contact.driver_name, "Driver One");
     assert.equal((await h.as(people.bob)("select * from booking_contact($1)", [b.id])).length, 0);
+    await mine("select driver_update_trip($1,'driver_accepted')", [b.id]);
+    assert.equal((await mine("select * from driver_trips()"))[0].contact_phone, "+91 90000 00000");
+    assert.equal((await h.as(people.alice)("select * from booking_contact($1)", [b.id]))[0].driver_phone, "+91 90000 00001");
+    await mine("select driver_update_trip($1,'driver_en_route')", [b.id]);
+    await mine("select driver_update_trip($1,'driver_arrived')", [b.id]);
     await mine("select driver_update_trip($1,'trip_started')", [b.id]);
     await mine("select driver_update_trip($1,'trip_completed')", [b.id]);
     assert.equal((await mine("select * from driver_trips()"))[0].contact_phone, null);
@@ -268,36 +279,35 @@ describe("drivers", () => {
     assert.equal((await h.as(people.alice)("select payment_status s from bookings where id=$1", [b.id]))[0].s, "paid");
   });
   test("an expired licence cannot be assigned", async () => {
-    const admin = h.as(people.admin);
-    await admin("insert into driver_profiles (driver_id,licence_number,licence_expiry) values ($1,'X','2020-01-01')", [driver2]);
+    const admin = h.as(people.root);
+    await h.admin("update driver_profiles set licence_expiry='2020-01-01' where driver_id=$1", [driver2]);
     const b = await book(people.alice, { start: day(50), end: day(51) });
     await assert.rejects(admin("select assign_booking($1,$2,$3)", [b.id, vehicle, driver2]), /DRIVER_UNSUITABLE/);
     await admin("select cancel_booking($1)", [b.id]);
+    await h.admin("update driver_profiles set licence_expiry=current_date+3650 where driver_id=$1", [driver2]);
   });
-  test("licence details are hidden from everyone but driver managers", async () => {
-    for (const who of ["alice", "driver2", "eco"]) assert.equal((await h.as(people[who])("select * from driver_profiles")).length, 0, who);
+  test("licence details are hidden from everyone but the owner and the driver", async () => {
+    for (const who of ["alice", "bob"]) assert.equal((await h.as(people[who])("select * from driver_profiles")).length, 0, who);
+    // A driver reads only their own details.
+    assert.deepEqual((await h.as(people.driver2)("select driver_id from driver_profiles")).map((r) => r.driver_id), [driver2]);
     assert.equal((await h.as(people.alice)("select * from drivers")).length, 0);
   });
 });
 
 describe("other businesses", () => {
-  test("admins work only with their assigned business", async () => {
-    const eco = h.as(people.eco);
-    await eco("insert into business_services (business_slug,kind,name_en) values ('kalai-eco-plates','product','Sample')");
-    await assert.rejects(eco("insert into business_services (business_slug,name_en) values ('kalai-construction','Sample')"), denied);
-    assert.equal((await eco("select * from bookings")).length, 0);
-    assert.equal((await eco("select * from vehicles")).length, 0);
-    const [category] = await h.admin("select id from vehicle_categories limit 1");
-    await assert.rejects(eco("insert into vehicles (category_id,name,seats) values ($1,'No',4)", [category.id]), denied);
+  test("the owner manages every business; customers manage none", async () => {
+    for (const slug of ["kalai-eco-plates", "kalai-construction"]) {
+      await h.as(people.root)("insert into business_services (business_slug,kind,name_en) values ($1,'product','Sample')", [slug]);
+      await assert.rejects(h.as(people.alice)("insert into business_services (business_slug,name_en) values ($1,'Sample')", [slug]), denied);
+    }
   });
   test("enquiries are private, server-written, and answered by the right team", async () => {
     await assert.rejects(h.as(null)("insert into customer_enquiries (name,email,phone,subject,message) values ('aa','a@b.cc','1234567','abc','0123456789')"), denied);
     const [e] = await h.admin("insert into customer_enquiries (customer_id,business_slug,name,email,phone,subject,message) values ($1,'kalai-eco-plates','Alice','a@b.cc','1234567','Plates','Ten characters') returning id", [people.alice]);
     assert.equal((await h.as(people.alice)("select * from customer_enquiries")).length, 1);
     assert.equal((await h.as(people.bob)("select * from customer_enquiries")).length, 0);
-    assert.equal((await h.as(people.admin)("select * from customer_enquiries")).length, 0);
     assert.equal((await h.as(people.alice)("update customer_enquiries set status='closed' returning id")).length, 0);
-    await h.as(people.eco)("update customer_enquiries set response='Hello' where id=$1", [e.id]);
+    await h.as(people.root)("update customer_enquiries set response='Hello' where id=$1", [e.id]);
     const [after] = await h.as(people.alice)("select status,response from customer_enquiries");
     assert.deepEqual(after, { status: "responded", response: "Hello" });
     assert.equal((await h.as(people.alice)("select * from notifications where type='enquiry_responded'")).length, 1);
@@ -306,22 +316,24 @@ describe("other businesses", () => {
   });
   test("files follow the same rules", async () => {
     const put = (who, bucket, name) => h.as(who && people[who])("insert into storage.objects (bucket_id,name) values ($1,$2)", [bucket, name]);
-    await put("eco", "media", "kalai-eco-plates/a.jpg");
+    await put("root", "media", "kalai-eco-plates/a.jpg");
     await put("alice", "avatars", `${people.alice}/me.jpg`);
-    await put("admin", "driver-documents", `${driver}/licence.pdf`);
-    await assert.rejects(put("eco", "media", "kalai-travels/a.jpg"), denied);
+    await put("root", "driver-documents", `${driver}/licence.pdf`);
     await assert.rejects(put("alice", "media", "kalai-travels/a.jpg"), denied);
     await assert.rejects(put("alice", "avatars", `${people.bob}/me.jpg`), denied);
     await assert.rejects(put(null, "media", "kalai-travels/a.jpg"), denied);
-    for (const who of ["alice", "driver", "eco"]) assert.equal((await h.as(people[who])("select * from storage.objects where bucket_id='driver-documents'")).length, 0, who);
+    for (const who of ["alice", "driver2"]) assert.equal((await h.as(people[who])("select * from storage.objects where bucket_id='driver-documents' and name like $1", [`${driver}/%`])).length, 0, who);
+    // A driver may open their own papers, but not add or change them.
+    assert.equal((await h.as(people.driver)("select * from storage.objects where bucket_id='driver-documents' and name=$1", [`${driver}/licence.pdf`])).length, 1);
+    await assert.rejects(put("driver", "driver-documents", `${driver}/mine.pdf`), denied);
   });
   test("reports respect permissions, and the audit trail records who acted", async () => {
     await assert.rejects(h.as(people.alice)("select admin_report(current_date,current_date)"), /NOT_ALLOWED/);
-    const [{ r }] = await h.as(people.eco)("select admin_report(current_date-1,current_date+1) r");
-    assert.equal(r.payments_received, null);
+    const [{ r }] = await h.as(people.root)("select admin_report(current_date-1,current_date+1,'kalai-eco-plates') r");
+    assert.equal(r.travel, null);
     const [{ r: full }] = await h.as(people.root)("select admin_report(current_date-1,current_date+1) r");
-    assert.equal(Number(full.payments_received), 1000);
-    const logs = await h.as(people.root)("select * from activity_logs where actor_id=$1 and entity='bookings'", [people.admin]);
+    assert.equal(Number(full.travel.payments_received), 1000);
+    const logs = await h.as(people.root)("select * from activity_logs where actor_id=$1 and entity='bookings'", [people.root]);
     assert.ok(logs.length > 0);
   });
   test("rate limiter counts per key and is closed to visitors", async () => {

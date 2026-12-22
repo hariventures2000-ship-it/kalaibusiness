@@ -7,6 +7,8 @@ import { requireAccount } from "@/lib/auth";
 import { toIndiaTime } from "@/lib/booking";
 import { getCompany } from "@/lib/content";
 import { getVehicles } from "@/lib/customer";
+import { isMapsConfigured } from "@/lib/maps";
+import { isRazorpayConfigured } from "@/lib/razorpay";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("booking"))("book") };
@@ -28,6 +30,16 @@ export default async function BookPage() {
           vehicles={vehicles}
           person={person}
           cashEnabled={company.cashEnabled}
+          onlineEnabled={company.onlinePaymentEnabled && isRazorpayConfigured}
+          airportEnabled={company.airportEnabled}
+          disabledTripTypes={company.disabledTripTypes}
+          policy={{
+            payment: company.paymentPolicy,
+            advancePercent: company.advancePercent,
+            cutoffHours: company.cancellationCutoffHours,
+            cancellationFeePercent: company.cancellationFeePercent,
+          }}
+          mapsEnabled={isMapsConfigured}
           earliest={hoursFromNow(company.minimumNoticeHours)}
           latest={hoursFromNow(24 * 365)}
         />

@@ -1,63 +1,113 @@
-import { LogOut } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies } from "next/headers";
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { signOut } from "@/actions/auth";
+import { chooseBusiness, signOut } from "@/actions/auth";
+import { BusinessSwitcher, ProfileMenu } from "@/components/HeaderTools";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Logo } from "@/components/Logo";
-import { Sidebar } from "@/components/Sidebar";
-import { getAccount, safePath, type Permission } from "@/lib/access";
+import { Shell } from "@/components/Shell";
+import { businessNames, businessSlugs, getBusiness, requireOwner } from "@/lib/access";
+import { createClient } from "@/lib/supabase/server";
 
-const menu: { key: string; href: string; permission: Permission }[] = [
-  { key: "trips", href: "/trips", permission: "driver" },
-  { key: "overview", href: "/", permission: "staff" },
-  { key: "bookings", href: "/bookings", permission: "kalai-travels" },
-  { key: "vehicles", href: "/vehicles", permission: "kalai-travels" },
-  { key: "drivers", href: "/drivers", permission: "kalai-travels" },
-  { key: "customers", href: "/customers", permission: "staff" },
-  { key: "kalai-travels", href: "/kalai-travels", permission: "kalai-travels" },
-  { key: "kalai-eco-plates", href: "/kalai-eco-plates", permission: "kalai-eco-plates" },
-  { key: "kalai-construction", href: "/kalai-construction", permission: "kalai-construction" },
-  { key: "enquiries", href: "/enquiries", permission: "staff" },
-  { key: "reviews", href: "/reviews", permission: "staff" },
-  { key: "reports", href: "/reports", permission: "staff" },
-  { key: "admins", href: "/admins", permission: "super" },
-  { key: "settings", href: "/settings", permission: "super" },
-  { key: "activity", href: "/activity", permission: "super" },
+/** The menu, in order. "also" marks a second address that belongs to the same entry. */
+const menu: { key: string; href: string; also?: string }[] = [
+  { key: "overview", href: "/" },
+  { key: "businesses", href: "/businesses" },
+  { key: "customers", href: "/customers", also: "/enquiries" },
+  { key: "bookings", href: "/bookings" },
+  { key: "drivers", href: "/drivers" },
+  { key: "vehicles", href: "/vehicles" },
+  { key: "products", href: "/products" },
+  { key: "services", href: "/services", also: "/projects" },
+  { key: "finance", href: "/finance" },
+  { key: "pricing", href: "/pricing" },
+  { key: "reports", href: "/reports" },
+  { key: "notifications", href: "/notifications" },
+  { key: "reviews", href: "/reviews" },
+  { key: "website", href: "/website" },
+  { key: "live", href: "/live" },
+  { key: "security", href: "/security" },
+  { key: "activity", href: "/activity" },
+  { key: "integrations", href: "/integrations" },
+  { key: "settings", href: "/settings" },
+  { key: "account", href: "/account" },
 ];
+/** The newest migration this version of the portal relies on. */
+const DATABASE_VERSION = 9;
 
-/** Turns visitors away before anything is sent. Every page inside also checks its own permission. */
+/** Turns everyone but the owner away before anything is sent. Every page and action checks again. */
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const account = await getAccount();
-  if (!account) redirect(`/login?next=${encodeURIComponent(safePath((await headers()).get("x-path")))}`);
-  if (!account.isActive || account.role === "CUSTOMER") redirect("/no-access");
+  const owner = await requireOwner();
   const t = await getTranslations("nav");
   const common = await getTranslations("common");
   const auth = await getTranslations("auth");
-  const items = [...menu.filter(({ permission }) => account.can(permission)), { key: "account", href: "/account" }]
-    .map(({ key, href }) => ({ key, href, label: t(key) }));
+  const supabase = await createClient();
+  const [{ data: version }, { count }, { count: enquiries }, business, store] = await Promise.all([
+    supabase.rpc("platform_version"),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", owner.id).is("read_at", null),
+    supabase.from("customer_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
+    getBusiness(),
+    cookies(),
+  ]);
+  const unread = count ?? 0;
+  const badges: Record<string, number> = { notifications: unread, customers: enquiries ?? 0 };
+  const exit = (
+    <form action={signOut}>
+      <button type="submit" className="flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-[0.95rem] text-muted hover:bg-white/7 hover:text-white lang-ta:text-[0.87rem]">
+        <LogOut aria-hidden="true" className="size-[1.15rem] shrink-0" /> <span>{auth("signOut")}</span>
+      </button>
+    </form>
+  );
+  const isReady = Number(version ?? 0) >= DATABASE_VERSION;
 
   return (
-    <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+    <>
       <a href="#main" className="fixed top-2 left-2 z-[70] -translate-y-20 rounded-full bg-white px-4 py-2 font-semibold text-ink focus:translate-y-0">{common("skip")}</a>
-      <Sidebar
-        items={items}
-        brand={<Logo label={t(`roles.${account.role}`)} />}
-        labels={{ open: common("openMenu"), close: common("closeMenu"), menu: common("menu") }}
-        footer={
+      <Shell
+        items={menu.map((item) => ({ ...item, label: t(item.key), badge: badges[item.key] ?? 0 }))}
+        brand={<Logo label={common("portal")} />}
+        startCollapsed={store.get("kalai-menu")?.value === "small"}
+        labels={{ open: common("openMenu"), close: common("closeMenu"), menu: common("menu"), unread: common("unread"), collapse: common("collapseMenu"), expand: common("expandMenu") }}
+        footer={exit}
+        tools={
           <>
-            <p className="truncate text-sm text-muted">{account.name}</p>
-            <LanguageSwitch />
-            <form action={signOut}>
-              <button type="submit" className="flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-white/7 hover:text-white">
-                <LogOut aria-hidden="true" className="size-[1.15rem]" /> {auth("signOut")}
-              </button>
-            </form>
+            <BusinessSwitcher
+              action={chooseBusiness}
+              label={common("business")}
+              current={business ?? ""}
+              options={[{ value: "", label: common("allBusinesses") }, ...businessSlugs.map((slug) => ({ value: slug, label: businessNames[slug] }))]}
+            />
+            <span className="grow max-sm:hidden" />
+            <div className="max-md:hidden"><LanguageSwitch /></div>
+            <Link href="/notifications" aria-label={`${t("notifications")}${unread ? `: ${unread} ${common("unread")}` : ""}`} className="icon-button relative">
+              <Bell aria-hidden="true" className="size-5" />
+              {unread > 0 && <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 rounded-full bg-cyan px-1.5 text-xs font-semibold text-ink">{unread > 99 ? "99+" : unread}</span>}
+            </Link>
+            <ProfileMenu initial={(owner.name || "K").slice(0, 1).toUpperCase()} name={owner.name} label={common("profileMenu")}>
+              <div className="border-b border-line px-3 pb-3">
+                <p className="truncate font-semibold">{owner.name}</p>
+                <p className="truncate text-sm text-muted">{owner.email}</p>
+                <p className="mt-1 text-sm text-cyan">{t("owner")}</p>
+              </div>
+              {["account", "security", "settings"].map((key) => (
+                <Link key={key} href={`/${key}`} className="rounded-xl px-3 py-2 text-muted hover:bg-white/7 hover:text-white">{t(key)}</Link>
+              ))}
+              <div className="px-1 py-1 md:hidden"><LanguageSwitch /></div>
+              {exit}
+            </ProfileMenu>
           </>
         }
-      />
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[82rem] min-w-0 px-4 py-6 outline-none sm:px-8 sm:py-9">{children}</main>
-    </div>
+      >
+        {isReady ? children : (
+          <section role="alert" className="panel max-w-2xl p-6">
+            <h1 className="title text-xl">{common("databaseTitle")}</h1>
+            <p className="mt-2 text-muted">{common("databaseText")}</p>
+            <p className="mt-3 font-mono text-sm break-all">supabase/migrations/20261220000100_single_owner.sql</p>
+          </section>
+        )}
+      </Shell>
+    </>
   );
 }

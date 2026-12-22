@@ -9,7 +9,7 @@ export async function getShow() {
     date: (value: string | Date) => format.dateTime(new Date(value), { dateStyle: "medium" }),
     time: (value: string | Date) => format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" }),
     money: (value: number | string) =>
-      new Intl.NumberFormat(region, { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(value)),
+      new Intl.NumberFormat(region, { style: "currency", currency: "INR", minimumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2, maximumFractionDigits: 2 }).format(Number(value)),
     count: (value: number) => new Intl.NumberFormat(region).format(value),
   };
 }

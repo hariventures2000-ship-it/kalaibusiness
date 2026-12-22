@@ -13,6 +13,7 @@ export interface Profile {
   avatar_path: string | null;
   /** Picture from Google sign-in, used when no photo was uploaded. */
   avatar_url: string | null;
+  address: string | null;
   preferred_language: "en" | "ta";
   status: "active" | "disabled";
   created_at: string;
@@ -20,7 +21,7 @@ export interface Profile {
 
 export interface Account {
   profile: Profile;
-  role: "CUSTOMER" | "DRIVER" | "ADMIN" | "SUPER_ADMIN";
+  role: "CUSTOMER" | "DRIVER" | "SUPER_ADMIN";
 }
 
 /** The signed-in person, checked with the auth server, or null. One lookup per request. */

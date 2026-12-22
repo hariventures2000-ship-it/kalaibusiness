@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { PageTitle, Panel } from "@/components/account/Panel";
-import { PasswordForm, PhotoForm, ProfileForm } from "@/components/account/SettingsForms";
+import { NotificationPreferencesForm, PasswordForm } from "@/components/account/SettingsForms";
+import { SiteLink } from "@/components/ui/SiteLink";
 import { requireAccount } from "@/lib/auth";
-import { getAvatarUrl } from "@/lib/customer";
+import { getNotificationPreferences } from "@/lib/customer";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("dashboard.nav"))("settings") };
@@ -12,20 +13,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SettingsPage() {
   const { profile } = await requireAccount("/dashboard/settings");
   const t = await getTranslations("dashboard");
-  const format = await getFormatter();
-  const initial = (profile.full_name || profile.email || "?").slice(0, 1).toUpperCase();
+  const preferences = await getNotificationPreferences(profile.id);
   return (
     <>
-      <PageTitle title={t("nav.settings")} text={t("settings.since", { date: format.dateTime(new Date(profile.created_at), { dateStyle: "long" }) })} />
-      <div className="grid gap-6">
-        <Panel title={t("settings.photo")}>
-          <PhotoForm url={(await getAvatarUrl(profile.avatar_path)) ?? profile.avatar_url ?? null} canRemove={Boolean(profile.avatar_path)} initials={initial} />
-        </Panel>
-        <Panel title={t("settings.profile")}>
-          <ProfileForm name={profile.full_name} phone={profile.phone ?? ""} email={profile.email ?? ""} />
+      <PageTitle
+        title={t("nav.settings")}
+        text={t("settings.text")}
+        action={<SiteLink href="/dashboard/profile" className="text-sm font-semibold text-cyan underline-offset-4 hover:underline">{t("settings.profileLink")}</SiteLink>}
+      />
+      <div className="grid gap-5 xl:grid-cols-2">
+        <Panel title={t("settings.notifications")}>
+          <p className="-mt-2 mb-5 text-muted">{t("settings.notificationsText")}</p>
+          <NotificationPreferencesForm preferences={preferences} />
         </Panel>
         <Panel title={t("settings.password")}>
-          <p className="-mt-3 mb-5 text-muted">{t("settings.passwordText")}</p>
+          <p className="-mt-2 mb-5 text-muted">{t("settings.passwordText")}</p>
           <PasswordForm />
         </Panel>
       </div>

@@ -26,5 +26,5 @@ export interface VehicleOption { id: string; name: string; seats: number; status
 
 export async function getVehicleOptions(): Promise<VehicleOption[]> {
   const supabase = await createClient();
-  return need(await supabase.from("vehicles").select("id, name, seats, status").order("name")) as VehicleOption[];
+  return need(await supabase.from("vehicles").select("id, name, seats, status").is("archived_at", null).order("name")) as VehicleOption[];
 }

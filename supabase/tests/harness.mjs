@@ -43,3 +43,14 @@ export async function createDatabase() {
     (await admin("insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id", [email, meta]))[0].id;
   return { db, as, admin, addUser };
 }
+
+/** Takes a driver through real verification: licence details, an approved licence paper, then approval. */
+export async function approveDriver(h, staff, driverId, staffUserId) {
+  await staff(
+    "insert into driver_profiles (driver_id,licence_number,licence_expiry) values ($1,'TN-0000000000',current_date+3650) on conflict (driver_id) do update set licence_number=excluded.licence_number, licence_expiry=excluded.licence_expiry",
+    [driverId],
+  );
+  const [doc] = await staff("insert into driver_documents (driver_id,kind,file_path,uploaded_by) values ($1,'licence',$2,$3) returning id", [driverId, `${driverId}/licence-check.pdf`, staffUserId]);
+  await staff("select review_driver_document($1,'approved')", [doc.id]);
+  await staff("select set_driver_status($1,'active')", [driverId]);
+}

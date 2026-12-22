@@ -14,14 +14,19 @@ interface VehiclePickerProps {
   vehicles: Vehicle[];
   selected: string;
   onChoose: (vehicle: Vehicle) => void;
+  /** Vehicles with fewer seats than this cannot be chosen. */
+  minSeats?: number;
 }
 
-export function VehiclePicker({ vehicles, selected, onChoose }: VehiclePickerProps) {
+export function VehiclePicker({ vehicles, selected, onChoose, minSeats = 1 }: VehiclePickerProps) {
   const t = useTranslations("booking");
   const money = useMoney();
   const [group, setGroup] = useState<VehicleGroup | "all">("all");
   const groups = vehicleGroups.filter((item) => vehicles.some((vehicle) => vehicle.group === item));
-  const shown = vehicles.filter((vehicle) => group === "all" || vehicle.group === group);
+  // Vehicles that fit come first; the rest stay visible but cannot be chosen.
+  const shown = vehicles
+    .filter((vehicle) => group === "all" || vehicle.group === group)
+    .sort((a, b) => Number(b.seats >= minSeats) - Number(a.seats >= minSeats));
 
   return (
     <>
@@ -44,10 +49,11 @@ export function VehiclePicker({ vehicles, selected, onChoose }: VehiclePickerPro
         {shown.map((vehicle) => {
           const Icon = groupIcons[vehicle.group];
           const isSelected = vehicle.id === selected;
+          const fits = vehicle.seats >= minSeats;
           return (
             <li
               key={vehicle.id}
-              className={`flex flex-col overflow-hidden rounded-3xl border bg-white/5 transition-colors ${isSelected ? "border-cyan" : "border-line hover:border-white/35"}`}
+              className={`flex flex-col overflow-hidden rounded-3xl border bg-white/5 transition-colors ${isSelected ? "border-cyan" : "border-line hover:border-white/35"} ${fits ? "" : "opacity-55"}`}
             >
               <div className="relative grid aspect-[16/10] place-content-center justify-items-center bg-linear-to-br from-plum to-navy">
                 {vehicle.image ? (
@@ -87,9 +93,11 @@ export function VehiclePicker({ vehicles, selected, onChoose }: VehiclePickerPro
                       </>
                     ) : t("vehicle.priceOnRequest")}
                   </p>
-                  <button type="button" onClick={() => onChoose(vehicle)} className={buttonClass("primary", "!min-h-11 !px-5 !py-2")}>
-                    {t("vehicle.choose")} <span className="sr-only">{vehicle.name}</span>
-                  </button>
+                  {fits ? (
+                    <button type="button" onClick={() => onChoose(vehicle)} className={buttonClass("primary", "!min-h-11 !px-5 !py-2")}>
+                      {t("vehicle.choose")} <span className="sr-only">{vehicle.name}</span>
+                    </button>
+                  ) : <p className="text-sm text-muted">{t("vehicle.tooSmall", { count: minSeats })}</p>}
                 </div>
               </div>
             </li>

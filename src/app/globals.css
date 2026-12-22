@@ -406,3 +406,13 @@
   opacity: 0;
   translate: -1.5rem 0;
 }
+
+/* Account area surfaces: solid and quiet, so information stays easy to read. */
+@layer components {
+  .surface {
+    position: relative;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.02));
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -30px rgb(3 5 20 / 0.9);
+  }
+}

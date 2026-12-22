@@ -35,13 +35,13 @@ export function LanguageSwitch({ compact = false, onSwitch }: { compact?: boolea
             lang={item}
             disabled={pending}
             aria-pressed={item === locale}
-            aria-label={localeNames[item]}
             onClick={() => choose(item)}
             className={`min-h-9 min-w-9 rounded-full px-2 text-[0.8rem] xl:px-2.5 font-medium transition-colors duration-300 ${
               item === locale ? "bg-violet-deep text-white" : "text-[#bcc1da] hover:text-white"
             }`}
           >
-            {shortNames[item]}
+            <span aria-hidden="true">{shortNames[item]}</span>
+            <span className="sr-only">{localeNames[item]}</span>
           </button>
         ))}
       </div>

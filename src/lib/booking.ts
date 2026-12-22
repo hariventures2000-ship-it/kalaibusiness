@@ -1,14 +1,36 @@
 /** Booking shapes shared by the server and the browser. Rules live in the database. */
 
-export const tripTypes = ["one_way", "round_trip", "local_rental", "outstation", "multi_day"] as const;
+/** Booking references: KLT-2026-000001 now, KT-261218-1A2B3C for bookings made before. */
+export const isBookingReference = (value: string) => /^(KLT-\d{4}-\d{6}|KT-\d{6}-[0-9A-F]{6})$/.test(value);
+
+export const tripTypes = ["one_way", "round_trip", "local_rental", "outstation", "multi_day", "airport"] as const;
 export type TripType = (typeof tripTypes)[number];
 
 export const vehicleGroups = ["car", "tempo_traveller", "minivan", "bus"] as const;
 export type VehicleGroup = (typeof vehicleGroups)[number];
 
-export type BookingStatus =
-  | "pending" | "confirmed" | "vehicle_assigned" | "driver_assigned"
-  | "trip_started" | "trip_completed" | "cancelled" | "rejected";
+export const bookingStatuses = [
+  "awaiting_payment", "payment_failed", "pending", "confirmed", "vehicle_assigned", "driver_assigned",
+  "driver_accepted", "driver_en_route", "driver_arrived", "trip_started", "trip_completed",
+  "cancellation_requested", "cancelled", "rejected",
+] as const;
+export type BookingStatus = (typeof bookingStatuses)[number];
+
+export type PaymentStatus = "pending" | "partially_paid" | "paid" | "refund_pending" | "partially_refunded" | "refunded";
+
+/** How the customer's bookings are grouped on their pages. */
+export const bookingGroups = {
+  upcoming: ["awaiting_payment", "payment_failed", "pending", "confirmed", "vehicle_assigned", "driver_assigned", "driver_accepted", "cancellation_requested"],
+  active: ["driver_en_route", "driver_arrived", "trip_started"],
+  completed: ["trip_completed"],
+  cancelled: ["cancelled", "rejected"],
+} as const satisfies Record<string, readonly BookingStatus[]>;
+export type BookingGroup = keyof typeof bookingGroups;
+export const groupOf = (status: BookingStatus): BookingGroup =>
+  (Object.keys(bookingGroups) as BookingGroup[]).find((group) => (bookingGroups[group] as readonly string[]).includes(status)) ?? "upcoming";
+
+/** The vehicle can be followed on a map in these states. */
+export const isTrackable = (status: BookingStatus) => (bookingGroups.active as readonly string[]).includes(status);
 
 export type PaymentMethod = "pay_later" | "cash" | "online";
 
@@ -40,6 +62,8 @@ export interface Fare {
   status: "estimated" | "manual";
   lines: FareLine[];
   total: number | null;
+  subtotal?: number;
+  tax?: number;
   days: number;
   hours: number;
   ends_at?: string;
@@ -54,6 +78,11 @@ export interface TripDetails {
   tripType: TripType;
   pickup: string;
   drop: string;
+  /** Set when the address was chosen from the map suggestions. Lets the server measure the route. */
+  pickupPlaceId: string;
+  dropPlaceId: string;
+  stops: { text: string; placeId: string }[];
+  luggage: string;
   start: string;
   end: string;
   distance: string;
@@ -86,8 +115,23 @@ export interface Booking {
   estimated_total: number | null;
   final_fare: number | null;
   payment_method: PaymentMethod;
-  payment_status: "pending" | "partially_paid" | "paid";
+  payment_status: PaymentStatus;
+  luggage_bags: number | null;
+  stops: string[];
+  route_source: "customer" | "maps";
+  duration_minutes: number | null;
+  cancellation_fee: number | null;
   created_at: string;
+}
+
+/** A measured route, as the server reports it back to the booking form. */
+export interface RouteSummary {
+  distanceKm: number;
+  durationMinutes: number;
+  /** For the map preview. */
+  polyline: string;
+  pickup: [number, number];
+  drop: [number, number];
 }
 
 const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -102,6 +146,6 @@ export function fromIndiaTime(value: string): Date | null {
 /** The value a date field needs to show this moment in India time. */
 export const toIndiaTime = (date: Date) => new Date(date.getTime() + 5.5 * 3600_000).toISOString().slice(0, 16);
 
-/** Which of these statuses a customer may still try to cancel. */
+/** Whether the customer can cancel, or ask to cancel, in this state. The database decides the details. */
 export const isCancellable = (status: BookingStatus) =>
-  ["pending", "confirmed", "vehicle_assigned", "driver_assigned"].includes(status);
+  ["awaiting_payment", "payment_failed", "pending", "confirmed", "vehicle_assigned", "driver_assigned", "driver_accepted", "driver_en_route", "driver_arrived"].includes(status);

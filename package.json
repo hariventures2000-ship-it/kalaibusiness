@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test:db": "node --test supabase/tests/database.test.mjs",
+    "test:db": "node --test supabase/tests/database.test.mjs supabase/tests/platform.test.mjs supabase/tests/operations.test.mjs supabase/tests/owner.test.mjs",
     "check:supabase": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs"
   },
   "dependencies": {

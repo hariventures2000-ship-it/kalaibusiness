@@ -3,10 +3,10 @@ import { saveDriver } from "@/actions/drivers";
 import { DriverFields } from "@/components/DriverFields";
 import { Form } from "@/components/Form";
 import { PageTitle, Panel } from "@/components/ui";
-import { requireAccess } from "@/lib/access";
+import { requireOwner } from "@/lib/access";
 
 export default async function NewDriverPage() {
-  await requireAccess("drivers");
+  await requireOwner();
   const t = await getTranslations("driver");
   return (
     <>

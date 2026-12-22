@@ -3,17 +3,19 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
-import { AccountNav } from "@/components/account/AccountNav";
+import { DashboardShell } from "@/components/account/DashboardShell";
 import { ButtonLink } from "@/components/ui/Button";
 import { clientMessages } from "@/i18n/client-messages";
 import { requireAccount, safePath } from "@/lib/auth";
-import { countUnread } from "@/lib/customer";
+import { countUnread, getAvatarUrl } from "@/lib/customer";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboard");
   return { title: { default: t("title"), template: "%s | Kalai Agency" }, robots: { index: false } };
 }
+
+const adminUrl = (process.env.NEXT_PUBLIC_ADMIN_URL || "").replace(/\/$/, "") || null;
 
 /** Turns visitors away before anything is sent. Every page inside also checks access itself. */
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
@@ -28,18 +30,20 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       </div>
     );
   }
-  const { profile } = await requireAccount(safePath((await headers()).get("x-path")));
+  const { profile, role } = await requireAccount(safePath((await headers()).get("x-path")));
+  const [unread, photo] = await Promise.all([countUnread(profile.id), getAvatarUrl(profile.avatar_path)]);
+  const person = {
+    name: profile.full_name,
+    email: profile.email ?? "",
+    photo: photo ?? profile.avatar_url,
+    initials: (profile.full_name || profile.email || "?").trim().slice(0, 1).toUpperCase(),
+    adminUrl: role === "SUPER_ADMIN" ? adminUrl : null,
+  };
   return (
-    <NextIntlClientProvider messages={clientMessages(await getMessages(), ["auth", "dashboard", "booking"])}>
-      <div className="relative min-h-svh">
-        <div aria-hidden="true" className="absolute inset-0 overflow-hidden print:hidden">
-          <div className="orb -top-60 right-[-12%] size-[52rem] opacity-30" />
-        </div>
-        <div className="container-page relative grid grid-cols-[minmax(0,1fr)] items-start gap-6 pt-26 pb-20 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-10 lg:pt-28 print:block print:p-0">
-          <AccountNav unread={await countUnread(profile.id)} />
-          <div>{children}</div>
-        </div>
-      </div>
+    <NextIntlClientProvider messages={clientMessages(await getMessages(), ["auth", "dashboard", "booking", "travel"])}>
+      <DashboardShell person={person} unread={unread}>
+        {children}
+      </DashboardShell>
     </NextIntlClientProvider>
   );
 }

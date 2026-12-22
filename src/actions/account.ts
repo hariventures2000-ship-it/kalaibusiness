@@ -22,21 +22,22 @@ async function activeProfile() {
 export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {
   const profile = await activeProfile();
   if (!profile) return { code: "NOT_ALLOWED" };
-  const values = { name: readText(form, "name", 200), phone: readText(form, "phone", 40) };
+  const values = { name: readText(form, "name", 200), phone: readText(form, "phone", 40), address: readText(form, "address", 400) };
   const language = form.get("language") === "ta" ? "ta" : "en";
   const errors: Record<string, string> = {};
   if (values.name.length < 2 || values.name.length > 80) errors.name = "name";
   if (values.phone && !isPhone(values.phone)) errors.phone = "phone";
+  if (values.address.length > 300) errors.address = "address";
   if (Object.keys(errors).length) return { errors, values };
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: values.name, phone: values.phone || null, preferred_language: language })
+    .update({ full_name: values.name, phone: values.phone || null, address: values.address || null, preferred_language: language })
     .eq("id", profile.id);
   if (error) return { code: databaseCode(error), values };
   revalidatePath("/[locale]/dashboard", "layout");
-  if (language !== (await getLocale())) redirect({ href: "/dashboard/settings", locale: language });
+  if (language !== (await getLocale())) redirect({ href: "/dashboard/profile", locale: language });
   return { ok: true, values };
 }
 
@@ -87,4 +88,29 @@ export async function markNotificationsRead(): Promise<void> {
     .from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", profile.id).is("read_at", null);
   if (error) databaseCode(error);
   revalidatePath("/[locale]/dashboard", "layout");
+}
+
+/** Marks one notification as read. Row rules let people change only their own. */
+export async function markNotificationRead(id: string): Promise<void> {
+  const profile = await activeProfile();
+  if (!profile || !/^[0-9a-f-]{36}$/.test(String(id))) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id).is("read_at", null);
+  if (error) databaseCode(error);
+  revalidatePath("/[locale]/dashboard", "layout");
+}
+
+/** Which kinds of notification to receive. */
+export async function saveNotificationPreferences(_: FormState, form: FormData): Promise<FormState> {
+  const profile = await activeProfile();
+  if (!profile) return { code: "NOT_ALLOWED" };
+  if (!(await takeRateLimit("preferences", 20, 600, profile.id))) return { code: "RATE_LIMITED" };
+  const choice = (name: string) => form.get(name) === "on";
+  const supabase = await createClient();
+  const { error } = await supabase.from("notification_preferences").upsert({
+    user_id: profile.id, booking: choice("booking"), payment: choice("payment"), trip: choice("trip"), general: choice("general"),
+  });
+  if (error) return { code: databaseCode(error) };
+  revalidatePath("/[locale]/dashboard", "layout");
+  return { ok: true };
 }

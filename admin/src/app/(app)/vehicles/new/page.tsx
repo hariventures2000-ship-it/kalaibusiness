@@ -3,10 +3,10 @@ import { saveVehicle } from "@/actions/vehicles";
 import { Form } from "@/components/Form";
 import { PageTitle, Panel } from "@/components/ui";
 import { VehicleFields } from "@/components/VehicleFields";
-import { requireAccess } from "@/lib/access";
+import { requireOwner } from "@/lib/access";
 
 export default async function NewVehiclePage() {
-  await requireAccess("kalai-travels");
+  await requireOwner();
   const t = await getTranslations("vehicle");
   return (
     <>

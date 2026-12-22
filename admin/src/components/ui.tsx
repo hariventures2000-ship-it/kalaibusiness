@@ -52,6 +52,12 @@ const tones: Record<string, string> = {
   in_progress: "live", vehicle_assigned: "live", driver_assigned: "live", trip_started: "live", invited: "live",
   confirmed: "good", responded: "good", trip_completed: "good", active: "good", paid: "good", published: "good",
   cancelled: "bad", rejected: "bad", disabled: "bad", expired: "bad",
+  awaiting_payment: "wait", cancellation_requested: "wait", refund_pending: "wait", requested: "wait", processing: "live", created: "wait",
+  driver_accepted: "live", driver_en_route: "live", driver_arrived: "live",
+  processed: "good", refunded: "good", partially_refunded: "good",
+  payment_failed: "bad", failed: "bad",
+  sent: "live", accepted: "good", declined: "bad", planned: "quiet", on_hold: "wait", completed: "good", in_stock: "good", limited: "wait", out_of_stock: "bad", made_to_order: "quiet",
+  pending_verification: "wait", unavailable: "wait", approved: "good", suspended: "bad", inactive: "quiet",
 };
 const toneClass: Record<string, string> = {
   wait: "bg-[#ffb86b]/15 text-[#ffcf99]", live: "bg-[#38d9f8]/15 text-[#8be9ff]", good: "bg-[#7be8a4]/15 text-[#a5f3c1]",
@@ -128,4 +134,34 @@ export function Pages({ path, page, total, size, keep = {} }: { path: string; pa
 export function withQuery(path: string, query: Record<string, string | undefined>) {
   const params = new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string] => Boolean(entry[1])));
   return params.size ? `${path}?${params}` : path;
+}
+
+/** One figure. With an address, the whole card is a link to the records behind it. */
+export function Stat({ label, value, note, href }: { label: string; value: string; note?: string; href?: string }) {
+  const body = (
+    <>
+      <span className="block text-sm text-muted">{label}</span>
+      <span className="title mt-1 block text-2xl break-words">{value}</span>
+      {note && <span className="mt-1 block text-sm text-muted">{note}</span>}
+    </>
+  );
+  return href ? <Link href={href} className="panel block h-full p-4 hover:border-cyan">{body}</Link> : <div className="panel h-full p-4">{body}</div>;
+}
+
+export const StatGrid = ({ label, children }: { label: string; children: ReactNode }) => (
+  <section aria-label={label} className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">{children}</section>
+);
+
+/** Pages that belong together, such as Services and Projects. */
+export function Tabs({ label, items }: { label: string; items: { href: string; label: string; current?: boolean }[] }) {
+  return (
+    <nav aria-label={label} className="mb-5 flex flex-wrap gap-2">
+      {items.map((item) => (
+        <Link key={item.href} href={item.href} aria-current={item.current ? "page" : undefined}
+          className={`rounded-full border px-4 py-2 text-[0.95rem] ${item.current ? "border-cyan bg-cyan font-semibold text-ink" : "border-line text-muted hover:border-cyan hover:text-white"}`}>
+          {item.label}
+        </Link>
+      ))}
+    </nav>
+  );
 }

@@ -6,7 +6,7 @@ import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 const TABLES = [
-  "businesses", "profiles", "user_roles", "admin_profiles", "business_services", "customer_enquiries", "testimonials",
+  "businesses", "profiles", "user_roles", "projects", "project_images", "business_services", "customer_enquiries", "testimonials",
   "notifications", "company_settings", "social_links", "activity_logs", "vehicle_categories", "vehicles", "vehicle_images",
   "vehicle_pricing", "vehicle_availability", "drivers", "driver_profiles", "bookings", "booking_passengers",
   "booking_assignments", "booking_status_history", "payments",

@@ -236,7 +236,22 @@
     "WRONG_PASSWORD": "Your current password isn't right.",
     "GOOGLE_OFF": "Google sign-in isn't switched on yet. Please use your email and password for now.",
     "OAUTH_CANCELLED": "Google sign-in was cancelled. You can try again or use your email.",
-    "PROFILE_FAILED": "You signed in, but we couldn't set up your account. Please try again later or contact us."
+    "PROFILE_FAILED": "You signed in, but we couldn't set up your account. Please try again later or contact us.",
+    "PAYMENT_NOT_CONFIGURED": "Online payment isn't available yet.",
+    "PAYMENT_NOT_DUE": "Nothing is due for this booking.",
+    "PAYMENT_PROVIDER_ERROR": "The payment service didn't respond. Please try again.",
+    "PAYMENT_NOT_VERIFIED": "We couldn't verify this payment. If money was deducted, it will be confirmed or refunded automatically.",
+    "PAYMENT_FAILED": "The payment failed. No money was taken; you can try again.",
+    "PAYMENT_PENDING": "Your payment is still being confirmed. This page will update shortly.",
+    "AMOUNT_CHANGED": "The amount due has changed. Please try again.",
+    "AMOUNT_MISMATCH": "The payment amount didn't match. Please contact us.",
+    "TRIP_TYPE_UNAVAILABLE": "This trip type isn't available right now.",
+    "REFUND_TOO_LARGE": "The refund is larger than the amount paid.",
+    "TOO_EARLY": "It's too early for this step.",
+    "luggage": "Enter a number of bags.",
+    "stops": "Each stop needs at least 3 characters.",
+    "address": "The address is too long.",
+    "QUOTE_EXPIRED": "This quotation has ended. Send us a new enquiry for an updated price."
   },
   "business": {
     "back": "Back to Kalai Agency",
@@ -477,18 +492,26 @@
     "nav": {
       "label": "Account",
       "overview": "Overview",
-      "travels": "Travels",
-      "eco": "Eco Plates",
-      "construction": "Construction",
+      "travels": "Kalai Travels",
+      "eco": "Kalai Eco Plates",
+      "construction": "Kalai Construction",
       "notifications": "Notifications",
       "settings": "Settings",
-      "help": "Help"
+      "help": "Help & support",
+      "bookings": "My bookings",
+      "profile": "My profile",
+      "collapse": "Collapse menu",
+      "expand": "Expand menu",
+      "open": "Open menu",
+      "close": "Close menu",
+      "backToSite": "Back to website",
+      "accountMenu": "Account menu",
+      "ownerPortal": "Owner portal"
     },
     "signOut": "Sign out",
     "welcome": "Welcome, {name}",
     "welcomePlain": "Welcome",
     "welcomeText": "Choose a business to get started.",
-    "staff": "This is a staff account. Operations are managed in the separate admin site.",
     "open": "Open {name}",
     "cards": {
       "kalai-travels": "Book a vehicle and follow your trips.",
@@ -514,7 +537,21 @@
       "booking_rejected": "We could not accept booking {reference}.",
       "booking_fare_set": "The fare for booking {reference} has been updated.",
       "enquiry_responded": "We replied to your enquiry: {subject}",
-      "other": "There is an update to your account."
+      "other": "There is an update to your account.",
+      "booking_awaiting_payment": "Booking {reference} is waiting for payment.",
+      "booking_payment_failed": "The payment for booking {reference} did not go through. You can try again.",
+      "booking_driver_accepted": "Your driver accepted trip {reference}.",
+      "booking_driver_en_route": "Your driver is on the way for trip {reference}.",
+      "booking_driver_arrived": "Your driver has arrived for trip {reference}.",
+      "booking_cancellation_requested": "We received your cancellation request for booking {reference}.",
+      "payment_received": "We received your payment for booking {reference}.",
+      "payment_failed": "A payment for booking {reference} failed.",
+      "refund_started": "A refund for booking {reference} has been started.",
+      "refund_processed": "Your refund for booking {reference} has been processed.",
+      "refund_failed": "A refund for booking {reference} could not be completed. Our team will contact you.",
+      "booking_info_requested": "Kalai Travels needs a little more information about booking {reference}. Open the booking to see what we need.",
+      "booking_reminder": "Reminder: your trip {reference} starts within the next 24 hours.",
+      "quotation_sent": "We sent you a quotation: {subject}"
     },
     "settings": {
       "profile": "Your profile",
@@ -534,7 +571,20 @@
       "passwordSaved": "Your password has been changed.",
       "currentPassword": "Current password",
       "noPassword": "Signed up with Google, or forgot it?",
-      "setPassword": "Set a password by email"
+      "setPassword": "Set a password by email",
+      "text": "Notification choices and sign-in security.",
+      "profileLink": "Edit my profile",
+      "address": "Address (optional)",
+      "addressHint": "Used for pickups and invoices. Only you and our team can see it.",
+      "notifications": "Notifications",
+      "notificationsText": "Choose which updates appear in your account.",
+      "pref": {
+        "booking": "Booking updates",
+        "payment": "Payments and refunds",
+        "trip": "Driver and trip progress",
+        "general": "Enquiry replies and other news"
+      },
+      "channels": "Notifications currently appear in your account. Email, SMS and WhatsApp alerts are not connected yet."
     },
     "help": {
       "title": "Help and support",
@@ -552,13 +602,104 @@
       "historyEmpty": "You have not sent any enquiries yet.",
       "reply": "Our reply",
       "ecoTitle": "Kalai Eco Plates",
-      "constructionTitle": "Kalai Construction"
+      "constructionTitle": "Kalai Construction",
+      "projects": "Our projects",
+      "sizes": "Sizes",
+      "stock": {
+        "in_stock": "In stock",
+        "limited": "Limited stock",
+        "out_of_stock": "Out of stock",
+        "made_to_order": "Made to order"
+      },
+      "projectStatus": {
+        "planned": "Planned",
+        "in_progress": "In progress",
+        "on_hold": "On hold",
+        "completed": "Completed"
+      }
     },
     "enquiryStatus": {
       "new": "Received",
       "in_progress": "In progress",
       "responded": "Replied",
       "closed": "Closed"
+    },
+    "unreadCount": "{count, plural, =0 {No unread notifications} one {# unread notification} other {# unread notifications}}",
+    "markOne": "Mark as read",
+    "unread": "Unread",
+    "noUnread": "You're all caught up.",
+    "notificationsText": "Updates about your bookings, payments, trips and enquiries.",
+    "overview": {
+      "greetingMorning": "Good morning, {name}",
+      "greetingAfternoon": "Good afternoon, {name}",
+      "greetingEvening": "Good evening, {name}",
+      "intro": "Here's everything happening across your Kalai Agency account.",
+      "summary": "Account summary",
+      "bookVehicle": "Book a vehicle",
+      "sendEnquiry": "Send an enquiry",
+      "stats": {
+        "upcoming": "Upcoming trips",
+        "active": "Active trips",
+        "openRequests": "Open requests",
+        "unread": "Unread notifications"
+      },
+      "activeTrip": "Trip {reference} is in progress.",
+      "trackNow": "Track trip",
+      "businesses": "Our businesses",
+      "cards": {
+        "kalai-travels": "Book vehicles for local trips, outstation journeys and airport transfers, and follow every booking here.",
+        "kalai-eco-plates": "Explore eco-friendly plates for homes, events and businesses, and send product enquiries.",
+        "kalai-construction": "Discuss your building project with our team and request a quotation."
+      },
+      "explore": {
+        "kalai-travels": "Explore Travels",
+        "kalai-eco-plates": "Explore Eco Plates",
+        "kalai-construction": "Explore Construction"
+      },
+      "recentBookings": "Recent bookings",
+      "bookingsEmpty": "You haven't booked a trip yet. When you do, it will appear here.",
+      "requests": "Enquiries and quotations",
+      "requestsEmpty": "You haven't sent any enquiries yet.",
+      "latestNotifications": "Latest notifications"
+    },
+    "bookings": {
+      "title": "My bookings",
+      "text": "All your trips in one place. Open a booking to see its details, payments and progress.",
+      "search": "Search by reference or place",
+      "searchButton": "Search",
+      "filters": "Filter",
+      "groups": {
+        "all": "All",
+        "upcoming": "Upcoming",
+        "active": "Active",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "noMatch": "No bookings match this filter.",
+      "requests": "Eco Plates and Construction requests",
+      "reference": "Reference",
+      "route": "Route",
+      "date": "Pickup",
+      "status": "Status",
+      "payment": "Payment",
+      "amount": "Amount"
+    },
+    "ownerNote": "This is the owner's account. The three businesses are managed in the owner portal.",
+    "quote": {
+      "title": "Our quotation",
+      "valid": "Valid until {date}",
+      "expired": "This quotation ended on {date}. Send us a new enquiry for an updated price.",
+      "status": {
+        "sent": "Waiting for your answer",
+        "accepted": "Accepted",
+        "declined": "Declined"
+      },
+      "accept": "Accept quotation",
+      "decline": "Decline",
+      "confirmAccept": "Accept this quotation? We will contact you about the next step. No payment is taken now.",
+      "confirmDecline": "Decline this quotation?",
+      "yes": "Yes",
+      "no": "Not yet"
     }
   },
   "booking": {
@@ -567,21 +708,28 @@
     "history": "Your bookings",
     "historyEmpty": "You have no bookings yet.",
     "status": {
-      "pending": "Pending",
+      "pending": "Awaiting confirmation",
       "confirmed": "Confirmed",
       "vehicle_assigned": "Vehicle assigned",
       "driver_assigned": "Driver assigned",
       "trip_started": "Trip started",
       "trip_completed": "Trip completed",
       "cancelled": "Cancelled",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "awaiting_payment": "Awaiting payment",
+      "payment_failed": "Payment failed",
+      "driver_accepted": "Driver accepted",
+      "driver_en_route": "Driver on the way",
+      "driver_arrived": "Driver arrived",
+      "cancellation_requested": "Cancellation requested"
     },
     "tripTypes": {
       "one_way": "One-way trip",
       "round_trip": "Round trip",
       "local_rental": "Local rental",
       "outstation": "Outstation trip",
-      "multi_day": "Multi-day trip"
+      "multi_day": "Multi-day trip",
+      "airport": "Airport transfer"
     },
     "groups": {
       "all": "All",
@@ -591,9 +739,10 @@
       "bus": "Bus"
     },
     "steps": [
-      "Vehicle",
+      "Trip type",
       "Journey",
-      "Passengers",
+      "Vehicle",
+      "Fare",
       "Review"
     ],
     "stepOf": "Step {current} of {total}",
@@ -612,7 +761,8 @@
         "full_day": "per day"
       },
       "choose": "Book Now",
-      "noPhoto": "Photo to be added"
+      "noPhoto": "Photo to be added",
+      "tooSmall": "Not enough seats for {count}"
     },
     "journey": {
       "title": "Plan the journey",
@@ -623,7 +773,17 @@
       "end": "Return date and time",
       "distance": "Approximate distance in km (optional)",
       "distanceHint": "For the whole trip. Leave it empty if you are not sure and we will prepare a quotation.",
-      "timezone": "All times are India Standard Time."
+      "timezone": "All times are India Standard Time.",
+      "searchHint": "Start typing and choose from the suggestions so we can measure the route.",
+      "placeChosen": "Place found on the map",
+      "stops": "Stops on the way (optional)",
+      "stop": "Stop {number}",
+      "removeStop": "Remove stop {number}",
+      "addStop": "Add a stop",
+      "luggage": "Luggage bags (optional)",
+      "luggageHint": "Helps us choose a vehicle with enough space.",
+      "willMeasure": "We'll measure the distance along the roads for an accurate fare.",
+      "distanceHintMaps": "Choose places from the suggestions and we'll measure it for you, or enter it here."
     },
     "passengers": {
       "title": "Who is travelling?",
@@ -656,7 +816,23 @@
       "confirming": "Sending your booking…",
       "edit": "Edit Booking",
       "cancel": "Cancel",
-      "note": "This sends a booking request. The vehicle is reserved once our team confirms it."
+      "note": "This sends a booking request. The vehicle is reserved once our team confirms it.",
+      "stops": "Stops",
+      "kmMeasured": "{count} km by road",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "hoursMinutes": "{hours} h {minutes} min",
+      "luggage": "Luggage",
+      "bags": "{count, plural, one {# bag} other {# bags}}",
+      "onlineNow": "Pay securely with Razorpay right after booking.",
+      "onlineLater": "We'll confirm the price first, then you can pay online.",
+      "paymentHints": {
+        "pay_later": "Pay when our team confirms the trip.",
+        "cash": "Pay the driver in cash."
+      },
+      "onlineAdvance": "Pay a {percent}% advance online right after booking, and the rest once our team confirms the trip.",
+      "policyTitle": "Payment and cancellation",
+      "cancellationFree": "You can cancel free of charge up to {hours} hours before pickup. After that, our team reviews cancellation requests.",
+      "cancellationFee": "You can cancel up to {hours} hours before pickup. Once the booking is confirmed, a {percent}% cancellation fee applies. After that, our team reviews cancellation requests."
     },
     "payment": {
       "pay_later": "Pay later",
@@ -666,7 +842,10 @@
     "paymentStatus": {
       "pending": "Payment pending",
       "partially_paid": "Partly paid",
-      "paid": "Paid"
+      "paid": "Paid",
+      "refund_pending": "Refund in progress",
+      "partially_refunded": "Partly refunded",
+      "refunded": "Refunded"
     },
     "fare": {
       "title": "Estimated fare",
@@ -680,6 +859,7 @@
       "waiting": "Waiting time is charged at {price} per hour.",
       "lines": {
         "per_km": "{quantity} km at {rate}",
+        "per_km_minimum": "{quantity} km at {rate} (minimum billed; this trip is {distance} km)",
         "hourly": "{quantity, plural, one {# hour} other {# hours}} at {rate}",
         "full_day": "{quantity, plural, one {# day} other {# days}} at {rate}",
         "extra_km": "{quantity} extra km at {rate}",
@@ -687,8 +867,16 @@
         "driver_allowance": "Driver allowance, {quantity, plural, one {# day} other {# days}}",
         "night_charge": "Night charge, {quantity, plural, one {# night} other {# nights}}",
         "toll": "Toll",
-        "parking": "Parking"
-      }
+        "parking": "Parking",
+        "tax": "{label} at {rate}%",
+        "base_fare": "Base fare",
+        "stops": "{quantity, plural, one {# extra stop} other {# extra stops}} at {rate}",
+        "discount": "Discount ({rate}%)"
+      },
+      "stepTitle": "Your fare and contact details",
+      "working": "Checking availability and fare…",
+      "mapAlt": "Route from {pickup} to {drop}",
+      "subtotal": "Subtotal"
     },
     "detail": {
       "title": "Booking {reference}",
@@ -707,10 +895,62 @@
       "cancelling": "Cancelling…",
       "note": "Note",
       "support": "Questions about this trip?",
-      "booked": "Requested on {date}"
+      "booked": "Requested on {date}",
+      "receivedPay": "Booking {reference} is saved. Complete the payment below to send it to our team.",
+      "payments": "Payments",
+      "refund": "Refund",
+      "paid": "Paid",
+      "refunded": "Refunded",
+      "feeCharged": "Cancellation fee: {fee}",
+      "vehicleFacts": "{seats} seats · {ac, select, yes {AC} other {Non-AC}}",
+      "phoneLater": "The phone number appears once the driver accepts the trip.",
+      "track": "Track trip",
+      "receipt": "Receipt",
+      "requestCancel": "Request cancellation",
+      "requestCancelTitle": "Request a cancellation",
+      "requestCancelText": "Your trip is close or underway, so our team will review the request and contact you.",
+      "cancelFee": "A cancellation fee of {fee} applies.",
+      "driverSoon": "Your driver will be assigned shortly.",
+      "driverAssigned": "Your driver has been assigned."
     },
     "next": "Continue",
-    "back": "Back"
+    "back": "Back",
+    "tripTypeHints": {
+      "one_way": "From one place to another.",
+      "round_trip": "Go and come back with the same vehicle.",
+      "local_rental": "Keep a vehicle by the hour within the city.",
+      "outstation": "Travel to another town or city and back.",
+      "multi_day": "A vehicle and driver for several days.",
+      "airport": "Pickup from or drop to the airport."
+    },
+    "tripType": {
+      "title": "What kind of trip?",
+      "none": "Online booking is paused for now. Please contact us and we'll arrange your trip."
+    },
+    "refundStatus": {
+      "requested": "Requested",
+      "processing": "Processing",
+      "processed": "Refunded",
+      "failed": "Failed"
+    },
+    "pay": {
+      "title": "Payment",
+      "action": "Pay {amount}",
+      "checking": "Confirming your payment…",
+      "paid": "Payment received. Thank you!",
+      "secure": "Payments are handled by Razorpay. We never see or store your card details.",
+      "unavailable": "Online payment isn't available right now. Our team will contact you about payment."
+    },
+    "receipt": {
+      "title": "Booking receipt",
+      "customer": "Customer",
+      "status": "Status",
+      "issued": "Issued {date}",
+      "noPayments": "No payments recorded yet.",
+      "netPaid": "Total paid",
+      "note": "This receipt is generated from our booking records. For a tax invoice, please contact us.",
+      "print": "Print or save as PDF"
+    }
   },
   "email": {
     "bookingSubject": "Booking request received: {reference}",
@@ -834,5 +1074,83 @@
         ]
       }
     ]
+  },
+  "travel": {
+    "workspace": "Your travel workspace",
+    "nav": {
+      "label": "Kalai Travels",
+      "overview": "Travel overview",
+      "book": "Book a vehicle",
+      "bookings": "My bookings",
+      "track": "Track my trip",
+      "history": "Travel history",
+      "notifications": "Notifications",
+      "support": "Support"
+    },
+    "overview": {
+      "title": "Travel overview",
+      "text": "Your trips at a glance.",
+      "stats": {
+        "total": "Total bookings",
+        "upcoming": "Upcoming",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "pendingPayments": "Awaiting payment"
+      },
+      "activeTrip": "Active trip",
+      "noActive": "No trip is in progress right now.",
+      "trackNow": "Track live",
+      "recent": "Recent bookings",
+      "empty": "You haven't booked a trip yet."
+    },
+    "bookings": {
+      "title": "My bookings",
+      "text": "Trips that are coming up or in progress.",
+      "empty": "You have no upcoming trips."
+    },
+    "history": {
+      "title": "Travel history",
+      "text": "Completed and cancelled trips.",
+      "empty": "No past trips yet."
+    },
+    "notifications": {
+      "title": "Travel notifications",
+      "text": "Updates about your bookings, drivers and payments.",
+      "empty": "No travel notifications yet."
+    },
+    "support": {
+      "title": "Travel support",
+      "text": "Questions about a booking? Send us a message or reach us directly.",
+      "reach": "Reach us",
+      "call": "Call",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "hours": "Business hours",
+      "noDetails": "Contact details will be added soon. Please use the form and we'll reply here."
+    },
+    "track": {
+      "title": "Track my trip",
+      "text": "The vehicle's location comes from your driver's phone while the trip is underway.",
+      "live": "Trips in progress",
+      "none": "No trip is in progress. Tracking opens when your driver is on the way.",
+      "upcoming": "Assigned trips",
+      "open": "Open",
+      "tripTitle": "Tracking {reference}",
+      "liveTitle": "Live location",
+      "mapAlt": "Map showing the route and the vehicle's last reported position",
+      "mapUnavailable": "The map isn't set up yet. You can still see the latest position below.",
+      "openInMaps": "Open in Google Maps",
+      "notYet": "Live location appears when your driver starts heading to the pickup.",
+      "waiting": "Waiting for the driver's phone to share its location.",
+      "lastUpdateLabel": "Last update",
+      "speedLabel": "Speed",
+      "speed": "{speed} km/h",
+      "accuracyLabel": "Accuracy",
+      "accuracy": "Within about {metres} m",
+      "stale": "The driver's phone hasn't sent an update for a few minutes. The position shown may be out of date.",
+      "unavailable": "We couldn't refresh the location. We'll keep trying.",
+      "pickup": "Pickup",
+      "drop": "Drop"
+    }
   }
 }

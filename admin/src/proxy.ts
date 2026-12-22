@@ -6,7 +6,7 @@ import { isSupabaseConfigured, sessionCookieOptions, supabaseAnonKey, supabaseUr
 export async function proxy(request: NextRequest) {
   const refreshed: { name: string; value: string; options: CookieOptions }[] = [];
 
-  if (isSupabaseConfigured && request.cookies.getAll().some(({ name }) => name.startsWith("sb-"))) {
+  if (isSupabaseConfigured && request.cookies.getAll().some(({ name }) => name.startsWith(sessionCookieOptions.name))) {
     const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
       cookieOptions: sessionCookieOptions,
       cookies: {
@@ -34,7 +34,8 @@ export async function proxy(request: NextRequest) {
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    // Google sign-in leaves through Supabase to Google, so both may receive the redirect.
+    `form-action 'self'${isSupabaseConfigured ? ` ${new URL(supabaseUrl).origin}` : ""} https://accounts.google.com`,
     "frame-ancestors 'none'",
     ...(isHttps ? ["upgrade-insecure-requests"] : []),
   ].join("; ");

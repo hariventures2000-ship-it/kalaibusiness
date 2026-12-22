@@ -12,8 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // The admin site is a separate app with its own checks.
+    // The admin site and the driver portal are separate apps with their own checks.
     "admin/**",
+    "driver/**",
   ]),
 ]);
 

@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 /** Title row for an account page, with an optional action on the right. */
 export function PageTitle({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="display text-[clamp(1.6rem,1.2rem+1.9vw,2.6rem)] break-words lang-ta:text-[clamp(1.4rem,1.1rem+1.4vw,2.1rem)]">{title}</h1>
-        {text && <p className="mt-2 text-lg text-muted">{text}</p>}
+        <h1 className="card-title text-[clamp(1.45rem,1.2rem+1vw,1.95rem)] break-words lang-ta:text-[clamp(1.25rem,1.1rem+0.8vw,1.6rem)]">{title}</h1>
+        {text && <p className="mt-1.5 max-w-[70ch] text-muted">{text}</p>}
       </div>
       {action}
     </div>
@@ -15,11 +15,11 @@ export function PageTitle({ title, text, action }: { title: string; text?: strin
 
 export function Panel({ title, action, children, className = "" }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`glass rounded-3xl p-5 sm:p-7 ${className}`}>
+    <section className={`surface rounded-2xl p-5 sm:p-6 ${className}`}>
       <div className="relative">
         {title && (
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="card-title text-xl sm:text-2xl">{title}</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="card-title text-lg sm:text-xl">{title}</h2>
             {action}
           </div>
         )}
@@ -50,10 +50,15 @@ const statusTone: Record<string, keyof typeof tones> = {
   pending: "waiting", new: "waiting", in_progress: "active", responded: "good", closed: "quiet",
   confirmed: "good", vehicle_assigned: "active", driver_assigned: "active", trip_started: "active",
   trip_completed: "good", cancelled: "bad", rejected: "bad",
+  awaiting_payment: "waiting", payment_failed: "bad", driver_accepted: "active", driver_en_route: "active", driver_arrived: "active",
+  cancellation_requested: "waiting",
+  // Payment states
+  paid: "good", partially_paid: "waiting", refund_pending: "waiting", partially_refunded: "quiet", refunded: "quiet",
+  requested: "waiting", processing: "waiting", processed: "good", failed: "bad",
 };
 
 export function StatusPill({ status, children }: { status: string; children: ReactNode }) {
   return (
-    <span className={`inline-flex shrink-0 rounded-full px-3 py-1 text-sm font-medium whitespace-nowrap ${tones[statusTone[status] ?? "quiet"]}`}>{children}</span>
+    <span className={`inline-flex max-w-full shrink-0 rounded-full px-3 py-1 text-sm font-medium sm:whitespace-nowrap ${tones[statusTone[status] ?? "quiet"]}`}>{children}</span>
   );
 }

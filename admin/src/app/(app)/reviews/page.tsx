@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { deleteReview, saveReview } from "@/actions/content";
 import { ActionButton, Area, Checkbox, Form, Input, Select } from "@/components/Form";
 import { Empty, PageTitle, Panel, Pill } from "@/components/ui";
-import { businessNames, requireAccess, type BusinessSlug } from "@/lib/access";
+import { businessNames, businessSlugs, getBusiness, requireOwner, type BusinessSlug } from "@/lib/access";
 import { need } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,20 +13,21 @@ export async function generateMetadata() {
 }
 
 export default async function ReviewsPage() {
-  const account = await requireAccess("staff");
+  await requireOwner();
+  const business = await getBusiness();
+  const shown = business ? [business] : businessSlugs;
   const t = await getTranslations("review");
   const nav = await getTranslations("nav");
   const common = await getTranslations("common");
   const supabase = await createClient();
-  const reviews = (account.businesses.length
-    ? need(await supabase.from("testimonials").select("id, business_slug, customer_name, review, rating, is_published").in("business_slug", account.businesses).order("created_at", { ascending: false }))
-    : []) as Review[];
+  const reviews = need(await supabase.from("testimonials").select("id, business_slug, customer_name, review, rating, is_published")
+    .in("business_slug", shown).order("created_at", { ascending: false })) as Review[];
 
   const fields = (item?: Review) => (
     <>
       {item && <input type="hidden" name="id" value={item.id} />}
       <Input label={t("name")} name="customer_name" maxLength={80} defaultValue={item?.customer_name} />
-      <Select label={t("business")} name="business_slug" defaultValue={item?.business_slug} empty={common("choose")} options={account.businesses.map((value) => ({ value, label: businessNames[value] }))} />
+      <Select label={t("business")} name="business_slug" defaultValue={item?.business_slug ?? business} empty={common("choose")} options={businessSlugs.map((value) => ({ value, label: businessNames[value] }))} />
       <Area label={t("text")} name="review" maxLength={1000} defaultValue={item?.review} />
       <Select label={t("rating")} name="rating" defaultValue={item ? String(item.rating) : ""} empty={common("choose")} options={[5, 4, 3, 2, 1].map((value) => ({ value: String(value), label: String(value) }))} />
       <Checkbox label={t("published")} name="is_published" hint={t("publishedHint")} defaultChecked={item?.is_published} />
@@ -55,12 +56,10 @@ export default async function ReviewsPage() {
             ))}
           </ul>
         )}
-        {account.businesses.length > 0 && (
-          <details className="mt-5 rounded-xl border border-dashed border-line p-4">
-            <summary className="link">{t("add")}</summary>
-            <div className="mt-4"><Form action={saveReview} submit={common("add")}>{fields()}</Form></div>
-          </details>
-        )}
+        <details className="mt-5 rounded-xl border border-dashed border-line p-4">
+          <summary className="link">{t("add")}</summary>
+          <div className="mt-4"><Form action={saveReview} submit={common("add")}>{fields()}</Form></div>
+        </details>
       </Panel>
     </>
   );

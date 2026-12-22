@@ -109,6 +109,18 @@
   .button-danger { background: #b32c3e; }
   .button-danger:hover { background: #cc3a4d; }
 
+  .icon-button {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .icon-button:hover { background: rgb(255 255 255 / 0.16); }
+
   .link {
     color: var(--color-cyan);
     font-weight: 600;
@@ -123,4 +135,14 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Receipts and reports print as plain documents: no menus, buttons or dark background. */
+@media print {
+  header, aside, .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .panel { background: #fff !important; border-color: #ccc !important; box-shadow: none !important; }
+  .text-muted { color: #444 !important; }
+  a { color: #000 !important; text-decoration: none !important; }
 }

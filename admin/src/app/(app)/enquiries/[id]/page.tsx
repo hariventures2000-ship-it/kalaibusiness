@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { answerEnquiry } from "@/actions/content";
-import { Area, Form, Select } from "@/components/Form";
+import { answerEnquiry, sendQuotation } from "@/actions/content";
+import { Area, Form, Input, Select } from "@/components/Form";
 import { Details, PageTitle, Panel, Pill } from "@/components/ui";
-import { businessNames, requireAccess, type BusinessSlug } from "@/lib/access";
+import { businessNames, requireOwner, type BusinessSlug } from "@/lib/access";
 import { isUuid } from "@/lib/data";
-import { getShow } from "@/lib/show";
+import { getShow, indiaDate, indiaDay } from "@/lib/show";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata() {
@@ -14,7 +14,7 @@ export async function generateMetadata() {
 }
 
 export default async function EnquiryPage({ params }: PageProps<"/enquiries/[id]">) {
-  await requireAccess("staff");
+  await requireOwner();
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const supabase = await createClient();
@@ -44,6 +44,27 @@ export default async function EnquiryPage({ params }: PageProps<"/enquiries/[id]
             <Area label={t("response")} name="response" rows={7} maxLength={4000} defaultValue={item.response ?? ""} />
             <Select label={t("statusLabel")} name="status" defaultValue={item.status} options={["new", "in_progress", "responded", "closed"].map((value) => ({ value, label: t(`status.${value}`) }))} />
           </Form>
+        </Panel>
+        <Panel title={t("quotationTitle")} className="xl:col-span-2" action={item.quote_status && <Pill status={item.quote_status}>{t(`quoteStatus.${item.quote_status}`)}</Pill>}>
+          {item.quote_status && (
+            <Details rows={[
+              [t("quoteAmount"), show.money(item.quote_amount)],
+              [t("quoteValid"), show.date(item.quote_valid_until)],
+              [t("quoteSent"), show.time(item.quoted_at)],
+              [t("quoteDetails"), <span key="d" className="whitespace-pre-line">{item.quote_details}</span>],
+            ]} />
+          )}
+          {item.quote_status !== "accepted" && (
+            <div className={item.quote_status ? "mt-5 border-t border-line pt-5" : ""}>
+              <p className="mb-5 text-muted">{t(item.customer_id ? "quoteText" : "quoteGuest")}</p>
+              <Form action={sendQuotation} submit={t(item.quote_status ? "quoteReplace" : "quoteSend")} success={t("quoteSaved")}>
+                <input type="hidden" name="id" value={id} />
+                <Input label={t("quoteAmount")} name="amount" inputMode="decimal" defaultValue={item.quote_amount ?? ""} />
+                <Input label={t("quoteValid")} name="valid_until" type="date" min={indiaDate(indiaDay())} defaultValue={item.quote_valid_until ?? indiaDate(indiaDay(15))} />
+                <Area label={t("quoteDetails")} name="details" rows={5} maxLength={2000} hint={t("quoteDetailsHint")} defaultValue={item.quote_details ?? ""} />
+              </Form>
+            </div>
+          )}
         </Panel>
       </div>
     </>

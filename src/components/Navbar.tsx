@@ -159,6 +159,9 @@ export function Navbar({ isSignedIn }: { isSignedIn: boolean }) {
     </SiteLink>
   );
 
+  // The account area has its own header and menu.
+  if (pathname.startsWith("/dashboard")) return null;
+
   return (
     <header ref={headerRef} onKeyDown={handleKeys} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4 print:hidden">
       <div

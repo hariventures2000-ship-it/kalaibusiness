@@ -2,10 +2,10 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { setPassword } from "@/actions/auth";
 import { Form, PasswordInput } from "@/components/Form";
-import { getAccount } from "@/lib/access";
+import { getOwner } from "@/lib/access";
 
 export default async function SetPasswordPage() {
-  if (!(await getAccount())) redirect("/login?error=LINK_EXPIRED");
+  if (!(await getOwner())) redirect("/login?error=LINK_EXPIRED");
   const t = await getTranslations("auth");
   return (
     <>
