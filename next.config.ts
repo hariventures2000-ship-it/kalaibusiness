@@ -10,7 +10,9 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com"), usb=()' },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  // "allow-popups": Razorpay opens its bank and card pages in a window it must be able to fill in.
+  // Plain "same-origin" cuts that link and the payment window stays blank.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
 ];
 
 const nextConfig: NextConfig = {
