@@ -5,13 +5,14 @@ import { takeRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
-const POINT = /^-?\d{1,2}\.\d{1,6},-?\d{1,3}\.\d{1,6}$/;
+// Google gives up to about 15 decimal places; anything finer than 6 (10 cm) is rounded off below.
+const POINT = /^-?\d{1,2}(\.\d{1,20})?,-?\d{1,3}(\.\d{1,20})?$/;
 // The booking form sends the shortened line (at most 6000 characters); older open forms may send more.
 const POLYLINE = /^[\x3f-\x7e]{1,12000}$/;
 
 function point(value: string | null): [number, number] | null {
   if (!value || !POINT.test(value)) return null;
-  const [lat, lng] = value.split(",").map(Number);
+  const [lat, lng] = value.split(",").map((part) => Math.round(Number(part) * 1e6) / 1e6);
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 }
 

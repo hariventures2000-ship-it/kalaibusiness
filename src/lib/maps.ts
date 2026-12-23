@@ -62,6 +62,8 @@ export async function suggestPlaces(input: string, sessionToken: string, languag
 }
 
 /** Measures the drive between two places along real roads, through up to five stops. */
+const round6 = (value: number) => Math.round(value * 1e6) / 1e6;
+
 export async function measureRoute(tripType: string, pickupId: string, dropId: string, stopIds: string[], language: string): Promise<MeasuredRoute> {
   if (!isMapsConfigured) throw new MapsError("Not configured");
   const response = await fetch(urls.routes, {
@@ -98,8 +100,8 @@ export async function measureRoute(tripType: string, pickupId: string, dropId: s
     distanceKm: Math.max(1, Math.ceil((route.distanceMeters * times) / 1000)),
     durationMinutes: Math.max(1, Math.ceil((seconds * times) / 60)),
     polyline: shortenPolyline(route.polyline?.encodedPolyline ?? ""),
-    pickup: [start.latitude, start.longitude],
-    drop: [end.latitude, end.longitude],
+    pickup: [round6(start.latitude), round6(start.longitude)],
+    drop: [round6(end.latitude), round6(end.longitude)],
   };
 }
 
