@@ -6,7 +6,8 @@ import { takeRateLimit } from "@/lib/rate-limit";
 export const runtime = "nodejs";
 
 const POINT = /^-?\d{1,2}\.\d{1,6},-?\d{1,3}\.\d{1,6}$/;
-const POLYLINE = /^[\x3f-\x7e]{1,7000}$/;
+// The booking form sends the shortened line (at most 6000 characters); older open forms may send more.
+const POLYLINE = /^[\x3f-\x7e]{1,12000}$/;
 
 function point(value: string | null): [number, number] | null {
   if (!value || !POINT.test(value)) return null;

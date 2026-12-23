@@ -97,10 +97,61 @@ export async function measureRoute(tripType: string, pickupId: string, dropId: s
   return {
     distanceKm: Math.max(1, Math.ceil((route.distanceMeters * times) / 1000)),
     durationMinutes: Math.max(1, Math.ceil((seconds * times) / 60)),
-    polyline: (route.polyline?.encodedPolyline ?? "").slice(0, 30000),
+    polyline: shortenPolyline(route.polyline?.encodedPolyline ?? ""),
     pickup: [start.latitude, start.longitude],
     drop: [end.latitude, end.longitude],
   };
+}
+
+// ------------------------------------------------------------ route lines
+// Google's encoded polyline format: https://developers.google.com/maps/documentation/utilities/polylinealgorithm
+
+function decodePolyline(encoded: string): [number, number][] {
+  const points: [number, number][] = [];
+  let index = 0, lat = 0, lng = 0;
+  while (index < encoded.length) {
+    for (const axis of [0, 1]) {
+      let result = 0, shift = 0, byte: number;
+      do {
+        byte = encoded.charCodeAt(index++) - 63;
+        if (Number.isNaN(byte) || byte < 0) return points;
+        result |= (byte & 0x1f) << shift;
+        shift += 5;
+      } while (byte >= 0x20 && index < encoded.length);
+      const delta = result & 1 ? ~(result >> 1) : result >> 1;
+      if (axis === 0) lat += delta; else lng += delta;
+    }
+    points.push([lat, lng]);
+  }
+  return points;
+}
+
+function encodePolyline(points: [number, number][]): string {
+  let out = "", lastLat = 0, lastLng = 0;
+  const encodeValue = (value: number) => {
+    let v = value < 0 ? ~(value << 1) : value << 1;
+    while (v >= 0x20) { out += String.fromCharCode((0x20 | (v & 0x1f)) + 63); v >>= 5; }
+    out += String.fromCharCode(v + 63);
+  };
+  for (const [lat, lng] of points) { encodeValue(lat - lastLat); encodeValue(lng - lastLng); lastLat = lat; lastLng = lng; }
+  return out;
+}
+
+/**
+ * Keeps a route line short enough to draw on a map picture. Long trips have thousands of points,
+ * more than a map address can carry, so every few points are dropped; start and end are always kept.
+ */
+export function shortenPolyline(encoded: string, maxLength = 6000): string {
+  if (encoded.length <= maxLength) return encoded;
+  const points = decodePolyline(encoded);
+  if (points.length < 3) return "";
+  for (let step = 2; step < points.length; step++) {
+    const kept = points.filter((_, i) => i % step === 0);
+    if (kept.at(-1) !== points.at(-1)) kept.push(points.at(-1)!);
+    const result = encodePolyline(kept);
+    if (result.length <= maxLength) return result;
+  }
+  return "";
 }
 
 // A dark map that matches the site.
@@ -116,8 +167,9 @@ export async function fetchStaticMap(options: {
 }): Promise<Response> {
   const query = new URLSearchParams({ size: "640x360", scale: "2", maptype: "roadmap", key });
   for (const style of darkStyle) query.append("style", style);
-  // Long routes are drawn by their end points only, to stay under the address length limit.
-  if (options.polyline && options.polyline.length < 7000) query.append("path", `color:0x38d9f8ff|weight:5|enc:${options.polyline}`);
+  // Routes saved before lines were shortened are shortened here, so long trips still show their road.
+  const line = options.polyline ? shortenPolyline(options.polyline) : "";
+  if (line) query.append("path", `color:0x38d9f8ff|weight:5|enc:${line}`);
   const point = (value: [number, number]) => `${value[0].toFixed(5)},${value[1].toFixed(5)}`;
   if (options.pickup) query.append("markers", `color:0x7be8a4|label:A|${point(options.pickup)}`);
   if (options.drop) query.append("markers", `color:0xff6b7a|label:B|${point(options.drop)}`);
