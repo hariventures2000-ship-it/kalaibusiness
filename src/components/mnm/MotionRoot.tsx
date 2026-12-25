@@ -1,6 +1,8 @@
 "use client";
 
+import { useLenis } from "lenis/react";
 import { useEffect } from "react";
+import { usePathname } from "@/i18n/navigation";
 
 function countUp(node: HTMLElement) {
   const end = Number(node.dataset.count);
@@ -15,6 +17,30 @@ function countUp(node: HTMLElement) {
 
 /** Marks [data-reveal] parts with data-in once they are on screen; CSS does the moving. Numbers in [data-count] count up. */
 export function MotionRoot() {
+  const pathname = usePathname();
+  const lenis = useLenis();
+
+  useEffect(() => {
+    const scrollToHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (!hash) return;
+      const target = document.getElementById(hash);
+      if (!target) return;
+      if (lenis) {
+        lenis.scrollTo(target, { offset: -108 });
+      } else {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+
+    const timer = window.setTimeout(scrollToHash, 100);
+    window.addEventListener("hashchange", scrollToHash);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("hashchange", scrollToHash);
+    };
+  }, [pathname, lenis]);
+
   useEffect(() => {
     const root = document.querySelector<HTMLElement>(".mnm");
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

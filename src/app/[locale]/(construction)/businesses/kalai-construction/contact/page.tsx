@@ -57,7 +57,7 @@ export default function ContactPage() {
             </div>
           </dl>
         </div>
-        <div className="mnm-form-card">
+        <div id="enquiry-form" className="mnm-form-card">
           <h2>Request a free consultation</h2>
           <EnquiryForm />
         </div>

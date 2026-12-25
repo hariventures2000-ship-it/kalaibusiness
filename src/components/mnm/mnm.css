@@ -1,4 +1,4 @@
-﻿/* MNM Construction. Everything is scoped under .mnm so it cannot touch the rest of the project. */
+/* MNM Construction. Everything is scoped under .mnm so it cannot touch the rest of the project. */
 @font-face { font-family: "MNM Archivo"; src: url("/mnm/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 
 .mnm {
@@ -16,7 +16,7 @@
 .mnm address { font-style: normal; }
 .mnm button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .mnm :focus-visible { outline: 3px solid var(--lavender); outline-offset: 3px; }
-.mnm section[id] { scroll-margin-top: 88px; }
+.mnm section[id], .mnm [id="enquiry-form"] { scroll-margin-top: 108px; }
 .mnm p { text-wrap: pretty; }
 .mnm-dark { background: var(--ink); color: #fff; }
 .mnm-skip { position: fixed; left: 16px; top: -80px; z-index: 99; padding: 14px 20px; background: var(--ink); color: #fff !important; }
@@ -191,12 +191,12 @@
 
 /* The crane */
 .mnm-cta { position: relative; overflow: hidden; min-height: 660px; padding: clamp(80px, 8vw, 112px) var(--pad); background: var(--violet); color: #fff; }
-.mnm-cta-copy { position: relative; z-index: 2; }
+.mnm-cta-copy { position: relative; z-index: 2; width: fit-content; max-width: 100%; }
 .mnm-cta h2 { font-size: clamp(38px, 4.800vw, 70px); }
 .mnm-cta p { max-width: 360px; margin: 28px 0 36px; font-size: 20px; }
 .mnm-crane { position: absolute; right: max(-150px, calc(50% - 900px)); top: 20px; width: clamp(620px, 64vw, 980px); transform-origin: 100% 60%; }
 .mnm-crane > img { width: 100%; height: auto; }
-.mnm-load { position: absolute; left: 41%; top: 33%; width: 300px; margin-left: -150px; clip-path: inset(0 -200px -200px); }
+.mnm-load { position: absolute; z-index: 3; left: 41%; top: 33%; width: 300px; margin-left: -150px; clip-path: inset(0 -200px -200px); }
 .mnm-load > div { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; }
 .mnm-load i { width: 3px; height: clamp(150px, 15vw, 220px); background: var(--ink); }
 .mnm-load .mnm-btn { min-height: 76px; padding: 0 30px; font-size: 19px; }

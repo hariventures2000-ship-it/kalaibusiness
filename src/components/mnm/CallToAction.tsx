@@ -6,7 +6,7 @@ import { Photo } from "./Photo";
 type Props = { title: string[]; text: string; action?: { label: string; href: string } };
 
 /** A crane swings in and lowers the main button on its cable. */
-export function CallToAction({ title, text, action = { label: "Get Free Consultation", href: `${BASE_PATH}/contact` } }: Props) {
+export function CallToAction({ title, text, action = { label: "Get Free Consultation", href: `${BASE_PATH}/contact#enquiry-form` } }: Props) {
   return (
     <section className="mnm-cta" data-reveal="">
       <div className="mnm-cta-copy">
