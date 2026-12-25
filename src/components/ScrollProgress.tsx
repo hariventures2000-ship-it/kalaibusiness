@@ -7,7 +7,8 @@ import { usePathname } from "@/i18n/navigation";
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
-  if (usePathname().startsWith("/dashboard")) return null;
+  const pathname = usePathname();
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/businesses/kalai-construction")) return null;
   return (
     <m.div
       aria-hidden="true"
