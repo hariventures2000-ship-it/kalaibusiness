@@ -9,7 +9,7 @@
   min-height: 100vh; background: var(--paper); color: var(--ink); font: 400 18px/1.55 "MNM Archivo", "Helvetica Neue", Arial, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
 .mnm *, .mnm *::before, .mnm *::after { box-sizing: border-box; }
-.mnm :is(h1, h2, h3, p, ul, dl, dd, figure, blockquote) { margin: 0; padding: 0; }
+.mnm :is(h1, h2, h3, p:not(.si-text):not(.si-big):not(.si-small), ul, dl, dd, figure, blockquote) { margin: 0; padding: 0; }
 .mnm ul { list-style: none; }
 .mnm img { display: block; max-width: none; }
 .mnm a { color: inherit; text-decoration: none; }
@@ -17,7 +17,7 @@
 .mnm button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .mnm :focus-visible { outline: 3px solid var(--lavender); outline-offset: 3px; }
 .mnm section[id], .mnm [id="enquiry-form"] { scroll-margin-top: 108px; }
-.mnm p { text-wrap: pretty; }
+.mnm p:not(.si-text):not(.si-big):not(.si-small) { text-wrap: pretty; }
 .mnm-dark { background: var(--ink); color: #fff; }
 .mnm-skip { position: fixed; left: 16px; top: -80px; z-index: 99; padding: 14px 20px; background: var(--ink); color: #fff !important; }
 .mnm-skip:focus { top: 16px; }
@@ -61,7 +61,9 @@
 .mnm-topbar .mnm-socials { margin-right: auto; }
 .mnm-socials { display: flex; gap: 18px; }
 .mnm-socials :is(a, span) { display: block; }
-.mnm-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 40px; height: 88px; padding-inline: var(--pad); background: #fff; box-shadow: 0 1px 0 #0a0d1f14, 0 18px 40px -30px #0a0d1f66; }
+.mnm-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 40px; height: 88px; padding-inline: var(--pad); background: #fff; box-shadow: 0 1px 0 #0a0d1f14, 0 18px 40px -30px #0a0d1f66; transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); }
+.mnm:has(.si-intro) .mnm-header { position: fixed; left: 0; right: 0; top: 0; }
+html.si-active .mnm-header, html.si-active .mnm-progress { opacity: 0; pointer-events: none; }
 .mnm-logo { display: flex; align-items: center; margin-right: auto; }
 .mnm-logo img { width: auto; height: 56px; }
 .mnm-links { display: flex; gap: 6px; }
@@ -85,6 +87,7 @@
 /* Hero slider */
 .mnm-hero { position: relative; display: grid; height: clamp(600px, calc(100svh - 126px), 860px); overflow: hidden; background: var(--ink); touch-action: pan-y; }
 .mnm-slide { grid-area: 1 / 1; position: relative; display: flex; align-items: center; min-width: 0; padding: 0 var(--pad) 56px; overflow: hidden; }
+.mnm-slide::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 140px; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, #0a0d1f, transparent); }
 .mnm-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 40%; }
 .mnm-slide--bridge .mnm-scene { object-position: 41% 0; }
 .mnm-slide--foundation .mnm-scene { object-position: 50% 12%; }
@@ -292,6 +295,36 @@
 .mnm-form-note { padding: 16px 18px !important; border-radius: 6px; background: #cdf7dc; color: #0b3a20; }
 .mnm-form-note--failed { background: #ffe9cc; color: #5c3200; }
 .mnm-form-note a { text-decoration: underline; text-underline-offset: 3px; }
+.mnm-steps { display: grid; gap: 8px; margin-bottom: 8px; }
+.mnm-steps-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; color: var(--muted); }
+.mnm-steps-head strong { color: var(--ink); font-weight: 620; }
+.mnm-steps-track { height: 5px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.mnm-steps-track i { display: block; height: 100%; border-radius: inherit; background: var(--violet); transition: width 0.35s var(--ease); }
+.mnm-group { border: 0; margin: 4px 0 0; padding: 0; }
+.mnm-group legend { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 16px; font-weight: 600; color: var(--ink); }
+.mnm-opt { font-size: 13px; font-weight: 500; color: var(--muted); padding: 2px 8px; border-radius: 99px; background: #fff; border: 1px solid var(--rule); }
+.mnm-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; }
+.mnm-choices--compact { grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); }
+.mnm .mnm-choice { min-height: 48px; padding: 10px 14px; border-radius: 12px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 520; text-align: left; box-shadow: inset 0 0 0 1.5px #c5cadd; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+.mnm .mnm-choices--compact .mnm-choice { text-align: center; }
+.mnm .mnm-choice:hover { box-shadow: inset 0 0 0 1.5px var(--violet); }
+.mnm .mnm-choice.is-selected { background: var(--violet); color: #fff; box-shadow: inset 0 0 0 1.5px var(--violet); }
+.mnm-plot-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch; }
+.mnm-unit-group { display: flex; gap: 6px; }
+.mnm-unit-group .mnm-choice { min-width: 64px; min-height: 64px; text-align: center; }
+.mnm-check { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px #c5cadd; cursor: pointer; font-size: 16px; color: var(--ink); }
+.mnm-check input { width: 20px; height: 20px; accent-color: var(--violet); flex: none; }
+.mnm-char-count { margin-top: 6px !important; text-align: right; font-size: 13px; color: var(--muted); }
+.mnm-nav-row { display: flex; gap: 12px; margin-top: 6px; }
+.mnm-nav-row > * { flex: 1; }
+.mnm .mnm-step-back { min-height: 58px; padding: 0 22px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 17px; font-weight: 600; box-shadow: inset 0 0 0 1.5px #c5cadd; transition: box-shadow 0.2s; }
+.mnm .mnm-step-back:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.mnm .mnm-step-next { min-height: 58px; padding: 0 22px; border-radius: 14px; background: var(--violet); color: #fff; font-size: 17px; font-weight: 600; transition: background 0.25s; }
+.mnm .mnm-step-next:hover { background: #4d22bd; }
+@media (max-width: 640px) {
+  .mnm-plot-row { grid-template-columns: 1fr; }
+  .mnm-unit-group .mnm-choice { flex: 1; min-height: 48px; }
+}
 .mnm-place { position: relative; }
 .mnm-map { height: clamp(380px, 36vw, 520px); background: #d3d8e8; }
 .mnm-map iframe { display: block; width: 100%; height: 100%; border: 0; filter: grayscale(0.7); }

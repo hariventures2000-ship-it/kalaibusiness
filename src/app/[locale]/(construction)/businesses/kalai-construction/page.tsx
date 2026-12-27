@@ -6,6 +6,7 @@ import { Heading } from "@/components/mnm/Heading";
 import { HeroSlider } from "@/components/mnm/HeroSlider";
 import { Icon } from "@/components/mnm/Icon";
 import { Photo } from "@/components/mnm/Photo";
+import { ScrollIntro } from "@/components/mnm/ScrollIntro";
 import { ServiceCards } from "@/components/mnm/ServiceCards";
 import { Voices } from "@/components/mnm/Voices";
 import { about, BASE_PATH, clients, highlights, reasons, stats, stock } from "@/lib/mnm/content";
@@ -18,6 +19,23 @@ export const metadata: Metadata = {
 export default function KalaiConstructionHomePage() {
   return (
     <>
+      <link
+        rel="preload"
+        as="fetch"
+        href="/mnm/kalai-scroll-intro/frames/0001.webp?v=11"
+        crossOrigin="anonymous"
+        fetchPriority="high"
+        media="(orientation: landscape)"
+      />
+      <link
+        rel="preload"
+        as="fetch"
+        href="/mnm/kalai-scroll-intro/frames-mobile/0001.webp?v=11"
+        crossOrigin="anonymous"
+        fetchPriority="high"
+        media="(orientation: portrait)"
+      />
+      <ScrollIntro />
       <HeroSlider />
 
       <section className="mnm-about mnm-dark">

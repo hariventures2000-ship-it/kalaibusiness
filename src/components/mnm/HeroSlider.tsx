@@ -13,6 +13,8 @@ const SCENES = { home: stock.dusk, bridge: stock.lift, foundation: stock.rebar }
 export function HeroSlider() {
   const [{ at, from, turn }, setSlide] = useState({ at: 0, from: -1, turn: 1 });
   const [playing, setPlaying] = useState(true);
+  const [inView, setInView] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
   const hover = useRef(false);
   const start = useRef(0);
 
@@ -23,15 +25,27 @@ export function HeroSlider() {
     });
 
   useEffect(() => {
-    if (!playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? true),
+      { threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !inView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       if (!hover.current && !document.hidden) go(1);
     }, SECONDS * 1000);
     return () => window.clearInterval(timer);
-  }, [playing, at]);
+  }, [playing, inView, at]);
 
   return (
     <section
+      ref={sectionRef}
       className="mnm-hero"
       data-slide={slides[at].id}
       data-turn={turn}
@@ -84,7 +98,7 @@ export function HeroSlider() {
         <div className="mnm-dots">
           {slides.map((slide, index) => (
             <button key={slide.id} type="button" aria-label={`Go to slide ${index + 1}`} aria-current={index === at} onClick={() => go(index > at ? 1 : -1, index)}>
-              <i data-playing={playing ? "" : undefined} />
+              <i data-playing={playing && inView ? "" : undefined} />
             </button>
           ))}
         </div>

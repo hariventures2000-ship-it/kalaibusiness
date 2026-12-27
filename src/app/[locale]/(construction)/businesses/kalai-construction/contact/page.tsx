@@ -28,7 +28,7 @@ export default function ContactPage() {
               <dt>Location</dt>
               <dd>
                 <a href={company.mapsHref} target="_blank" rel="noopener noreferrer">
-                  {company.locationLabel} ({company.coordinates.lat}, {company.coordinates.lng}) — Get Directions
+                  {company.address}
                 </a>
               </dd>
             </div>

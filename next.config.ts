@@ -32,7 +32,13 @@ const nextConfig: NextConfig = {
   },
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      {
+        source: "/mnm/kalai-scroll-intro/:path*.webp",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
   },
   async redirects() {
     return [{ source: "/businesses", destination: "/en#businesses", permanent: false }];
