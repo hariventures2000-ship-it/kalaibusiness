@@ -34,10 +34,7 @@ export function SiteFooter() {
       <div>
         <h2>Contact us</h2>
         <a href={company.mapsHref} target="_blank" rel="noopener noreferrer">
-          {company.locationLabel} ({company.coordinates.lat}, {company.coordinates.lng})
-        </a>
-        <a href={company.directionsHref} target="_blank" rel="noopener noreferrer">
-          Get Directions
+          {company.address}
         </a>
         <a href={company.phoneHref}>{company.phone}</a>
         <a href={company.whatsappHref} target="_blank" rel="noopener noreferrer">

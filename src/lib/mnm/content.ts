@@ -7,8 +7,7 @@ export const company = {
   tagline: "Built on trust. Made to last.",
   brandLine: "Built on trust. Made to last.",
   footerLine: "Building with quality and delivering with pride, from concept to handover.",
-  locationLabel: "Official Location (Google Maps)",
-  coordinates: { lat: 11.2402175, lng: 78.1740265 },
+  address: "Kalai Constructions, Namakkal",
   phone: "+91 77088 11449",
   phoneHref: "tel:+917708811449",
   email: "kalaikumar188@gmail.com",
@@ -26,8 +25,8 @@ export const socials: { name: "Facebook" | "Instagram" | "YouTube"; href?: strin
   { name: "YouTube" },
 ];
 
-/** Connected to the existing Kalai Business contact/enquiry API route. */
-export const enquiryEndpoint = "/api/contact";
+/** Connected to the dedicated Kalai Construction enquiry API route. */
+export const enquiryEndpoint = "/api/construction-enquiry";
 
 export const nav = [
   { href: BASE_PATH, label: "Home" },
@@ -63,13 +62,13 @@ export type Picture = {
 /** Licensed photographs from Unsplash, Wikimedia Commons, and Openverse. They set the mood and must never be labelled as MNM projects. */
 export const stock = {
   dusk: {
-    src: "/mnm/photos/dusk-tower.webp",
+    src: "/mnm/photos/dusk-tower-v2.webp",
     alt: "Modern stepped skyscraper illuminated with warm amber light at dusk",
-    width: 2400,
-    height: 1350,
-    mobileSrc: "/mnm/photos/dusk-tower-mobile.webp",
-    mobileWidth: 1125,
-    mobileHeight: 1406,
+    width: 3840,
+    height: 2160,
+    mobileSrc: "/mnm/photos/dusk-tower-mobile-v2.webp",
+    mobileWidth: 1500,
+    mobileHeight: 2000,
   },
   nightfall: { src: "/mnm/photos/nightfall.webp", alt: "Dark modern building against a deep blue evening sky", width: 2000, height: 1123 },
   pier: {
