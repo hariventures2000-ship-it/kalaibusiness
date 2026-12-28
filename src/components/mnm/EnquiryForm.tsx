@@ -24,6 +24,7 @@ import {
   formatConstructionMessage,
 } from "@/lib/mnm/construction-enquiry";
 import { company, enquiryEndpoint } from "@/lib/mnm/content";
+import type { ConstructionPerson } from "@/lib/mnm/person";
 import { Icon } from "./Icon";
 
 type Status = "idle" | "sending" | "sent" | "failed";
@@ -103,9 +104,13 @@ function OptionGroup({
   );
 }
 
-export function EnquiryForm() {
+export function EnquiryForm({ person }: { person: ConstructionPerson | null }) {
+  // Someone signed in starts with their own name, mobile and email filled in. They can still change them.
+  const blank: ConstructionEnquiryValues = person
+    ? { ...EMPTY_CONSTRUCTION_ENQUIRY, name: person.name, email: person.email, mobile: person.phone }
+    : EMPTY_CONSTRUCTION_ENQUIRY;
   const [step, setStep] = useState<Step>(1);
-  const [values, setValues] = useState<ConstructionEnquiryValues>(EMPTY_CONSTRUCTION_ENQUIRY);
+  const [values, setValues] = useState<ConstructionEnquiryValues>(blank);
   const [captchaInput, setCaptchaInput] = useState("");
   const [triedStep, setTriedStep] = useState<Record<Step, boolean>>({ 1: false, 2: false, 3: false });
   const [status, setStatus] = useState<Status>("idle");
@@ -180,7 +185,7 @@ export function EnquiryForm() {
       setDraft({ whatsapp, mail });
       window.open(whatsapp, "_blank", "noopener");
       setStatus("sent");
-      setValues(EMPTY_CONSTRUCTION_ENQUIRY);
+      setValues(blank);
       setCaptchaInput("");
       setTriedStep({ 1: false, 2: false, 3: false });
       setStep(1);

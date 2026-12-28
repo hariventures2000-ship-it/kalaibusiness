@@ -6,13 +6,15 @@ import { Icon } from "@/components/mnm/Icon";
 import { OfficeMap } from "@/components/mnm/OfficeMap";
 import { Photo } from "@/components/mnm/Photo";
 import { company, faqs, stock } from "@/lib/mnm/content";
+import { getConstructionPerson } from "@/lib/mnm/person";
 
 export const metadata: Metadata = {
   title: "Contact | KALAI CONSTRUCTION",
   description: "Request a free consultation with KALAI CONSTRUCTION by form, phone, email or WhatsApp.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const person = await getConstructionPerson();
   return (
     <>
       <section className="mnm-page-hero mnm-page-hero--light">
@@ -59,7 +61,7 @@ export default function ContactPage() {
         </div>
         <div id="enquiry-form" className="mnm-form-card">
           <h2>Request a free consultation</h2>
-          <EnquiryForm />
+          <EnquiryForm person={person} />
         </div>
       </section>
 

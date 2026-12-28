@@ -1,9 +1,11 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { BASE_PATH, company, nav, services } from "@/lib/mnm/content";
+import { businessHome } from "@/lib/mnm/person";
 import { Socials } from "./Socials";
 
-export function SiteFooter() {
+export function SiteFooter({ signedIn }: { signedIn: boolean }) {
+  const home = businessHome(signedIn);
   return (
     <footer className="mnm-footer">
       <div className="mnm-footer-brand">
@@ -18,7 +20,7 @@ export function SiteFooter() {
       <nav aria-label="Quick links">
         <h2>Quick links</h2>
         {nav.map((item) => (
-          <Link key={item.href} href={item.href}>
+          <Link key={item.href} href={item.href === "/" ? home : item.href}>
             {item.label}
           </Link>
         ))}
@@ -47,7 +49,7 @@ export function SiteFooter() {
       </div>
       <p className="mnm-legal">
         © 2026 KALAI CONSTRUCTION. All rights reserved. · <Link href={`${BASE_PATH}/photo-credits`}>Photo credits</Link> ·{" "}
-        <Link href="/">Back to Kalai Business</Link>
+        <Link href={home}>{signedIn ? "Back to my dashboard" : "Back to Kalai Business"}</Link>
       </p>
     </footer>
   );

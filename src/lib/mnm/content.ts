@@ -35,7 +35,7 @@ export const nav = [
   { href: BASE_PATH, label: "Home" },
   { href: `${BASE_PATH}/services`, label: "Services" },
   { href: `${BASE_PATH}/contact`, label: "Contact" },
-  { href: "/", label: "Kalai Business" },
+  { href: "/", label: "Kalai Business" }, // the header and footer send signed-in people to their dashboard instead
 ];
 
 export type Stat = { value: number; label: string };

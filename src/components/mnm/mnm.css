@@ -70,6 +70,10 @@ html.si-active .mnm-header, html.si-active .mnm-progress { opacity: 0; pointer-e
 .mnm-links a { padding: 11px 20px; border-radius: 99px; font-size: 17px; font-weight: 520; transition: background 0.3s, color 0.3s; }
 .mnm-links a:hover { background: #0a0d1f0d; }
 .mnm-links a[aria-current] { background: #6d3be616; color: #5526c9; }
+.mnm-account { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 5px 16px 5px 5px; border-radius: 99px; font-size: 16px; font-weight: 560; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--rule); transition: background 0.3s, box-shadow 0.3s; }
+.mnm-account:hover { background: #6d3be60f; box-shadow: inset 0 0 0 1px #6d3be655; }
+.mnm-account-badge { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #0a0d1f0d; color: var(--ink); font-weight: 700; }
+.mnm-account[data-signed-in] .mnm-account-badge { background: var(--violet); color: #fff; }
 .mnm-quote .mnm-btn { min-height: 54px; }
 .mnm-quote .mnm-btn-icon { width: 38px; height: 38px; }
 .mnm-quote .mnm-btn-icon svg + svg { inset: 9px; }
@@ -406,6 +410,8 @@ html.si-active .mnm-header, html.si-active .mnm-progress { opacity: 0; pointer-e
   .mnm .mnm-heading h2 { font-size: clamp(29px, 9.500vw, 64px); }
   .mnm .mnm-service h2 { font-size: clamp(28px, 8vw, 44px); }
   .mnm-topbar, .mnm-links, .mnm-quote { display: none; }
+  .mnm-account { padding: 4px; box-shadow: none; }
+  .mnm-account-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .mnm-header { height: 68px; padding-right: 8px; }
   .mnm-logo img { height: 46px; }
   .mnm-menu-open { display: grid; place-items: center; width: 56px; }
