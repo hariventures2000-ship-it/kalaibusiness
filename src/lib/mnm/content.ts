@@ -10,7 +10,7 @@ export const company = {
   address: "Kalai Constructions, Namakkal",
   phone: "+91 77088 11449",
   phoneHref: "tel:+917708811449",
-  email: "kalaikumar188@gmail.com",
+  email: "support@kalaibusiness.com",
   whatsappHref: "https://wa.me/917708811449",
   /** Every quotation request is emailed here and can be sent to this WhatsApp number. */
   quotationEmail: "support@kalaibusiness.com",

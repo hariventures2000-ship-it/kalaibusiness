@@ -109,7 +109,7 @@ export function EnquiryForm() {
   const [captchaInput, setCaptchaInput] = useState("");
   const [triedStep, setTriedStep] = useState<Record<Step, boolean>>({ 1: false, 2: false, 3: false });
   const [status, setStatus] = useState<Status>("idle");
-  const [whatsapp, setWhatsapp] = useState("");
+  const [draft, setDraft] = useState<{ whatsapp: string; mail: string } | null>(null);
   const code = useSyncExternalStore(captcha.subscribe, captcha.read, () => "");
   const form = useRef<HTMLFormElement>(null);
 
@@ -171,11 +171,14 @@ export function EnquiryForm() {
         body: JSON.stringify(values),
       });
       if (!response.ok) throw new Error(`Enquiry failed with ${response.status}`);
-      // The same quotation, ready to send on WhatsApp. Opens straight away where the browser allows it.
-      const text = [`New quotation request – ${buildConstructionSubject(values)}`, "", `Name: ${values.name}`, `Mobile: ${values.mobile}`, `Email: ${values.email}`, "", formatConstructionMessage(values)].join("\n");
-      const link = `https://wa.me/${company.whatsappNumber}?text=${encodeURIComponent(text)}`;
-      setWhatsapp(link);
-      window.open(link, "_blank", "noopener");
+      // The request is saved for the owner portal. Now open WhatsApp with the quotation written out,
+      // so the customer reads it and presses send. Email is there for anyone who prefers it.
+      const subject = buildConstructionSubject(values);
+      const text = [`Hello Kalai Construction, I would like a quotation.`, "", `Name: ${values.name}`, `Mobile: ${values.mobile}`, `Email: ${values.email}`, "", formatConstructionMessage(values)].join("\n");
+      const whatsapp = `https://wa.me/${company.whatsappNumber}?text=${encodeURIComponent(text)}`;
+      const mail = `mailto:${company.quotationEmail}?subject=${encodeURIComponent(`Quotation request: ${subject}`)}&body=${encodeURIComponent(text)}`;
+      setDraft({ whatsapp, mail });
+      window.open(whatsapp, "_blank", "noopener");
       setStatus("sent");
       setValues(EMPTY_CONSTRUCTION_ENQUIRY);
       setCaptchaInput("");
@@ -584,14 +587,15 @@ export function EnquiryForm() {
       <div role="status">
         {status === "sent" && (
           <p className="mnm-form-note">
-            Thank you — we have received your enquiry and will get back to you shortly.
-            {whatsapp && (
+            Thank you — we have received your quotation request.
+            {draft && (
               <>
-                {" "}
-                <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-                  Send the same details on WhatsApp
+                {" "}WhatsApp has opened with your quotation written out: check it and press send.{" "}
+                <a href={draft.whatsapp} target="_blank" rel="noopener noreferrer">
+                  Open WhatsApp again
                 </a>
-                {" "}so our team sees it right away.
+                {" "}or{" "}
+                <a href={draft.mail}>send it by email to {company.quotationEmail}</a>.
               </>
             )}
           </p>

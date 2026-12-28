@@ -13,7 +13,7 @@ import { countUnread, getAvatarUrl, getBookingCounts, getBookings, getEnquiries,
 const workspaces: Record<BusinessSlug, string> = {
   "kalai-travels": "/dashboard/travels",
   "kalai-eco-plates": "/dashboard/eco-plates",
-  "kalai-construction": "/dashboard/construction",
+  "kalai-construction": "/businesses/kalai-construction",
 };
 
 /** Morning, afternoon, or evening in India. */

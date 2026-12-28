@@ -11,7 +11,7 @@ const items = [
   { href: "/dashboard", key: "overview", icon: LayoutDashboard },
   { href: "/dashboard/travels", key: "travels", icon: Compass },
   { href: "/dashboard/eco-plates", key: "eco", icon: Leaf },
-  { href: "/dashboard/construction", key: "construction", icon: HardHat },
+  { href: "/businesses/kalai-construction", key: "construction", icon: HardHat },
   { href: "/dashboard/notifications", key: "notifications", icon: Bell },
   { href: "/dashboard/settings", key: "settings", icon: Settings },
   { href: "/dashboard/help", key: "help", icon: LifeBuoy },

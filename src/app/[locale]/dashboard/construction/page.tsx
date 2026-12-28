@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { BusinessModule } from "@/components/account/BusinessModule";
+import { redirect } from "@/i18n/navigation";
+import { getLocale } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Kalai Construction" };
-
-export default function ConstructionPage() {
-  return <BusinessModule slug="kalai-construction" path="/dashboard/construction" kind="quotation" />;
+/** Kalai Construction has its own website with a detailed quotation form, so the account menu goes straight there. */
+export default async function ConstructionPage() {
+  redirect({ href: "/businesses/kalai-construction", locale: await getLocale() });
 }

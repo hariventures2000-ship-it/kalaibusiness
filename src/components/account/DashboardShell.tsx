@@ -32,7 +32,7 @@ const groups = [
   [
     { href: "/dashboard/travels", key: "travels", icon: Compass },
     { href: "/dashboard/eco-plates", key: "eco", icon: Leaf },
-    { href: "/dashboard/construction", key: "construction", icon: HardHat },
+    { href: "/businesses/kalai-construction", key: "construction", icon: HardHat },
   ],
   [
     { href: "/dashboard/notifications", key: "notifications", icon: Bell },
