@@ -16,13 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { common, errors, auth, trip } = await getMessages();
-  const { location } = trip as { location: Record<string, string> };
+  const { common, errors, auth, tracking } = await getMessages();
   return (
     <html lang={await getLocale()} className={`${archivo.variable} ${tamil.variable}`}>
       <body>
         {/* Only the words that interactive parts need are sent to the browser. */}
-        <NextIntlClientProvider messages={{ common, errors, auth, trip: { location } }}>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={{ common, errors, auth, tracking }}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

@@ -122,7 +122,11 @@
     "LICENCE_EXPIRED": "The licence has expired. Update the expiry date after checking the renewed licence.",
     "LICENCE_NOT_VERIFIED": "Approve the driver's licence document first.",
     "REASON_NEEDED": "Please give a reason.",
-    "TRIP_TYPE_UNAVAILABLE": "This trip type is switched off."
+    "TRIP_TYPE_UNAVAILABLE": "This trip type is switched off.",
+    "NOT_ON_DUTY": "You are not on duty. Start duty to send your location.",
+    "DEVICE_REPLACED": "You went on duty from another phone, so this phone has stopped sending your location.",
+    "TRACKING_DISABLED": "The office has switched off location tracking.",
+    "TRIP_IN_PROGRESS": "You can't end duty during a trip. Finish the trip first."
   },
   "status": {
     "pending": "Pending",
@@ -247,21 +251,6 @@
     "reportLabel": "What happened?",
     "reportHint": "For example a breakdown, a delay, or the customer not at pickup. In an emergency call 112 first.",
     "reported": "Sent. The office has been told.",
-    "location": {
-      "idle": "Location sharing is off.",
-      "starting": "Finding your location…",
-      "sharing": "Sharing your location with the customer and the office.",
-      "weak": "Weak GPS signal. Your location may be less accurate.",
-      "denied": "Location permission is blocked. Allow location for this site in your browser settings.",
-      "unsupported": "This browser can't share location.",
-      "offline": "No internet connection. Sharing resumes when you're back online.",
-      "ended": "Sharing stopped: this trip is no longer in progress.",
-      "error": "Your location couldn't be sent. Retrying.",
-      "last": "Last sent at {time}",
-      "start": "Share location",
-      "stop": "Stop sharing",
-      "note": "Only while you share during this trip, about every {seconds} seconds. Keep this page open; sharing stops when you close it or the trip ends."
-    },
     "types": {
       "one_way": "One-way trip",
       "round_trip": "Round trip",
@@ -277,7 +266,8 @@
       "refund_pending": "Refund in progress",
       "partially_refunded": "Partly refunded",
       "refunded": "Refunded"
-    }
+    },
+    "locationFromDuty": "Your location is sent by the duty panel at the top of the page while you are on duty. Go on duty before you set off."
   },
   "pages": {
     "assignments": {
@@ -378,7 +368,7 @@
       "a": {
         "accept": "Open My assignments and press Accept trip. The customer then sees your name and vehicle.",
         "decline": "Press Can't take this trip?, give a reason, and decline. The office assigns another driver.",
-        "location": "Only when you press Share location during an accepted trip, until you stop, leave the page, or the trip ends. It's never shared otherwise.",
+        "location": "Only while you are on duty. You go on duty with Start duty at the top of the page and agree to tracking; it stops when you end duty. The office sees you on its map while you're on duty, and a customer sees you only for their own trip, from about 30 minutes before pickup until the trip ends.",
         "problem": "Open the trip and use Report a problem. The office is told at once.",
         "documents": "Send new copies to the office. They check and upload them, and you'll see the result in My documents."
       }
@@ -403,6 +393,61 @@
       "driver_document_approved": "One of your documents was approved.",
       "driver_document_rejected": "One of your documents was not approved. See My documents.",
       "other": "Something changed. Open your trips to see the details."
+    }
+  },
+  "tracking": {
+    "label": "Duty and location",
+    "disabled": "Location tracking is switched off by the office.",
+    "onDuty": "On duty: your location is being sent",
+    "resuming": "On duty: starting location…",
+    "elsewhere": "You are on duty on another phone",
+    "offDuty": "Off duty: your location is not being sent",
+    "offText": "Start duty when you begin work. Your location is sent only while you are on duty.",
+    "sendingDuty": "Sent to the office about every {seconds} seconds.",
+    "sendingTrip": "On trip {reference}: sent about every {seconds} seconds.",
+    "start": "Start duty",
+    "useThisPhone": "Use this phone",
+    "stop": "End duty",
+    "consentTitle": "Before you start",
+    "consentWhat": "While you are on duty, this phone sends its GPS position, speed and direction to Kalai Travels.",
+    "consentWho": "The office sees it on its map. A customer sees it only for their own trip, from about 30 minutes before pickup until the trip ends.",
+    "consentWhen": "Nothing is sent when you are off duty. You can end duty at any time except during a trip.",
+    "consentNative": "This app keeps sending in the background, with a notification on your phone, while you use maps or lock the screen.",
+    "consentBrowser": "In a web browser, keep this page open and the screen on. If you switch apps or lock the phone, sending pauses until you come back.",
+    "consentAgree": "I agree to share my location while on duty",
+    "confirmStart": "Agree and start duty",
+    "cancel": "Cancel",
+    "permission": "Location permission",
+    "permissions": {
+      "granted": "Location allowed",
+      "prompt": "Permission needed",
+      "denied": "Location blocked",
+      "unknown": "Checking permission"
+    },
+    "gps": "GPS signal",
+    "signals": {
+      "none": "Waiting for GPS",
+      "good": "Good GPS signal",
+      "fair": "Fair GPS signal",
+      "weak": "Weak GPS signal"
+    },
+    "network": "Network",
+    "online": "Online",
+    "queued": "Online, sending {count} waiting",
+    "offline": "Offline, {count} saved to send later",
+    "lastSentLabel": "Last sent",
+    "lastSent": "Last sent {time}",
+    "notSentYet": "Nothing sent yet",
+    "battery": "Battery",
+    "batteryOk": "Battery {percent}%",
+    "batteryLow": "Battery {percent}%: charge your phone to keep tracking",
+    "browserLimit": "Keep this page open with the screen on. In a browser, sending pauses when you switch apps or lock the phone.",
+    "deniedHelp": "Location is blocked. Allow location for this site (or the Kalai Driver app) in your phone settings, then start duty again.",
+    "notificationTitle": "Kalai Driver: on duty",
+    "notificationText": "Your location is shared with Kalai Travels while you are on duty.",
+    "problems": {
+      "UNSUPPORTED": "This browser can't share location. Use Chrome or the Kalai Driver app.",
+      "NETWORK": "No connection. Try again when you're online."
     }
   }
 }

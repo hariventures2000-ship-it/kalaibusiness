@@ -190,7 +190,7 @@ export async function getEnquiries(customerId: string, business?: BusinessSlug, 
 export interface Notification {
   id: string;
   type: string;
-  data: { reference?: string; subject?: string };
+  data: { reference?: string; subject?: string; number?: string };
   read_at: string | null;
   created_at: string;
 }

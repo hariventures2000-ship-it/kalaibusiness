@@ -28,5 +28,11 @@ export async function GET(request: NextRequest) {
     console.error("[cron] reminders:", error.code);
     return reply(500, { result: "failed" });
   }
-  return reply(200, { result: "ok", reminded: data });
+  // Unpaid Eco Plates orders past their payment window give their stock back.
+  const released = await service.rpc("eco_release_expired_orders");
+  if (released.error) console.error("[cron] eco release:", released.error.code);
+  // Route history older than the retention period is deleted, and abandoned duty sessions are closed.
+  const upkeep = await service.rpc("tracking_upkeep");
+  if (upkeep.error) console.error("[cron] tracking upkeep:", upkeep.error.code);
+  return reply(200, { result: "ok", reminded: data, released: released.data ?? 0, tracking: upkeep.data ?? null });
 }

@@ -19,6 +19,7 @@ const menu: { key: string; href: string; also?: string }[] = [
   { key: "bookings", href: "/bookings" },
   { key: "drivers", href: "/drivers" },
   { key: "vehicles", href: "/vehicles" },
+  { key: "eco", href: "/eco" },
   { key: "products", href: "/products" },
   { key: "services", href: "/services", also: "/projects" },
   { key: "finance", href: "/finance" },
@@ -35,7 +36,7 @@ const menu: { key: string; href: string; also?: string }[] = [
   { key: "account", href: "/account" },
 ];
 /** The newest migration this version of the portal relies on. */
-const DATABASE_VERSION = 9;
+const DATABASE_VERSION = 11;
 
 /** Turns everyone but the owner away before anything is sent. Every page and action checks again. */
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -44,15 +45,19 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const common = await getTranslations("common");
   const auth = await getTranslations("auth");
   const supabase = await createClient();
-  const [{ data: version }, { count }, { count: enquiries }, business, store] = await Promise.all([
+  const [{ data: version }, { count }, { count: enquiries }, { count: orders }, { data: lostGps }, business, store] = await Promise.all([
     supabase.rpc("platform_version"),
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", owner.id).is("read_at", null),
     supabase.from("customer_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
+    // Store orders waiting for the owner: new ones to prepare and cancellation requests.
+    supabase.from("eco_orders").select("id", { count: "exact", head: true }).in("status", ["confirmed", "cancellation_requested"]),
+    // Trips under way whose driver's phone has stopped reporting.
+    supabase.rpc("tracking_alert_count"),
     getBusiness(),
     cookies(),
   ]);
   const unread = count ?? 0;
-  const badges: Record<string, number> = { notifications: unread, customers: enquiries ?? 0 };
+  const badges: Record<string, number> = { notifications: unread, customers: enquiries ?? 0, eco: orders ?? 0, live: Number(lostGps ?? 0) };
   const exit = (
     <form action={signOut}>
       <button type="submit" className="flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-[0.95rem] text-muted hover:bg-white/7 hover:text-white lang-ta:text-[0.87rem]">
@@ -104,7 +109,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <section role="alert" className="panel max-w-2xl p-6">
             <h1 className="title text-xl">{common("databaseTitle")}</h1>
             <p className="mt-2 text-muted">{common("databaseText")}</p>
-            <p className="mt-3 font-mono text-sm break-all">supabase/migrations/20261220000100_single_owner.sql</p>
+            <p className="mt-3 text-sm text-muted">{common("databaseFiles")}</p>
+            <ul className="mt-1 grid gap-1 font-mono text-sm break-all">
+              {Number(version ?? 0) < 10 && <li>supabase/migrations/20261226000100_eco_store.sql</li>}
+              <li>supabase/migrations/20261227000100_live_tracking.sql</li>
+            </ul>
           </section>
         )}
       </Shell>

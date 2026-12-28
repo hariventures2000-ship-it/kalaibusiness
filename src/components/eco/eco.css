@@ -1,0 +1,424 @@
+/* Kalai Eco Plates store. Everything is scoped to .eco so the rest of the site is untouched. */
+/* In Tailwind's components layer, so utility classes such as md:hidden still win over these. */
+@layer components {
+  /* Only the store pages repaint the page; a store form inside the dark account area must not. */
+  html:has(.eco-store) {
+    background: #f8f5ee;
+    scroll-padding-top: 8rem;
+  }
+
+  .eco {
+    --eco-forest: #1f3d2b;
+    --eco-forest-deep: #142a1d;
+    --eco-sage: #8aa58a;
+    --eco-sage-soft: #dfe7da;
+    --eco-beige: #efe6d6;
+    --eco-cream: #f8f5ee;
+    --eco-paper: #fffdf8;
+    --eco-earth: #a8703a;
+    --eco-earth-soft: #f3e3cf;
+    --eco-ink: #1b261f;
+    --eco-red: #b4412f;
+    --fg: var(--eco-ink);
+    --fg-muted: #5a685d;
+    --line: rgb(31 61 43 / 0.13);
+    --accent: var(--eco-forest);
+    --danger: var(--eco-red);
+    min-height: 100svh;
+    background: var(--eco-cream);
+    color: var(--fg);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .eco .eco-display {
+    font-family: var(--font-eco-display), Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+  }
+
+  .eco .eco-container {
+    width: min(100% - 2rem, 80rem);
+    margin-inline: auto;
+  }
+
+  @media (min-width: 640px) {
+    .eco .eco-container {
+      width: min(100% - 3rem, 80rem);
+    }
+  }
+
+  .eco .eco-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--eco-earth);
+  }
+
+  /* ---------------------------------------------------------------- buttons */
+  .eco .eco-btn {
+    display: inline-flex;
+    min-height: 2.875rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border-radius: 999px;
+    padding: 0.65rem 1.4rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+
+  .eco .eco-btn:active {
+    transform: scale(0.98);
+  }
+
+  .eco .eco-btn:disabled,
+  .eco .eco-btn[aria-disabled="true"] {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .eco .eco-btn-primary {
+    background: var(--eco-forest);
+    color: #fff;
+    box-shadow: 0 10px 24px -14px rgb(20 42 29 / 0.8);
+  }
+
+  .eco .eco-btn-primary:hover {
+    background: var(--eco-forest-deep);
+    box-shadow: 0 14px 30px -14px rgb(20 42 29 / 0.9);
+  }
+
+  .eco .eco-btn-outline {
+    border: 1px solid rgb(31 61 43 / 0.28);
+    background: transparent;
+    color: var(--eco-forest);
+  }
+
+  .eco .eco-btn-outline:hover {
+    border-color: var(--eco-forest);
+    background: var(--eco-sage-soft);
+  }
+
+  .eco .eco-btn-light {
+    background: rgb(255 255 255 / 0.92);
+    color: var(--eco-forest);
+  }
+
+  .eco .eco-btn-light:hover {
+    background: #fff;
+  }
+
+  .eco .eco-btn-ghost {
+    color: var(--eco-forest);
+  }
+
+  .eco .eco-btn-ghost:hover {
+    background: var(--eco-sage-soft);
+  }
+
+  .eco .eco-btn-danger {
+    border: 1px solid rgb(180 65 47 / 0.35);
+    color: var(--eco-red);
+  }
+
+  .eco .eco-btn-danger:hover {
+    background: rgb(180 65 47 / 0.08);
+  }
+
+  .eco .eco-btn-sm {
+    min-height: 2.35rem;
+    padding: 0.4rem 1rem;
+    font-size: 0.92rem;
+  }
+
+  .eco .eco-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: var(--eco-forest);
+    transition: background-color 0.2s;
+  }
+
+  .eco .eco-icon-btn:hover {
+    background: var(--eco-sage-soft);
+  }
+
+  /* ---------------------------------------------------------------- surfaces */
+  .eco .eco-card {
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    background: var(--eco-paper);
+  }
+
+  .eco .eco-glass {
+    border: 1px solid rgb(255 255 255 / 0.6);
+    background: rgb(255 253 248 / 0.78);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+
+  .eco .eco-chip {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.3rem 0.95rem;
+    font-size: 0.92rem;
+    color: var(--fg);
+    background: var(--eco-paper);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .eco .eco-chip:hover {
+    border-color: var(--eco-sage);
+  }
+
+  .eco .eco-chip[aria-current="true"],
+  .eco .eco-chip[aria-pressed="true"] {
+    border-color: var(--eco-forest);
+    background: var(--eco-forest);
+    color: #fff;
+  }
+
+  .eco .eco-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  /* ---------------------------------------------------------------- forms */
+  .eco .eco-field {
+    width: 100%;
+    min-height: 2.875rem;
+    border: 1px solid rgb(31 61 43 / 0.22);
+    border-radius: 0.85rem;
+    background: #fff;
+    padding: 0.6rem 0.9rem;
+    color: var(--fg);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .eco .eco-field::placeholder {
+    color: #8a968d;
+  }
+
+  .eco .eco-field:focus {
+    outline: none;
+    border-color: var(--eco-forest);
+    box-shadow: 0 0 0 3px rgb(138 165 138 / 0.35);
+  }
+
+  .eco .eco-field[aria-invalid="true"] {
+    border-color: var(--eco-red);
+  }
+
+  .eco textarea.eco-field {
+    min-height: 6rem;
+    resize: vertical;
+  }
+
+  .eco select.eco-field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231f3d2b' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.85rem center;
+    background-repeat: no-repeat;
+    padding-right: 2.4rem;
+  }
+
+  .eco :focus-visible {
+    outline: 2px solid var(--eco-forest);
+    outline-offset: 2px;
+  }
+
+  /* ---------------------------------------------------------------- product cards */
+  .eco .eco-product {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+  }
+
+  .eco .eco-product:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 22px 40px -28px rgb(20 42 29 / 0.45);
+  }
+
+  .eco .eco-product img {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .eco .eco-product:hover img {
+    transform: scale(1.04);
+  }
+
+  .eco .eco-placeholder {
+    background:
+      radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.65), transparent 45%),
+      linear-gradient(135deg, var(--eco-beige), var(--eco-sage-soft));
+  }
+
+  /* ---------------------------------------------------------------- motion */
+  @media (prefers-reduced-motion: no-preference) {
+    .eco .eco-rise {
+      animation: eco-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes eco-rise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------------- hero motion */
+  .eco .eco-word {
+    display: inline-block;
+  }
+
+  .eco .eco-leaf {
+    position: absolute;
+    color: rgb(239 230 214 / 0.22);
+    pointer-events: none;
+  }
+
+  .eco .eco-scroll-cue span {
+    display: block;
+    width: 0.3rem;
+    height: 0.55rem;
+    margin: 0.45rem auto 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.85);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .eco .eco-kenburns {
+      animation: eco-kenburns 24s ease-in-out infinite alternate;
+      transform-origin: 70% 40%;
+    }
+
+    .eco .eco-word {
+      animation: eco-word 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(0.25s + var(--i, 0) * 0.08s);
+    }
+
+    .eco .eco-stagger {
+      animation: eco-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--d, 0s);
+    }
+
+    .eco .eco-leaf {
+      animation: eco-drift var(--t, 14s) ease-in-out infinite;
+      animation-delay: var(--d, 0s);
+    }
+
+    .eco .eco-glow {
+      animation: eco-glow 9s ease-in-out infinite alternate;
+    }
+
+    .eco .eco-scroll-cue span {
+      animation: eco-cue 1.8s ease-in-out infinite;
+    }
+
+    @keyframes eco-kenburns {
+      from {
+        transform: scale(1.12) translate3d(-1.5%, 1%, 0);
+      }
+      to {
+        transform: scale(1) translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes eco-word {
+      from {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(0.45em) rotate(2deg);
+      }
+    }
+
+    @keyframes eco-drift {
+      0%,
+      100% {
+        transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+      }
+      50% {
+        transform: translate3d(-1.5rem, 2.25rem, 0) rotate(calc(var(--r, 0deg) + 28deg));
+      }
+    }
+
+    @keyframes eco-glow {
+      from {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.55;
+      }
+      to {
+        transform: translate3d(-8%, 6%, 0) scale(1.15);
+        opacity: 0.85;
+      }
+    }
+
+    @keyframes eco-cue {
+      0% {
+        opacity: 0;
+        transform: translateY(-0.2rem);
+      }
+      40% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(0.7rem);
+      }
+    }
+  }
+
+  .eco .eco-scroll-x {
+    scrollbar-width: none;
+  }
+
+  .eco .eco-scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+
+  .eco .eco-prose p + p {
+    margin-top: 0.9rem;
+  }
+
+  .eco .eco-prose h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.6rem;
+    font-size: 1.3rem;
+  }
+
+  .eco .eco-prose ul {
+    margin-top: 0.6rem;
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .eco .eco-prose li + li {
+    margin-top: 0.35rem;
+  }
+
+  @media print {
+    .eco {
+      background: #fff;
+    }
+
+    .eco .eco-no-print {
+      display: none !important;
+    }
+  }
+}

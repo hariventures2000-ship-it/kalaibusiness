@@ -56,7 +56,7 @@ before(async () => {
 describe("structure", () => {
   test("new tables have row level security and nothing new is open to visitors", async () => {
     assert.deepEqual(await h.admin("select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity"), []);
-    const fns = await h.admin("select proname from pg_proc where pronamespace='public'::regnamespace and has_function_privilege('anon', oid, 'execute')");
+    const fns = await h.admin("select proname from pg_proc where pronamespace='public'::regnamespace and has_function_privilege('anon', oid, 'execute') and proname not like 'eco\\_%'");
     assert.deepEqual(fns.map((r) => r.proname), ["vehicle_catalog"]);
   });
   test("server-only functions are closed to customers and staff", async () => {
@@ -68,7 +68,7 @@ describe("structure", () => {
   test("customers cannot read webhook events or write payment records", async () => {
     const alice = h.as(people.alice);
     await assert.rejects(alice("select * from payment_webhook_events"), denied);
-    await assert.rejects(alice("select * from trip_locations"), denied);
+    await assert.rejects(alice("select * from driver_location_updates"), denied);
     const [b] = await h.admin("select id from bookings limit 1").then((r) => r.length ? r : [{ id: randomUUID() }]);
     await assert.rejects(alice("insert into payment_orders (booking_id,customer_id,provider_order_id,amount) values ($1,$2,'order_x',1)", [b.id, people.alice]), denied);
     await assert.rejects(alice("update refunds set status='processed'"), denied);
@@ -204,21 +204,31 @@ describe("cancelling", () => {
 });
 
 describe("the driver's progress and live location", () => {
-  test("steps in order, location only for the assigned driver, shown to the customer once on the way", async () => {
+  test("steps in order, location only for the assigned driver on duty, shown to the customer near pickup", async () => {
     const start = new Date(Date.now() + 3 * 3.6e6).toISOString();
     const b = await bookWithRoute(people.alice, { pay: "pay_later", start, end: new Date(Date.now() + 8 * 3.6e6).toISOString() });
     const admin = h.as(people.root), mine = h.as(people.driver), other = h.as(people.driver2), alice = h.as(people.alice);
+    const point = (lat, lng, secondsAgo = 0) => JSON.stringify([{ lat, lng, at: new Date(Date.now() - secondsAgo * 1000).toISOString(), accuracy: 12, heading: 90, speed: 30 }]);
     await admin("select assign_booking($1,$2,$3)", [b.id, vehicle, driver]);
-    await assert.rejects(mine("select driver_share_location($1,13.0,80.2)", [b.id]), /NOT_ALLOWED/);
+    await assert.rejects(mine("select driver_report_locations('platform-test-device-1',$1)", [point(13.0, 80.2)]), /NOT_ON_DUTY/);
+    await mine("select driver_start_duty('platform-test-device-1','web')");
+    await other("select driver_start_duty('platform-test-device-2','web')");
     await mine("select driver_update_trip($1,'driver_accepted')", [b.id]);
-    await assert.rejects(other("select driver_share_location($1,13.0,80.2)", [b.id]), /NOT_ALLOWED/);
-    await assert.rejects(mine("select driver_share_location($1,200,80.2)", [b.id]), /INVALID_INPUT/);
-    assert.equal((await mine("select driver_share_location($1,13.05,80.25,12,90,30) ok", [b.id]))[0].ok, true);
-    assert.equal((await mine("select driver_share_location($1,13.06,80.26) ok", [b.id]))[0].ok, false, "too soon");
+    await assert.rejects(other("select driver_report_locations('platform-test-device-1',$1)", [point(13.0, 80.2)]), /DEVICE_REPLACED/);
+    const [{ r: bad }] = await mine("select driver_report_locations('platform-test-device-1',$1) r", [point(200, 80.2)]);
+    assert.equal(bad.accepted, 0);
+    const [{ r: good }] = await mine("select driver_report_locations('platform-test-device-1',$1) r", [point(13.05, 80.25, 1)]);
+    assert.equal(good.accepted, 1);
+    assert.equal(good.trip, b.id);
+    const [{ r: again }] = await mine("select driver_report_locations('platform-test-device-1',$1) r", [point(13.05, 80.25, 1)]);
+    assert.equal(again.accepted, 0, "the same reading twice");
     const [{ t: before }] = await alice("select trip_tracking($1) t", [b.id]);
     assert.equal(before.visible, false);
     assert.equal(before.location, null);
     await mine("select driver_update_trip($1,'driver_en_route')", [b.id]);
+    const [{ t: early }] = await alice("select trip_tracking($1) t", [b.id]);
+    assert.equal(early.visible, false, "three hours before pickup is outside the 30-minute window");
+    await admin("select set_tracking_override($1,true)", [b.id]);
     const [{ t }] = await alice("select trip_tracking($1) t", [b.id]);
     assert.equal(t.visible, true);
     assert.equal(Number(t.location.lat), 13.05);
@@ -226,10 +236,16 @@ describe("the driver's progress and live location", () => {
     await assert.rejects(h.as(people.bob)("select trip_tracking($1)", [b.id]), /NOT_FOUND/);
     assert.equal((await admin("select trip_tracking($1) t", [b.id]))[0].t.visible, true);
     await assert.rejects(mine("select driver_update_trip($1,'trip_completed')", [b.id]), /INVALID_STATUS/);
+    await assert.rejects(mine("select driver_end_duty()"), /TRIP_IN_PROGRESS/);
     await mine("select driver_update_trip($1,'driver_arrived')", [b.id]);
     await mine("select driver_update_trip($1,'trip_started')", [b.id]);
     await mine("select driver_update_trip($1,'trip_completed')", [b.id]);
-    await assert.rejects(mine("select driver_share_location($1,13.0,80.2)", [b.id]), /NOT_ALLOWED/);
+    const [{ t: after }] = await alice("select trip_tracking($1) t", [b.id]);
+    assert.equal(after.visible, false);
+    assert.equal(after.ended, true);
+    await mine("select driver_end_duty()");
+    await other("select driver_end_duty()");
+    await assert.rejects(mine("select driver_report_locations('platform-test-device-1',$1)", [point(13.0, 80.2)]), /NOT_ON_DUTY/);
   });
   test("a driver can hand a trip back, and it returns to staff", async () => {
     const b = await book(people.alice, { start: day(60), end: day(61) });

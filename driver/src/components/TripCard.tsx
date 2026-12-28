@@ -1,9 +1,8 @@
-import { MapPin, Navigation, Phone } from "lucide-react";
+import { LocateFixed, MapPin, Navigation, Phone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { declineTrip, moveTrip, reportIssue } from "@/actions/trips";
 import { ActionButton, Area, Form } from "@/components/Form";
-import { LocationShare } from "@/components/LocationShare";
 import { Details, Panel, Pill } from "@/components/ui";
 import { getShow } from "@/lib/show";
 import { navigationLink, nextStep, SHARING, type Trip } from "@/lib/trips";
@@ -12,14 +11,12 @@ interface TripCardProps {
   trip: Trip;
   /** Shows every detail, the actions, location sharing and problem reporting. */
   full?: boolean;
-  /** Seconds between location reports, from the company settings. */
-  locationEvery?: number;
   /** Trip actions are hidden for drivers who are not active. The database refuses them anyway. */
   canOperate: boolean;
 }
 
 /** One of the driver's trips: where, when, who, and the next step. */
-export async function TripCard({ trip, full = false, locationEvery = 10, canOperate }: TripCardProps) {
+export async function TripCard({ trip, full = false, canOperate }: TripCardProps) {
   const t = await getTranslations("trip");
   const status = await getTranslations("status");
   const show = await getShow();
@@ -68,7 +65,9 @@ export async function TripCard({ trip, full = false, locationEvery = 10, canOper
       </div>
 
       {full && canOperate && SHARING.includes(trip.status) && (
-        <div className="mt-5"><LocationShare bookingId={trip.id} everySeconds={locationEvery} /></div>
+        <p className="mt-5 flex items-start gap-2 rounded-2xl border border-line bg-black/15 p-4 text-muted">
+          <LocateFixed aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#7be8a4]" /> {t("locationFromDuty")}
+        </p>
       )}
 
       {full && canOperate && trip.status !== "trip_completed" && (

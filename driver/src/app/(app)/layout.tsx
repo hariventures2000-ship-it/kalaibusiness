@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { signOut } from "@/actions/auth";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Logo } from "@/components/Logo";
+import type { TrackingState } from "@/actions/tracking";
+import { DutyTracker } from "@/components/DutyTracker";
 import { Sidebar } from "@/components/Sidebar";
 import { StatusBanner } from "@/components/StatusBanner";
 import { requireDriver } from "@/lib/access";
@@ -29,6 +31,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const auth = await getTranslations("auth");
   const supabase = await createClient();
   const { count: unread } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", account.id).is("read_at", null);
+  // Until the database has the live tracking update, this call fails and the panel stays hidden.
+  const { data: tracking } = account.canOperate ? await supabase.rpc("driver_tracking_state") : { data: null };
   const items = menu.map(({ key, href }) => ({ key, href, label: t(key), badge: key === "notifications" ? unread ?? 0 : 0 }));
 
   return (
@@ -52,6 +56,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       />
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[72rem] min-w-0 px-4 py-6 outline-none sm:px-8 sm:py-9">
         <StatusBanner driver={account.driver} />
+        <DutyTracker initial={(tracking as TrackingState | null) ?? null} />
         {children}
       </main>
     </div>

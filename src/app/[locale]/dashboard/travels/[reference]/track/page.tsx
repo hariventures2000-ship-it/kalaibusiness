@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/account/Panel";
 import { TripTracker } from "@/components/booking/TripTracker";
 import { ButtonLink } from "@/components/ui/Button";
-import type { TripTracking } from "@/actions/tracking";
+import { pickTracking, type TripTracking } from "@/lib/tracking";
 import { requireAccount } from "@/lib/auth";
+import { getBooking } from "@/lib/customer";
 import { isMapsConfigured } from "@/lib/maps";
 import { createClient } from "@/lib/supabase/server";
 import { isBookingReference } from "@/lib/booking";
@@ -18,14 +19,14 @@ export default async function TrackTripPage({ params }: { params: Promise<{ refe
   const { reference } = await params;
   const { profile } = await requireAccount(`/dashboard/travels/${reference}/track`);
   if (!isBookingReference(reference)) notFound();
+  const detail = await getBooking(profile.id, reference);
+  if (!detail) notFound();
+  const { booking, contact } = detail;
   const supabase = await createClient();
-  const { data: booking } = await supabase.from("bookings").select("id, reference").eq("customer_id", profile.id).eq("reference", reference).maybeSingle();
-  if (!booking) notFound();
   const { data, error } = await supabase.rpc("trip_tracking", { p_booking: booking.id });
   if (error || !data) notFound();
   const t = await getTranslations("travel.track");
   const common = await getTranslations("common");
-  const { status, visible, starts_at, pickup, drop, location } = data as TripTracking;
   return (
     <>
       <PageTitle
@@ -33,7 +34,8 @@ export default async function TrackTripPage({ params }: { params: Promise<{ refe
         text={t("text")}
         action={<ButtonLink href={`/dashboard/travels/${reference}`} variant="glass" className="!min-h-11 !px-5 !py-2">{common("back")}</ButtonLink>}
       />
-      <TripTracker bookingId={booking.id} initial={{ status, visible, starts_at, pickup, drop, location }} mapAvailable={isMapsConfigured} />
+      <TripTracker bookingId={booking.id} initial={pickTracking(data as TripTracking)} mapAvailable={isMapsConfigured}
+        driver={contact ? { name: contact.driver_name, phone: contact.driver_phone, photo: contact.driverPhoto, vehicle: contact.vehicle_name, category: contact.category, registration: contact.registration_number } : null} />
     </>
   );
 }

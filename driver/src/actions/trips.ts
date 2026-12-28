@@ -54,33 +54,6 @@ export async function reportIssue(_: FormState, form: FormData): Promise<FormSta
   return error ? failed(form, databaseCode(error)) : { ok: true };
 }
 
-const position = z.object({
-  booking: z.uuid(),
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
-  accuracy: z.number().min(0).max(100_000).nullable(),
-  heading: z.number().min(0).max(360).nullable(),
-  speed: z.number().min(0).max(400).nullable(),
-});
-
-/**
- * The phone's real position, sent only while the driver shares it during their own trip.
- * The database checks the trip is theirs and in progress, and ignores reports that come too often.
- */
-export async function shareLocation(input: z.input<typeof position>): Promise<{ ok: boolean; code?: string }> {
-  const parsed = position.safeParse(input);
-  if (!parsed.success) return { ok: false, code: "INVALID_INPUT" };
-  const account = await checkDriver();
-  if (!account) return { ok: false, code: "NOT_ALLOWED" };
-  if (!(await takeRateLimit("location", 900, 3600, account.id))) return { ok: false, code: "RATE_LIMITED" };
-  const { booking, lat, lng, accuracy, heading, speed } = parsed.data;
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("driver_share_location", {
-    p_booking: booking, p_latitude: lat, p_longitude: lng, p_accuracy: accuracy, p_heading: heading === 360 ? 0 : heading, p_speed_kmh: speed,
-  });
-  return error ? { ok: false, code: databaseCode(error) } : { ok: true };
-}
-
 /** Marks the driver's own notifications as read. */
 export async function markAllRead(): Promise<FormState> {
   const account = await checkDriver(false);

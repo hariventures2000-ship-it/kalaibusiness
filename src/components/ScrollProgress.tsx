@@ -8,7 +8,7 @@ export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
   const pathname = usePathname();
-  if (pathname.startsWith("/dashboard") || pathname.startsWith("/businesses/kalai-construction")) return null;
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/businesses/kalai-construction") || pathname.startsWith("/businesses/kalai-eco-plates")) return null;
   return (
     <m.div
       aria-hidden="true"

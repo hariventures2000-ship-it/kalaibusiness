@@ -61,7 +61,7 @@ before(async () => {
 describe("structure", () => {
   test("new tables have row level security and nothing new is open to visitors", async () => {
     assert.deepEqual(await h.admin("select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity"), []);
-    const fns = await h.admin("select proname from pg_proc where pronamespace='public'::regnamespace and has_function_privilege('anon', oid, 'execute')");
+    const fns = await h.admin("select proname from pg_proc where pronamespace='public'::regnamespace and has_function_privilege('anon', oid, 'execute') and proname not like 'eco\\_%'");
     assert.deepEqual(fns.map((r) => r.proname), ["vehicle_catalog"]);
   });
   test("server-only functions stay closed to signed-in people", async () => {

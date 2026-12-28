@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // The admin site and the driver portal are separate apps with their own checks.
     "admin/**",
     "driver/**",
+    // The installable driver app shell (Capacitor), built with Android Studio and Xcode.
+    "driver-app/**",
   ]),
 ]);
 

@@ -64,10 +64,9 @@ const rules = z.object({
   minimum_notice_hours: field.whole(0, 720),
   payment_policy: z.enum(["full", "advance", "after_confirmation"], "required"),
   advance_percent: field.number(1, 100),
-  location_interval_seconds: field.whole(5, 120),
 });
 
-/** Which trip types customers can choose, how they pay, and how often drivers report location. */
+/** Which trip types customers can choose and how they pay. Location timing is under Live tracking. */
 export async function saveBookingRules(_: FormState, form: FormData): Promise<FormState> {
   const { data, state } = parseForm(rules, form);
   if (state) return state;

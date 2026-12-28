@@ -160,6 +160,7 @@ export async function BookingTable({ bookings, empty }: { bookings: Booking[]; e
 /** Where a notification leads when opened. */
 export function notificationHref(item: Notification): string | null {
   if (item.data.reference) return `/dashboard/travels/${item.data.reference}`;
+  if (item.data.number && item.type.startsWith("eco_")) return `/businesses/kalai-eco-plates/orders/${item.data.number}`;
   return ["enquiry_responded", "quotation_sent"].includes(item.type) ? "/dashboard/help" : null;
 }
 
@@ -171,7 +172,7 @@ export async function NotificationList({ items, empty }: { items: Notification[]
     <ul className="divide-y divide-line">
       {items.map((item) => {
         const key = `notificationTypes.${item.type}`;
-        const message = t.has(key) ? t(key, { reference: item.data.reference ?? "", subject: item.data.subject ?? "" }) : t("notificationTypes.other");
+        const message = t.has(key) ? t(key, { reference: item.data.reference ?? "", subject: item.data.subject ?? "", number: item.data.number ?? "" }) : t("notificationTypes.other");
         const href = notificationHref(item);
         return (
           <li key={item.id} className="flex items-start gap-3.5 py-3.5 first:pt-0 last:pb-0">

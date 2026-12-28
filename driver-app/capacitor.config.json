@@ -1,0 +1,19 @@
+{
+  "appId": "com.kalaibusiness.driver",
+  "appName": "Kalai Driver",
+  "webDir": "www",
+  "server": {
+    "url": "https://driver.kalaibusiness.com",
+    "cleartext": false,
+    "allowNavigation": ["driver.kalaibusiness.com"]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "useLegacyBridge": true
+  },
+  "ios": { "contentInset": "automatic" },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "CapacitorCookies": { "enabled": true }
+  }
+}

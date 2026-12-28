@@ -9,6 +9,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { buttonClass } from "../ui/Button";
 import { Field, FormMessage } from "../ui/Form";
 import { useMoney } from "./use-money";
+import { loadCheckout, type RazorpayConstructor, type RazorpayFailure, type RazorpayResponse } from "@/lib/razorpay-browser";
 
 export function PrintButton({ label }: { label?: string }) {
   const t = useTranslations("booking.detail");
@@ -17,32 +18,6 @@ export function PrintButton({ label }: { label?: string }) {
       <Printer aria-hidden="true" className="size-4" /> {label ?? t("print")}
     </button>
   );
-}
-
-interface RazorpayResponse { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }
-interface RazorpayFailure { error?: { metadata?: { order_id?: string; payment_id?: string } } }
-interface RazorpayInstance { open(): void; on(event: "payment.failed", handler: (response: RazorpayFailure) => void): void }
-type RazorpayConstructor = new (options: Record<string, unknown>) => RazorpayInstance;
-
-let checkoutScript: Promise<RazorpayConstructor> | null = null;
-
-/** Loads Razorpay's own Checkout script once, only when the customer chooses to pay. */
-function loadCheckout(nonce: string | undefined): Promise<RazorpayConstructor> {
-  const ready = () => (window as unknown as { Razorpay?: RazorpayConstructor }).Razorpay;
-  if (ready()) return Promise.resolve(ready()!);
-  checkoutScript ??= new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    if (nonce) script.nonce = nonce;
-    script.onload = () => (ready() ? resolve(ready()!) : reject(new Error("unavailable")));
-    script.onerror = () => {
-      checkoutScript = null;
-      reject(new Error("unavailable"));
-    };
-    document.head.append(script);
-  });
-  return checkoutScript;
 }
 
 /**
@@ -97,7 +72,7 @@ export function PayButton({ bookingId, amount, nonce }: { bookingId: string; amo
             done();
           },
         });
-        instance.on("payment.failed", (response) => {
+        instance.on("payment.failed", (response: RazorpayFailure) => {
           const orderId = response.error?.metadata?.order_id;
           const paymentId = response.error?.metadata?.payment_id;
           // The server asks Razorpay itself before recording anything.

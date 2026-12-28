@@ -146,3 +146,13 @@
   .text-muted { color: #444 !important; }
   a { color: #000 !important; text-decoration: none !important; }
 }
+
+/* Live tracking map: darker tiles to match the portal, without changing markers or labels. */
+.live-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+.live-map .leaflet-container,
+.live-map.leaflet-container {
+  background: #151a36;
+  font: inherit;
+}

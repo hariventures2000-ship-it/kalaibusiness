@@ -40,7 +40,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     adminUrl: role === "SUPER_ADMIN" ? adminUrl : null,
   };
   return (
-    <NextIntlClientProvider messages={clientMessages(await getMessages(), ["auth", "dashboard", "booking", "travel"])}>
+    <NextIntlClientProvider messages={clientMessages(await getMessages(), ["auth", "dashboard", "booking", "travel", "eco"])}>
       <DashboardShell person={person} unread={unread}>
         {children}
       </DashboardShell>

@@ -29,7 +29,7 @@ export function Navbar({ isSignedIn }: { isSignedIn: boolean }) {
   const t = useTranslations("navigation");
   const common = useTranslations("common");
   const pathname = usePathname();
-  const isConstruction = pathname.startsWith("/businesses/kalai-construction");
+  const isConstruction = pathname.startsWith("/businesses/kalai-construction") || pathname.startsWith("/businesses/kalai-eco-plates");
   const isHome = pathname === "/";
   const scene = useActiveScene();
   const lenis = useLenis();
@@ -160,7 +160,7 @@ export function Navbar({ isSignedIn }: { isSignedIn: boolean }) {
     </SiteLink>
   );
 
-  // The account area and standalone Construction site have their own header and menu.
+  // The account area and the standalone Construction and Eco Plates sites have their own header and menu.
   if (pathname.startsWith("/dashboard") || isConstruction) return null;
 
   return (

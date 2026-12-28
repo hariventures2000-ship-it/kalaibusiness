@@ -44,13 +44,14 @@ describe("structure", () => {
     const open = await h.admin("select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity");
     assert.deepEqual(open, []);
   });
-  test("signed-out visitors can run only the catalogue function", async () => {
-    const rows = await h.admin("select proname from pg_proc where pronamespace='public'::regnamespace and has_function_privilege('anon', oid, 'execute')");
-    assert.deepEqual(rows.map((r) => r.proname), ["vehicle_catalog"]);
+  test("signed-out visitors can run only the catalogue functions", async () => {
+    const rows = await h.admin("select proname from pg_proc where pronamespace='public'::regnamespace and has_function_privilege('anon', oid, 'execute') order by 1");
+    assert.deepEqual(rows.map((r) => r.proname), ["eco_quote", "eco_search", "vehicle_catalog"]);
   });
   test("signed-out visitors read only public information", async () => {
     const rows = await h.admin("select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and has_table_privilege('anon', oid, 'select') order by 1");
-    assert.deepEqual(rows.map((r) => r.relname), ["business_services", "businesses", "company_settings", "project_images", "projects", "social_links", "testimonials"]);
+    assert.deepEqual(rows.map((r) => r.relname), ["business_services", "businesses", "company_settings", "eco_banners", "eco_categories", "eco_pincodes", "eco_product_images",
+      "eco_product_variants", "eco_products", "eco_store_settings", "project_images", "projects", "social_links", "testimonials"]);
   });
   test("every security definer function pins its search path", async () => {
     const rows = await h.admin("select proname from pg_proc where pronamespace in ('public'::regnamespace,'private'::regnamespace) and prosecdef and not coalesce(proconfig::text,'') like '%search_path%'");

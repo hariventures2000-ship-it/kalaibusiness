@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { answerEnquiry, sendQuotation } from "@/actions/content";
+import { saveEnquiryNote } from "@/actions/eco";
 import { Area, Form, Input, Select } from "@/components/Form";
 import { Details, PageTitle, Panel, Pill } from "@/components/ui";
 import { businessNames, requireOwner, type BusinessSlug } from "@/lib/access";
@@ -21,6 +22,8 @@ export default async function EnquiryPage({ params }: PageProps<"/enquiries/[id]
   const { data: item, error } = await supabase.from("customer_enquiries").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   if (!item) notFound();
+  // The owner's private note: a separate table, because customers can read their enquiry row.
+  const { data: note } = await supabase.from("enquiry_notes").select("note").eq("enquiry_id", id).maybeSingle();
   const t = await getTranslations("enquiry");
   const show = await getShow();
   return (
@@ -65,6 +68,13 @@ export default async function EnquiryPage({ params }: PageProps<"/enquiries/[id]
               </Form>
             </div>
           )}
+        </Panel>
+        <Panel title={t("noteTitle")} className="xl:col-span-2">
+          <p className="mb-4 text-muted">{t("noteText")}</p>
+          <Form action={saveEnquiryNote} submit={t("noteSave")} className="grid gap-4">
+            <input type="hidden" name="id" value={id} />
+            <Area label={t("note")} name="note" rows={4} maxLength={2000} defaultValue={note?.note ?? ""} />
+          </Form>
         </Panel>
       </div>
     </>

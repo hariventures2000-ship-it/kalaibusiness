@@ -51,7 +51,6 @@ export default async function SettingsPage() {
             <Select label={t("paymentPolicy")} name="payment_policy" defaultValue={text("payment_policy") || "full"} hint={t("paymentPolicyHint")}
               options={["full", "advance", "after_confirmation"].map((value) => ({ value, label: t(`policies.${value}`) }))} />
             <Input label={t("advancePercent")} name="advance_percent" inputMode="decimal" hint={t("advancePercentHint")} defaultValue={text("advance_percent") || "25"} />
-            <Input label={t("locationInterval")} name="location_interval_seconds" inputMode="numeric" hint={t("locationIntervalHint")} defaultValue={text("location_interval_seconds") || "10"} />
           </Form>
         </Panel>
         <p className="text-muted">{t("elsewhere")} <Link href="/pricing" className="link">{nav("pricing")}</Link> · <Link href="/website" className="link">{nav("website")}</Link> · <Link href="/integrations" className="link">{nav("integrations")}</Link></p>

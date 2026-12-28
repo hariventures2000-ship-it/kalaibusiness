@@ -2,7 +2,7 @@
 
 import {
   Activity, BadgeCheck, BarChart3, Bell, Boxes, Building2, CarFront, ClipboardList, Globe, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen,
-  Plug, Radar, Settings, ShieldCheck, Star, Tags, UserRound, Users, Wallet, Wrench, X, type LucideIcon,
+  Plug, Radar, Settings, ShieldCheck, ShoppingBag, Star, Tags, UserRound, Users, Wallet, Wrench, X, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,7 +10,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 const icons: Record<string, LucideIcon> = {
   overview: LayoutDashboard, businesses: Building2, customers: Users, bookings: ClipboardList, drivers: BadgeCheck, vehicles: CarFront,
-  products: Boxes, services: Wrench, finance: Wallet, pricing: Tags, reports: BarChart3, notifications: Bell, reviews: Star, website: Globe,
+  eco: ShoppingBag, products: Boxes, services: Wrench, finance: Wallet, pricing: Tags, reports: BarChart3, notifications: Bell, reviews: Star, website: Globe,
   live: Radar, security: ShieldCheck, activity: Activity, integrations: Plug, settings: Settings, account: UserRound,
 };
 

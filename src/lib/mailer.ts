@@ -85,3 +85,33 @@ export async function sendBookingEmails({ locale, email, ...booking }: BookingMa
     if (result.status === "rejected") console.error("[mail] Booking email failed:", (result.reason as Error)?.message ?? "unknown");
   });
 }
+
+interface EcoOrderMail {
+  locale: "en" | "ta";
+  kind: "placed" | "paid";
+  name: string;
+  email: string;
+  number: string;
+  total: number;
+  method: "online" | "cod";
+  url: string;
+}
+
+/** Order confirmation for the customer and a note for the company inbox. Never throws. */
+export async function sendEcoOrderEmails({ locale, kind, email, ...order }: EcoOrderMail): Promise<void> {
+  if (!isMailConfigured()) return;
+  const t = await getTranslations({ locale, namespace: "email" });
+  const total = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(order.total);
+  const values = { name: order.name || "", number: order.number, total, url: order.url };
+  const results = await Promise.allSettled([
+    send({ to: email, subject: t("ecoOrderSubject", values), text: t(kind === "paid" ? "ecoPaidBody" : "ecoPlacedBody", values) }),
+    send({
+      to: process.env.CONTACT_TO_EMAIL!,
+      subject: `New Eco Plates order ${order.number}`,
+      text: `${order.name} placed order ${order.number} for ${total} (${order.method === "cod" ? "cash on delivery" : "paid online"}).\n\nOpen the admin site to process it.`,
+    }),
+  ]);
+  results.forEach((result) => {
+    if (result.status === "rejected") console.error("[mail] Order email failed:", (result.reason as Error)?.message ?? "unknown");
+  });
+}

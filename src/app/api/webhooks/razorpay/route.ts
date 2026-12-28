@@ -66,12 +66,29 @@ export async function POST(request: NextRequest) {
     return error ? "unknown" : String(data ?? "done");
   };
 
+  // Travel bookings first; anything the travel side does not know may belong to the Eco Plates store.
+  const either = async (travel: [string, Record<string, unknown>], eco: [string, Record<string, unknown>]) => {
+    const first = await run(...travel);
+    return first === "unknown" ? run(...eco) : first;
+  };
   if ((type === "payment.captured" || type === "order.paid") && payment?.id && payment.order_id && payment.status === "captured") {
-    result = await run("record_online_payment", { p_order_id: payment.order_id, p_payment_id: payment.id, p_amount: fromPaise(Number(payment.amount)) });
+    const amount = fromPaise(Number(payment.amount));
+    result = await either(
+      ["record_online_payment", { p_order_id: payment.order_id, p_payment_id: payment.id, p_amount: amount }],
+      ["eco_record_payment", { p_provider_order: payment.order_id, p_payment_id: payment.id, p_amount: amount }],
+    );
   } else if (type === "payment.failed" && payment?.id && payment.order_id) {
-    result = await run("record_payment_failure", { p_order_id: payment.order_id, p_payment_id: payment.id, p_reason: payment.error_description ?? "failed" });
+    const reason = payment.error_description ?? "failed";
+    result = await either(
+      ["record_payment_failure", { p_order_id: payment.order_id, p_payment_id: payment.id, p_reason: reason }],
+      ["eco_record_payment_failure", { p_provider_order: payment.order_id, p_payment_id: payment.id, p_reason: reason }],
+    );
   } else if ((type === "refund.processed" || type === "refund.failed") && refund?.id) {
-    result = await run("update_refund", { p_refund: null, p_provider_refund_id: refund.id, p_status: type === "refund.processed" ? "processed" : "failed", p_reason: null });
+    const status = type === "refund.processed" ? "processed" : "failed";
+    result = await either(
+      ["update_refund", { p_refund: null, p_provider_refund_id: refund.id, p_status: status, p_reason: null }],
+      ["eco_update_refund", { p_refund: null, p_provider_refund_id: refund.id, p_status: status, p_reason: null }],
+    );
   }
 
   if (failed) {
