@@ -12,6 +12,9 @@ export const company = {
   phoneHref: "tel:+917708811449",
   email: "kalaikumar188@gmail.com",
   whatsappHref: "https://wa.me/917708811449",
+  /** Every quotation request is emailed here and can be sent to this WhatsApp number. */
+  quotationEmail: "support@kalaibusiness.com",
+  whatsappNumber: "917708811449",
   website: "www.kalaibusiness.com",
   websiteHref: "https://www.kalaibusiness.com",
   mapsHref: "https://www.google.com/maps?q=11.2402175,78.1740265",

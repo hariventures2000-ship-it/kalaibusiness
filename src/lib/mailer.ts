@@ -4,12 +4,17 @@ import nodemailer from "nodemailer";
 import { topicLabel, type Enquiry } from "./enquiry";
 
 export function isMailConfigured(): boolean {
-  const { SMTP_HOST, SMTP_USER, SMTP_PASS, CONTACT_TO_EMAIL } = process.env;
-  return Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS && CONTACT_TO_EMAIL);
+  return isSmtpConfigured() && Boolean(process.env.CONTACT_TO_EMAIL);
+}
+
+/** Whether a mail server is set up, for forms that name their own inbox. */
+export function isSmtpConfigured(): boolean {
+  const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
+  return Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
 }
 
 interface Mail {
-  to: string;
+  to: string | string[];
   subject: string;
   // Plain text only, so nothing a visitor types can act as markup in the inbox.
   text: string;
@@ -35,11 +40,11 @@ async function send(mail: Mail): Promise<void> {
   });
 }
 
-/** Emails one enquiry to the company inbox. Throws if the mail server does not accept it. */
-export async function sendEnquiryEmail(enquiry: Enquiry, isQuotation: boolean): Promise<void> {
+/** Emails one enquiry to the company inbox, or to the inboxes given. Throws if the mail server does not accept it. */
+export async function sendEnquiryEmail(enquiry: Enquiry, isQuotation: boolean, to?: string[]): Promise<void> {
   const business = topicLabel(enquiry.business);
   await send({
-    to: process.env.CONTACT_TO_EMAIL!,
+    to: to?.length ? to : process.env.CONTACT_TO_EMAIL!,
     replyTo: { name: enquiry.name, address: enquiry.email },
     subject: `[${business}] ${enquiry.subject}`,
     text: [

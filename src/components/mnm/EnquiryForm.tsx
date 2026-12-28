@@ -20,6 +20,8 @@ import {
   validateStep1,
   validateStep2,
   validateStep3,
+  buildConstructionSubject,
+  formatConstructionMessage,
 } from "@/lib/mnm/construction-enquiry";
 import { company, enquiryEndpoint } from "@/lib/mnm/content";
 import { Icon } from "./Icon";
@@ -107,6 +109,7 @@ export function EnquiryForm() {
   const [captchaInput, setCaptchaInput] = useState("");
   const [triedStep, setTriedStep] = useState<Record<Step, boolean>>({ 1: false, 2: false, 3: false });
   const [status, setStatus] = useState<Status>("idle");
+  const [whatsapp, setWhatsapp] = useState("");
   const code = useSyncExternalStore(captcha.subscribe, captcha.read, () => "");
   const form = useRef<HTMLFormElement>(null);
 
@@ -168,6 +171,11 @@ export function EnquiryForm() {
         body: JSON.stringify(values),
       });
       if (!response.ok) throw new Error(`Enquiry failed with ${response.status}`);
+      // The same quotation, ready to send on WhatsApp. Opens straight away where the browser allows it.
+      const text = [`New quotation request – ${buildConstructionSubject(values)}`, "", `Name: ${values.name}`, `Mobile: ${values.mobile}`, `Email: ${values.email}`, "", formatConstructionMessage(values)].join("\n");
+      const link = `https://wa.me/${company.whatsappNumber}?text=${encodeURIComponent(text)}`;
+      setWhatsapp(link);
+      window.open(link, "_blank", "noopener");
       setStatus("sent");
       setValues(EMPTY_CONSTRUCTION_ENQUIRY);
       setCaptchaInput("");
@@ -577,6 +585,15 @@ export function EnquiryForm() {
         {status === "sent" && (
           <p className="mnm-form-note">
             Thank you — we have received your enquiry and will get back to you shortly.
+            {whatsapp && (
+              <>
+                {" "}
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+                  Send the same details on WhatsApp
+                </a>
+                {" "}so our team sees it right away.
+              </>
+            )}
           </p>
         )}
         {status === "failed" && (

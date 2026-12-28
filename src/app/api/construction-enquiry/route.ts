@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { getAccount } from "@/lib/auth";
 import { normaliseEnquiry, validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/enquiry";
-import { isMailConfigured, sendEnquiryEmail } from "@/lib/mailer";
+import { isSmtpConfigured, sendEnquiryEmail } from "@/lib/mailer";
 import {
   buildConstructionSubject,
   formatConstructionMessage,
@@ -9,6 +9,7 @@ import {
   validateConstructionEnquiry,
   type ConstructionEnquiryErrors,
 } from "@/lib/mnm/construction-enquiry";
+import { company } from "@/lib/mnm/content";
 import { takeRateLimit } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/server";
 
@@ -18,6 +19,12 @@ const MAX_BODY_BYTES = 20_000;
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 
 const submissions = new Map<string, Promise<void>>();
+
+/** Quotation requests go to the support inbox, and to the company inbox too when it is a different one. */
+function inboxes(): string[] {
+  const all = [process.env.CONSTRUCTION_QUOTE_EMAIL || company.quotationEmail, process.env.CONTACT_TO_EMAIL];
+  return [...new Set(all.filter((address): address is string => Boolean(address)).map((address) => address.trim().toLowerCase()))];
+}
 
 function reply(
   status: number,
@@ -74,7 +81,7 @@ async function saveEnquiry(enquiry: Enquiry, submissionId: string | null): Promi
 async function deliver(enquiry: Enquiry, submissionId: string | null): Promise<void> {
   const results = await Promise.allSettled([
     saveEnquiry(enquiry, submissionId),
-    isMailConfigured() ? sendEnquiryEmail(enquiry, false).then(() => true) : Promise.resolve(false),
+    isSmtpConfigured() ? sendEnquiryEmail(enquiry, true, inboxes()).then(() => true) : Promise.resolve(false),
   ]);
   for (const result of results) {
     if (result.status === "rejected") {
@@ -121,7 +128,7 @@ export async function POST(request: NextRequest) {
     return reply(422, { ok: false, code: "CHECK_FIELDS", errors: baseErrors });
   }
 
-  if (!isMailConfigured() && !createServiceClient()) {
+  if (!isSmtpConfigured() && !createServiceClient()) {
     console.error("[construction-enquiry] Enquiry not sent: set SMTP_* or SUPABASE_SERVICE_ROLE_KEY.");
     return reply(503, { ok: false, code: "ENQUIRIES_OFF" });
   }
