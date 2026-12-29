@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The Flutter apps in mobile/ hold large build files and no web styles. */
+@source not "../../mobile";
 
 /* Tamil words are longer and their letters taller, so some sizes need their own value. */
 @custom-variant lang-ta (&:lang(ta));

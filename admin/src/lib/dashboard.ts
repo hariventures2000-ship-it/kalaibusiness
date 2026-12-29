@@ -29,6 +29,27 @@ export async function getDashboard(business?: BusinessSlug, months = 12): Promis
   return data as Dashboard;
 }
 
+export interface StoreDashboard {
+  sales: { total: number; today: number; month: number; refunded: number; cod_to_collect: number };
+  orders: Record<"total" | "today" | "awaiting_payment" | "pending" | "processing" | "shipping" | "delivered" | "cancellation_requested" | "cancelled", number>;
+  customers: number;
+  products: { total: number; published: number; draft: number };
+  stock: { low: number; out: number };
+  enquiries: number;
+  reviews_waiting: number;
+  months: { month: string; sales: number; orders: number }[];
+  best_sellers: { product_id: string; name: string; quantity: number; revenue: number }[];
+  low_stock: { id: string; product_id: string; product: string; variant: string; sku: string; stock: number; low_stock_threshold: number }[];
+}
+
+/** The Eco Plates online store: sales, orders and stock, counted by the database from real orders. */
+export async function getStoreDashboard(months = 12): Promise<StoreDashboard> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("eco_dashboard", { p_months: months });
+  if (error) throw new Error(`Database: ${error.message}`);
+  return data as StoreDashboard;
+}
+
 /** "2026-12" as "Dec 2026" in the reader's language. */
 export async function monthName() {
   const format = new Intl.DateTimeFormat(`${await getLocale()}-IN`, { month: "short", year: "numeric", timeZone: "UTC" });

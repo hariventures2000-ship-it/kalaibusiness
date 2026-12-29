@@ -1,10 +1,11 @@
 "use client";
 
-import { LoaderCircle, Minus, Plus, ShoppingBag, Zap } from "lucide-react";
+import { CircleCheck, LoaderCircle, Minus, Plus, ShoppingBag, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useMoney } from "@/components/booking/use-money";
+import { SiteLink } from "@/components/ui/SiteLink";
 import { storePath, type Variant } from "@/lib/eco/types";
 import { Price } from "./Bits";
 import { useCart } from "./CartProvider";
@@ -50,12 +51,15 @@ export function VariantPicker({ variants, onVariant, compact = false }: { varian
   const [selected, setSelected] = useState<Variant | null>(variants.length === 1 ? variants[0] : null);
   const [quantity, setQuantity] = useState(selected?.min_quantity ?? 1);
   const [prompt, setPrompt] = useState(false);
+  // Shown here as well as in the corner notice: a quick-view dialog sits above that notice.
+  const [added, setAdded] = useState(false);
   const [working, start] = useTransition();
 
   const choose = (variant: Variant) => {
     setSelected(variant);
     setQuantity(variant.min_quantity);
     setPrompt(false);
+    setAdded(false);
     onVariant?.(variant);
   };
   const shown = selected ?? variants.reduce((low, v) => (v.price < low.price ? v : low), variants[0]);
@@ -68,8 +72,10 @@ export function VariantPicker({ variants, onVariant, compact = false }: { varian
       document.getElementById(`${id}-packs`)?.focus();
       return;
     }
+    setAdded(false);
     start(async () => {
       const ok = await cart.add(selected.id, quantity);
+      if (ok && !buyNow) setAdded(true);
       if (ok && buyNow) router.push(storePath("/cart"));
     });
   };
@@ -127,7 +133,7 @@ export function VariantPicker({ variants, onVariant, compact = false }: { varian
 
       <div className="flex flex-wrap items-center gap-3">
         {selected && range!.max >= range!.min && (
-          <QuantityStepper value={quantity} min={range!.min} max={range!.max} onChange={setQuantity} label={t("quantity")} />
+          <QuantityStepper value={quantity} min={range!.min} max={range!.max} onChange={(value) => { setQuantity(value); setAdded(false); }} label={t("quantity")} />
         )}
         <button type="button" onClick={() => submit(false)} disabled={working || soldOut} className="eco-btn eco-btn-primary min-w-44 grow sm:grow-0">
           {working ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <ShoppingBag aria-hidden="true" className="size-4" />}
@@ -139,6 +145,15 @@ export function VariantPicker({ variants, onVariant, compact = false }: { varian
           </button>
         )}
       </div>
+      <p role="status" aria-live="polite" className={added ? "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-[var(--eco-sage-soft)] px-4 py-3 font-medium text-[var(--eco-forest)]" : "sr-only"}>
+        {added && (
+          <>
+            <CircleCheck aria-hidden="true" className="size-5" />
+            <span>{t("addedCount", { count: quantity, name: selected?.name ?? "" })}</span>
+            <SiteLink href={storePath("/cart")} className="underline underline-offset-4">{t("viewCart")}</SiteLink>
+          </>
+        )}
+      </p>
     </div>
   );
 }

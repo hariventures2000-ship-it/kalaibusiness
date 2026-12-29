@@ -47,11 +47,11 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
           {product.is_new_arrival && <span className="eco-badge bg-white/95 text-[var(--eco-forest)]">{t("new")}</span>}
           {product.is_best_seller && <span className="eco-badge bg-[var(--eco-forest)] text-white">{t("bestSeller")}</span>}
         </div>
-        <WishlistButton productId={product.id} name={name} className="absolute top-2.5 right-2.5" />
+        <WishlistButton productId={product.id} name={name} className="absolute top-2.5 right-2.5 z-10" />
         <button
           type="button"
           onClick={() => setQuick(true)}
-          className="eco-btn eco-btn-light eco-btn-sm absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 shadow-md transition-opacity group-hover:opacity-100 focus-visible:opacity-100 max-sm:hidden"
+          className="eco-btn eco-btn-light eco-btn-sm absolute z-10 bottom-3 left-1/2 -translate-x-1/2 opacity-0 shadow-md transition-opacity group-hover:opacity-100 focus-visible:opacity-100 max-sm:hidden"
         >
           <Eye aria-hidden="true" className="size-4" /> {t("quickView")}
         </button>

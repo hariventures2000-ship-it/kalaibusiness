@@ -3,34 +3,18 @@ import Link from "next/link";
 import { Bars, MonthChart } from "@/components/Charts";
 import { Empty, PageTitle, Panel, Stat, StatGrid, Table } from "@/components/ui";
 import { requireOwner } from "@/lib/access";
-import { axisMoney, monthName } from "@/lib/dashboard";
-import { need } from "@/lib/data";
+import { axisMoney, getStoreDashboard, monthName } from "@/lib/dashboard";
 import { storeLink } from "@/lib/eco";
 import { getShow } from "@/lib/show";
-import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("eco"))("title") };
 }
 
-interface StoreDashboard {
-  sales: { total: number; today: number; month: number; refunded: number; cod_to_collect: number };
-  orders: Record<"total" | "today" | "awaiting_payment" | "pending" | "processing" | "shipping" | "delivered" | "cancellation_requested" | "cancelled", number>;
-  customers: number;
-  products: { total: number; published: number; draft: number };
-  stock: { low: number; out: number };
-  enquiries: number;
-  reviews_waiting: number;
-  months: { month: string; sales: number; orders: number }[];
-  best_sellers: { product_id: string; name: string; quantity: number; revenue: number }[];
-  low_stock: { id: string; product_id: string; product: string; variant: string; sku: string; stock: number; low_stock_threshold: number }[];
-}
-
 /** Sales, orders, stock and what needs attention, all counted from real orders. */
 export default async function EcoOverview() {
   await requireOwner();
-  const [t, show, month, axis, supabase] = await Promise.all([getTranslations("eco"), getShow(), monthName(), axisMoney(), createClient()]);
-  const data = need(await supabase.rpc("eco_dashboard", { p_months: 12 })) as StoreDashboard;
+  const [t, show, month, axis, data] = await Promise.all([getTranslations("eco"), getShow(), monthName(), axisMoney(), getStoreDashboard()]);
   const store = storeLink();
   const attention = [
     { count: data.orders.pending, label: t("overview.toProcess"), href: "/eco/orders?status=confirmed" },

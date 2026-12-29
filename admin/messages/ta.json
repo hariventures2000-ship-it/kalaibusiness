@@ -191,7 +191,7 @@
     "byBusiness": "வணிகவாரி செயல்திறன்",
     "revenue": "நிகர வருவாய்",
     "notTracked": "பதிவாகவில்லை",
-    "notTrackedText": "இந்தத் தளம் மூலம் Kalai Travels மட்டுமே கட்டணம் பெறுகிறது. மற்ற இரண்டுக்கும் ஏற்கப்பட்ட விலைப்புள்ளிகள் காட்டப்படுகின்றன; அவை பெற்ற பணம் அல்ல.",
+    "notTrackedText": "Kalai Travels மற்றும் Eco Plates ஆன்லைன் கடை இந்தத் தளம் மூலம் கட்டணம் பெறுகின்றன. Kalai Construction-க்கு ஏற்கப்பட்ட விலைப்புள்ளிகள் காட்டப்படுகின்றன; அவை பெற்ற பணம் அல்ல.",
     "quotesAccepted": "ஏற்கப்பட்ட விலைப்புள்ளிகள்",
     "openEnquiries": "நிலுவையிலுள்ள விசாரணைகள்",
     "enquiriesByBusiness": "வணிகவாரி அனைத்து விசாரணைகள்",
@@ -214,7 +214,12 @@
     "customer": "வாடிக்கையாளர்",
     "trip": "பயணம்",
     "starts": "புறப்பாடு",
-    "status": "நிலை"
+    "status": "நிலை",
+    "storeTitle": "Eco Plates கடை",
+    "storeSales": "Eco Plates கடை விற்பனை",
+    "storeSalesNote": "பணம் செலுத்திய ஆர்டர்கள், திருப்பியதைக் கழித்து",
+    "storeOrders": "கடை ஆர்டர்கள்",
+    "storeTrend": "மாதவாரி Eco Plates கடை விற்பனை"
   },
   "booking": {
     "reference": "குறிப்பு எண்",

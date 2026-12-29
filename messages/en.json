@@ -1456,7 +1456,9 @@
       "verifiedPurchase": "Verified purchase",
       "related": "You may also like",
       "shippingAtCheckout": "Delivery charges are shown at checkout",
-      "weight": "{grams} g"
+      "weight": "{grams} g",
+      "addedCount": "Added {count} × {name} to your cart.",
+      "viewCart": "View cart"
     },
     "wishlist": {
       "title": "Wishlist",
@@ -1597,7 +1599,11 @@
       "cancelReason": "Reason (optional)",
       "confirmCancel": "Yes, cancel",
       "sendRequest": "Send request",
-      "keep": "Keep order"
+      "keep": "Keep order",
+      "paidOnline": "Paid online through Razorpay",
+      "paidCod": "Paid on delivery",
+      "payOnline": "Payment: online through Razorpay",
+      "payCod": "Cash on delivery: pay when the order arrives"
     },
     "status": {
       "pending_payment": "Awaiting payment",

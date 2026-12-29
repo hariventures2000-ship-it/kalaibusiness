@@ -4,7 +4,7 @@ import { Bars, MonthChart } from "@/components/Charts";
 import { AutoRefresh } from "@/components/HeaderTools";
 import { Empty, PageTitle, Panel, Pill, Stat, StatGrid, Table } from "@/components/ui";
 import { businessNames, getBusiness, requireOwner, type BusinessSlug } from "@/lib/access";
-import { axisMoney, getDashboard, monthName } from "@/lib/dashboard";
+import { axisMoney, getDashboard, getStoreDashboard, monthName, type StoreDashboard } from "@/lib/dashboard";
 import { need } from "@/lib/data";
 import { describeLog } from "@/lib/log";
 import { describeNotice, type Notice } from "@/lib/notices";
@@ -28,14 +28,21 @@ export default async function OverviewPage() {
   const axis = await axisMoney();
   const supabase = await createClient();
   const trips = !business || business === "kalai-travels";
+  const plates = !business || business === "kalai-eco-plates";
+  const storeText = await getTranslations("eco.overview");
 
   let enquiryQuery = supabase.from("customer_enquiries").select("id, subject, name, status, business_slug, created_at").in("status", ["new", "in_progress"]).order("created_at").limit(5);
   if (business) enquiryQuery = enquiryQuery.eq("business_slug", business);
   let logQuery = supabase.from("activity_logs").select("id, action, entity, created_at").neq("entity", "security").order("id", { ascending: false }).limit(6);
   if (business) logQuery = logQuery.eq("business_slug", business);
 
-  const [data, waiting, active, payments, enquiries, logs, notices] = await Promise.all([
+  const [data, store, plateCustomers, waiting, active, payments, enquiries, logs, notices] = await Promise.all([
     getDashboard(business),
+    plates ? getStoreDashboard() : Promise.resolve(null as StoreDashboard | null),
+    // The customer list counts store buyers and enquirers together, so this matches Customer Management.
+    business === "kalai-eco-plates"
+      ? supabase.rpc("owner_customers", { p_business: business, p_limit: 1 }).then(({ data: rows }) => (rows as { total: number }[] | null)?.[0]?.total ?? 0)
+      : Promise.resolve(null as number | null),
     trips ? supabase.from("bookings").select(columns).eq("status", "pending").order("created_at").limit(5).then(need) as Promise<Row[]> : none as Promise<Row[]>,
     trips ? supabase.from("bookings").select(columns).in("status", ["driver_en_route", "driver_arrived", "trip_started"]).order("starts_at").limit(5).then(need) as Promise<Row[]> : none as Promise<Row[]>,
     trips ? supabase.from("payments").select("id, amount, method, created_at, bookings(id, reference)").order("created_at", { ascending: false }).limit(5).then(need) : none,
@@ -98,12 +105,28 @@ export default async function OverviewPage() {
               <Stat label={t("vehicles")} value={count(travel.active_vehicles)} href="/vehicles" />
             </>
           )}
-          <Stat label={t("customers")} value={count(data.customers)} href="/customers" />
+          <Stat label={t("customers")} value={count(plateCustomers ?? data.customers)} href="/customers" />
           <Stat label={t("enquiries")} value={count(data.enquiries.open)} note={t("enquiriesNote", { count: data.enquiries.new })} href="/enquiries?status=new" />
           <Stat label={t("quotes")} value={count(data.enquiries.quotes_waiting)} note={t("quotesNote", { amount: show.money(data.enquiries.accepted_value) })} href="/enquiries?quote=sent" />
         </StatGrid>
 
+        {store && (
+          <StatGrid label={t("storeTitle")}>
+            <Stat label={business ? storeText("salesTotal") : t("storeSales")} value={show.money(store.sales.total)}
+              note={store.sales.refunded ? storeText("afterRefunds", { amount: show.money(store.sales.refunded) }) : t("storeSalesNote")} href="/eco" />
+            <Stat label={storeText("salesMonth")} value={show.money(store.sales.month)} href="/eco" />
+            <Stat label={business ? storeText("orders") : t("storeOrders")} value={count(store.orders.total)} href="/eco/orders" />
+            <Stat label={storeText("toProcess")} value={count(store.orders.pending)} href="/eco/orders?status=confirmed" />
+            <Stat label={storeText("inProgress")} value={count(store.orders.pending + store.orders.processing + store.orders.shipping)} href="/eco/orders?group=active" />
+            <Stat label={storeText("codToCollect")} value={show.money(store.sales.cod_to_collect)} href="/eco/orders?group=active" />
+          </StatGrid>
+        )}
+
         <div className="grid gap-6 xl:grid-cols-2">
+          {store && chart(business ? storeText("salesByMonth") : t("storeTrend"),
+            store.months.map((row) => ({ label: month(row.month), value: Number(row.sales), shown: show.money(row.sales) })), "columns", true)}
+          {store && business && chart(storeText("ordersByMonth"),
+            store.months.map((row) => ({ label: month(row.month), value: Number(row.orders), shown: count(row.orders) })), "line")}
           {travel && chart(t("revenueTrend"), series(net, show.money), "columns", true)}
           {travel && chart(t("bookingTrend"), series((row) => row.bookings, count), "line")}
           {chart(t("enquiryTrend"), series((row) => row.enquiries, count), "line")}
@@ -118,8 +141,11 @@ export default async function OverviewPage() {
                   <p className="title">{businessNames[row.slug]}</p>
                   <dl className="mt-3 grid gap-1.5">
                     {([
-                      row.slug === "kalai-travels" ? [t("totalBookings"), count(row.bookings)] : [t("quotesAccepted"), show.money(row.accepted_value)],
-                      [t("revenue"), row.slug === "kalai-travels" ? show.money(row.net) : t("notTracked")],
+                      row.slug === "kalai-travels" ? [t("totalBookings"), count(row.bookings)]
+                        : row.slug === "kalai-eco-plates" && store ? [t("storeOrders"), count(store.orders.total)]
+                        : [t("quotesAccepted"), show.money(row.accepted_value)],
+                      [t("revenue"), row.slug === "kalai-travels" ? show.money(row.net)
+                        : row.slug === "kalai-eco-plates" && store ? show.money(store.sales.total) : t("notTracked")],
                       [t("openEnquiries"), count(row.open_enquiries)],
                     ] as [string, string][]).map(([label, value]) => (
                       <div key={label} className="flex justify-between gap-3"><dt className="text-muted">{label}</dt><dd className="text-right font-semibold">{value}</dd></div>

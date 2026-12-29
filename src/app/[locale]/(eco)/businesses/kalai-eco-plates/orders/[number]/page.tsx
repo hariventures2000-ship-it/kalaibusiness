@@ -138,7 +138,9 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/[l
               <div className="flex justify-between gap-4"><dt className="text-muted">{t("shipping")}</dt><dd>{order.shipping ? <Money value={order.shipping} /> : t("free")}</dd></div>
               <div className="mt-1 flex justify-between gap-4 border-t border-[var(--line)] pt-3 text-lg font-semibold"><dt>{t("total")}</dt><dd><Money value={order.total} /></dd></div>
               {order.prices_include_gst && order.tax_total > 0 && <p className="text-sm text-muted">{t("includesGst")} <Money value={order.tax_total} /></p>}
-              <p className="text-sm text-muted">{t(order.payment_method === "cod" ? "paidCod" : "paidOnline")}</p>
+              <p className="text-sm text-muted">{t(["paid", "partially_refunded", "refunded"].includes(order.payment_status)
+                ? (order.payment_method === "cod" ? "paidCod" : "paidOnline")
+                : (order.payment_method === "cod" ? "payCod" : "payOnline"))}</p>
               {order.refunds.map((refund, index) => <p key={index} className="text-sm">{t("refund", { status: refund.status })} <Money value={refund.amount} /></p>)}
             </dl>
             {order.invoice_number && (

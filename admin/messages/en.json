@@ -213,7 +213,7 @@
     "byBusiness": "Performance by business",
     "revenue": "Net revenue",
     "notTracked": "Not tracked",
-    "notTrackedText": "Only Kalai Travels takes payments through this platform. For the other two, accepted quotations are shown; they are not money received.",
+    "notTrackedText": "Kalai Travels and the Eco Plates online store take payments through this platform. For Kalai Construction, accepted quotations are shown; they are not money received.",
     "quotesAccepted": "Accepted quotations",
     "openEnquiries": "Open enquiries",
     "enquiriesByBusiness": "All enquiries by business",
@@ -236,7 +236,12 @@
     "customer": "Customer",
     "trip": "Trip",
     "starts": "Pickup",
-    "status": "Status"
+    "status": "Status",
+    "storeTitle": "Eco Plates store",
+    "storeSales": "Eco Plates store sales",
+    "storeSalesNote": "Paid orders, minus refunds",
+    "storeOrders": "Store orders",
+    "storeTrend": "Eco Plates store sales by month"
   },
   "booking": {
     "reference": "Reference",
