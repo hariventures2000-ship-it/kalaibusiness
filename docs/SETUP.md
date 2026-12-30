@@ -53,10 +53,14 @@ Then do checks 4 and 5 at the end of Way B.
    7. `supabase/migrations/20261219000100_operation_states.sql`
    8. `supabase/migrations/20261219000200_operations.sql`
    9. `supabase/migrations/20261220000100_single_owner.sql`
+  10. `supabase/migrations/20261226000100_eco_store.sql`
+  11. `supabase/migrations/20261227000100_live_tracking.sql`
+  12. `supabase/migrations/20261230000100_two_owners.sql`
 
    If you already ran some of them earlier, run only the ones after those. Run each in its own query, and let one finish before the next: files 5 and 7 add new states that 6 and 8 use.
    Files 7 and 8 only add things. They keep every existing record; drivers that were active stay active and approved.
    File 9 leaves one administrative account, the owner. Any account with the old `ADMIN` role becomes an ordinary `CUSTOMER`, and the `admin_profiles` table (administrator permissions) is removed. Bookings, customers, drivers, vehicles, payments and enquiries are kept. Run it before you deploy the owner portal.
+   File 12 allows a second owner account (see part 7). It changes no existing data.
 3. Each one should finish with "Success". If one fails, stop and fix the error before running the next.
 4. Open **Table Editor**. You should see tables such as `bookings`, `vehicles`, and `profiles`.
 5. Open **Storage**. You should see `media` (public), `avatars` (private), and `driver-documents` (private).
@@ -191,27 +195,27 @@ Google's screen shows `PROJECT.supabase.co`. Showing your own domain there needs
 
 ## 7. Create the owner account
 
-There is one administrative account: the business owner (`SUPER_ADMIN`). There are no other administrators, no invitations and no page that can create one.
+`SUPER_ADMIN` is the only administrative role. Up to two accounts can hold it, usually the business owner and the developer who looks after the platform. Both have exactly the same access. There are no other administrators, no invitations and no page that can create one.
 
-1. On the public website, choose **Register**, then confirm the email.
-2. In the Supabase **SQL Editor**, run this with that email address:
+1. The person signs in once with **Continue with Google** (on the website or the owner portal), or chooses **Register** on the website and confirms the email. The owner portal refuses them at this point; that is expected.
+2. In the Supabase **SQL Editor**, run this with their email address:
 
    ```sql
-   select private.make_first_super_admin('person@example.com');
+   select private.add_owner('person@example.com');
    ```
 
-3. Sign in on the owner portal.
+3. They sign in on the owner portal.
 
-The command can be run only in the SQL Editor, which needs your Supabase login. It refuses to create a second owner, and running it again for the same person changes nothing. The database itself rejects a second `SUPER_ADMIN` and the old `ADMIN` role. Customers and drivers who try to sign in to the portal are refused, and the attempt is listed in the **Security Centre**.
-
-To hand the business to a different account, do it in the SQL Editor:
+Other commands, also for the SQL Editor:
 
 ```sql
-begin;
-update public.user_roles set role = 'CUSTOMER' where role = 'SUPER_ADMIN';
-select private.make_first_super_admin('new-owner@example.com');
-commit;
+select * from private.owner_accounts();             -- who the owners are
+select private.remove_owner('person@example.com');  -- back to an ordinary customer account
 ```
+
+These commands run only in the SQL Editor, which needs your Supabase login. Running `add_owner` again for the same person changes nothing. The database refuses a third owner, refuses to remove the last owner, refuses the owner role from anywhere except `add_owner`, and still rejects the old `ADMIN` role. Every change is listed in the audit trail. Customers and drivers who try to sign in to the portal are refused, and the attempt is listed in the **Security Centre**.
+
+To hand the business to a different account, add the new owner first, then remove the old one.
 
 ## 8. Put it online with Vercel
 

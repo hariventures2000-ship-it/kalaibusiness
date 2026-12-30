@@ -69,7 +69,7 @@
     "driverNotLinked": "This account isn't linked to a driver record yet. Ask the office to send the invitation again.",
     "openAdmin": "Open the owner portal",
     "openSite": "Go to the Kalai Agency website",
-    "ownerGoesElsewhere": "This is the owner's account. The driver portal is only for drivers."
+    "ownerGoesElsewhere": "This is an owner account. The driver portal is only for drivers."
   },
   "errors": {
     "required": "Fill this in.",

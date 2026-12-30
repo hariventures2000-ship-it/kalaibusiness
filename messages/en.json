@@ -726,7 +726,7 @@
       "payment": "Payment",
       "amount": "Amount"
     },
-    "ownerNote": "This is the owner's account. The three businesses are managed in the owner portal.",
+    "ownerNote": "This is an owner account. The three businesses are managed in the owner portal.",
     "quote": {
       "title": "Our quotation",
       "valid": "Valid until {date}",

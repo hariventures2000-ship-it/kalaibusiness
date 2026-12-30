@@ -22,8 +22,8 @@ export interface Owner {
 }
 
 /**
- * The business owner, or null for everyone else. There is one administrative role, SUPER_ADMIN, and
- * the database allows one account to hold it. Read from the database on every request, and enforced
+ * An owner, or null for everyone else. There is one administrative role, SUPER_ADMIN, and the
+ * database allows at most two accounts to hold it (the business owner and the developer). Read from the database on every request, and enforced
  * again by the database on every query, so nothing here depends on what a browser sends.
  */
 export const getOwner = cache(async (): Promise<Owner | null> => {
