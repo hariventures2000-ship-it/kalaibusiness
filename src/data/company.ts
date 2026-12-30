@@ -33,7 +33,7 @@ export const company: CompanyDetails = {
   address: "Near Anbunagar, Chinnamuthalaipatty Main Road, Namakkal - 637001, Tamil Nadu",
   // The office's own Google Maps listing (Kalai Travels - Tours & Travels, Anbu Nagar).
   coordinates: { lat: 11.2403452, lng: 78.1738473 },
-  businessHours: null,
+  businessHours: "9:00 AM – 9:00 PM",
   social: {
     facebook: "https://www.facebook.com/travelsbykalai",
     instagram: "https://www.instagram.com/travelsbykalai/",
