@@ -9,7 +9,7 @@ export type TripType = (typeof tripTypes)[number];
 /**
  * How many times the pickup-to-drop distance is charged.
  * - One way: the trip, plus the driver's drive back with the empty vehicle, which the customer pays for.
- * - Round trip and outstation: there and back, so two trips.
+ * - Two-way trip and outstation: there and back, so two trips.
  * Airport transfers and hire by the hour or day are charged on the distance as given.
  * The Kalai Business app uses the same rule (kalai_core TripType.chargedLegs).
  */

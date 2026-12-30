@@ -254,7 +254,7 @@
     "reported": "Sent. The office has been told.",
     "types": {
       "one_way": "One-way trip",
-      "round_trip": "Round trip",
+      "round_trip": "Two-way trip",
       "local_rental": "Local rental",
       "outstation": "Outstation trip",
       "multi_day": "Multi-day trip",

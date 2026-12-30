@@ -81,7 +81,7 @@ export function BookingWizard({
   const types = tripTypes.filter((type) => (type !== "airport" || airportEnabled) && !disabledTripTypes.includes(type));
   const isOneWay = trip.tripType === "one_way" || trip.tripType === "airport";
   const canMeasure = mapsEnabled && measuredTypes.includes(trip.tripType);
-  // One way pays the driver's return; round trip and outstation are there and back (chargedLegs).
+  // One way pays the driver's return; two-way trip and outstation are there and back (chargedLegs).
   const basis = distanceBasis(trip.tripType);
   const typedKm = trip.distance ? Number(trip.distance) : null;
   const charged = route ? route.distanceKm : chargedKm(trip.tripType, typedKm);

@@ -53,7 +53,7 @@ enum BookingStatus {
 /// `public.trip_type`.
 enum TripType {
   oneWay('one_way', 'One way'),
-  roundTrip('round_trip', 'Round trip'),
+  roundTrip('round_trip', 'Two-way trip'),
   localRental('local_rental', 'Local rental'),
   outstation('outstation', 'Outstation'),
   multiDay('multi_day', 'Multi-day'),
@@ -67,7 +67,7 @@ enum TripType {
   bool get needsEnd => this != oneWay && this != airport;
 
   /// How many times the pickup-to-drop distance is charged, the same rule as the website
-  /// (src/lib/booking.ts `chargedLegs`): one way pays the driver's drive back, round trip and
+  /// (src/lib/booking.ts `chargedLegs`): one way pays the driver's drive back, two-way trip and
   /// outstation are there and back. Airport transfers and hire by the hour or day: as given.
   int get chargedLegs => switch (this) { oneWay || roundTrip || outstation => 2, _ => 1 };
 
