@@ -6,5 +6,6 @@ import 'app/app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initKalaiBackend();
+  PhoneAlerts.startForApp('Kalai Business');
   runApp(const ProviderScope(retry: noAutomaticRetry, child: KalaiTravelsApp()));
 }

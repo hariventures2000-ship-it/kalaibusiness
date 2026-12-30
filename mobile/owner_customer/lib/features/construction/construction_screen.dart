@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../common/side_menu.dart';
 import '../eco/eco_widgets.dart' show EcoImage;
+import 'construction_intro.dart';
 import 'construction_providers.dart';
 
 /// Kalai Construction: the same wording, photos, services and contact details as its website
@@ -64,7 +65,7 @@ class ConstructionScreen extends ConsumerWidget {
     final projects = ref.watch(constructionProjectsProvider).value ?? const <ConstructionProject>[];
     const amber = Color(0xFFF59E0B);
 
-    return Scaffold(
+    return _IntroGate(child: Scaffold(
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -235,6 +236,35 @@ class ConstructionScreen extends ConsumerWidget {
           ),
         ),
       ),
+    ));
+  }
+}
+
+/// Plays the website's opening film over the page the first time Construction is opened.
+class _IntroGate extends StatefulWidget {
+  const _IntroGate({required this.child});
+  final Widget child;
+
+  @override
+  State<_IntroGate> createState() => _IntroGateState();
+}
+
+class _IntroGateState extends State<_IntroGate> {
+  bool _intro = !ConstructionIntro.shownThisLaunch;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        widget.child,
+        if (_intro)
+          Positioned.fill(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 500),
+              child: ConstructionIntro(key: const ValueKey('intro'), onDone: () => setState(() => _intro = false)),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -326,7 +356,7 @@ class _HeroSliderState extends State<_HeroSlider> with SingleTickerProviderState
                   key: ValueKey(_at),
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: text.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.05)),
+                    StaggeredWords(title, style: text.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.05)),
                     const SizedBox(height: 8),
                     Text(body, maxLines: 3, style: text.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.85), height: 1.4)),
                   ],

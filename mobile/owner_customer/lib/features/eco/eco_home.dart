@@ -224,7 +224,8 @@ class _Hero extends StatelessWidget {
                 const SizedBox(height: 12),
                 Reveal(
                   delay: const Duration(milliseconds: 200),
-                  child: Text('Eco-friendly products for a greener tomorrow',
+                  child: StaggeredWords('Eco-friendly products for a greener tomorrow',
+                      step: const Duration(milliseconds: 110),
                       style: text.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 1.1)),
                 ),
                 const SizedBox(height: 8),

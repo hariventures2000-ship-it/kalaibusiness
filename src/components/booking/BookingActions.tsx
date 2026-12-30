@@ -125,7 +125,7 @@ export function CancelBooking({ bookingId, cutoffHours, mode, fee }: { bookingId
       <dialog
         ref={dialog}
         aria-labelledby="cancel-title"
-        className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-3xl border border-line bg-navy p-6 text-white backdrop:bg-ink/80 backdrop:backdrop-blur-sm sm:p-8"
+        className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-3xl border border-line bg-navy p-6 text-fg backdrop:bg-ink/80 backdrop:backdrop-blur-sm sm:p-8"
       >
         <h2 id="cancel-title" className="card-title text-2xl">{t(request ? "requestCancelTitle" : "cancelTitle")}</h2>
         <p className="mt-3 text-muted">{request ? t("requestCancelText") : t("cancelText", { hours: cutoffHours })}</p>

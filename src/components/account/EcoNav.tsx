@@ -24,7 +24,7 @@ export function EcoNav() {
           return (
             <li key={key}>
               <SiteLink href={href} aria-current={active ? "page" : undefined}
-                className={`flex min-h-10 items-center rounded-lg px-3.5 text-sm whitespace-nowrap ${active ? "bg-[#2f6b47] font-medium text-white" : "text-muted hover:text-white"}`}>
+                className={`flex min-h-10 items-center rounded-lg px-3.5 text-sm whitespace-nowrap ${active ? "bg-[#2f6b47] font-medium text-white" : "text-muted hover:text-fg"}`}>
                 {t(key)}
               </SiteLink>
             </li>

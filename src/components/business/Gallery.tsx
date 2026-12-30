@@ -70,7 +70,7 @@ export function Gallery({ slug }: { slug: BusinessSlug }) {
           lenis?.start();
         }}
         onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
-        className="m-auto w-[min(94vw,70rem)] max-w-none overflow-hidden rounded-3xl border border-white/15 bg-ink p-0 text-white backdrop:bg-ink/85 backdrop:backdrop-blur-md"
+        className="m-auto w-[min(94vw,70rem)] max-w-none overflow-hidden rounded-3xl keep-dark border border-white/15 bg-ink p-0 text-white backdrop:bg-ink/85 backdrop:backdrop-blur-md"
       >
         {shown && (
           <>

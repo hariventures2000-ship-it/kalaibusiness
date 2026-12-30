@@ -45,7 +45,7 @@ export function SceneDivider({ from, to }: { from: string; to: string }) {
             opacity={0.65 - index * 0.15}
           />
         ))}
-        <m.path d={shape} fill={to} />
+        <m.path d={shape} style={{ fill: to }} />
       </svg>
     </div>
   );

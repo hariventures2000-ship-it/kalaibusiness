@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { signOut } from "@/actions/auth";
 import { usePathname } from "@/i18n/navigation";
 import { LanguageSwitch } from "../LanguageSwitch";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoMark } from "../ui/Logo";
 import { SiteLink } from "../ui/SiteLink";
 
@@ -105,7 +106,7 @@ export function DashboardShell({ person, unread, children }: { person: ShellPers
                   aria-current={current ? "page" : undefined}
                   title={compact ? t(`nav.${key}`) : undefined}
                   className={`group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.95rem] transition-colors duration-200 ${
-                    current ? "bg-white/10 font-medium text-white" : "text-[#b7bcd6] hover:bg-white/6 hover:text-white"
+                    current ? "bg-white/10 font-medium text-fg" : "text-[#b7bcd6] hover:bg-white/6 hover:text-fg"
                   } ${compact ? "justify-center" : ""}`}
                 >
                   <span aria-hidden="true" className={`absolute inset-y-2 left-0 w-[3px] rounded-full bg-linear-to-b from-violet to-cyan transition-opacity ${current ? "opacity-100" : "opacity-0"}`} />
@@ -159,7 +160,7 @@ export function DashboardShell({ person, unread, children }: { person: ShellPers
             type="button"
             onClick={toggle}
             aria-expanded={!collapsed}
-            className={`flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-sm text-muted transition-colors hover:bg-white/6 hover:text-white ${collapsed ? "justify-center" : ""}`}
+            className={`flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-sm text-muted transition-colors hover:bg-white/6 hover:text-fg ${collapsed ? "justify-center" : ""}`}
           >
             {collapsed ? <ChevronsRight aria-hidden="true" className="size-5" /> : <ChevronsLeft aria-hidden="true" className="size-5" />}
             <span className={collapsed ? "sr-only" : ""}>{t(collapsed ? "nav.expand" : "nav.collapse")}</span>
@@ -184,18 +185,19 @@ export function DashboardShell({ person, unread, children }: { person: ShellPers
             <LogoMark className="size-8" />
             <span className="display hidden text-[0.9rem] tracking-normal min-[25rem]:inline">KALAI AGENCY</span>
           </SiteLink>
-          <SiteLink href="/" className="hidden items-center gap-2 rounded-lg text-sm text-muted transition-colors hover:text-white lg:flex">
+          <SiteLink href="/" className="hidden items-center gap-2 rounded-lg text-sm text-muted transition-colors hover:text-fg lg:flex">
             <House aria-hidden="true" className="size-4" /> {t("nav.backToSite")}
           </SiteLink>
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             <div className="hidden sm:block">
               <LanguageSwitch compact />
             </div>
             <SiteLink
               href="/dashboard/notifications"
               aria-label={unread ? `${t("nav.notifications")}, ${t("unreadCount", { count: unread })}` : t("nav.notifications")}
-              className="relative grid size-11 place-items-center rounded-xl text-[#c8cce2] transition-colors hover:bg-white/8 hover:text-white"
+              className="relative grid size-11 place-items-center rounded-xl text-[#c8cce2] transition-colors hover:bg-white/8 hover:text-fg"
             >
               <Bell aria-hidden="true" className="size-5" />
               {unread > 0 && (
@@ -238,7 +240,7 @@ export function DashboardShell({ person, unread, children }: { person: ShellPers
               </nav>
               <div className="grid gap-3 border-t border-line p-4">
                 <LanguageSwitch />
-                <SiteLink href="/" className="flex items-center gap-2 text-sm text-muted hover:text-white">
+                <SiteLink href="/" className="flex items-center gap-2 text-sm text-muted hover:text-fg">
                   <House aria-hidden="true" className="size-4" /> {t("nav.backToSite")}
                 </SiteLink>
               </div>
@@ -277,7 +279,7 @@ function AccountMenu({ person }: { person: ShellPerson }) {
     };
   }, [open]);
 
-  const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-[0.95rem] text-[#d5d8ea] transition-colors hover:bg-white/8 hover:text-white";
+  const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-[0.95rem] text-[#d5d8ea] transition-colors hover:bg-white/8 hover:text-fg";
   return (
     <div ref={box} className="relative">
       <button

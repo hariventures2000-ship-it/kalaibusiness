@@ -70,6 +70,7 @@ flutter:
   # Photos from the website's Kalai Travels page (made by tool/make_assets.mjs).
   assets:
     - assets/images/
+    - assets/intro/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -217,7 +217,7 @@ export function BookingWizard({
     <div>
       <ol aria-label={t("stepOf", { current: step + 1, total: steps.length })} className="mb-8 grid grid-cols-5 gap-2 sm:gap-3">
         {steps.map((name, index) => (
-          <li key={name} aria-current={index === step ? "step" : undefined} className={index <= step ? "text-white" : "text-muted"}>
+          <li key={name} aria-current={index === step ? "step" : undefined} className={index <= step ? "text-fg" : "text-muted"}>
             <span className={`block h-1.5 rounded-full transition-colors duration-500 ${index <= step ? "bg-cyan" : "bg-white/15"}`} />
             <span className="mt-2 hidden items-center gap-1.5 text-sm sm:flex">
               {index < step && <Check aria-hidden="true" className="size-4 shrink-0 text-cyan" />}
@@ -334,7 +334,7 @@ export function BookingWizard({
                     <button
                       type="button"
                       onClick={() => setTrip((current) => ({ ...current, stops: [...current.stops, { text: "", placeId: "" }] }))}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-dashed border-line px-4 text-muted hover:border-cyan hover:text-white"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-dashed border-line px-4 text-muted hover:border-cyan hover:text-fg"
                     >
                       <MapPinPlus aria-hidden="true" className="size-4" /> {t("journey.addStop")}
                     </button>
@@ -424,7 +424,7 @@ export function BookingWizard({
                     </fieldset>
                   )}
                   <div className="mt-5 space-y-2 rounded-2xl border border-line p-4 text-[0.95rem] text-muted">
-                    <h3 className="font-semibold text-white">{t("review.policyTitle")}</h3>
+                    <h3 className="font-semibold text-fg">{t("review.policyTitle")}</h3>
                     <p>{t("review.note")}</p>
                     <p>
                       {policy.cancellationFeePercent > 0

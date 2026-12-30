@@ -14,9 +14,10 @@ import { WhyChooseUs } from "@/components/WhyChooseUs";
 import type { Locale } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
 
-const INK = "#0a0d1f";
-const NAVY = "#10152c";
-const PLUM = "#30245c";
+// The theme's colours, so the dividers follow the light and dark switch.
+const INK = "var(--color-ink)";
+const NAVY = "var(--color-navy)";
+const PLUM = "var(--color-plum)";
 const MIST = "#f0f0fa";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {

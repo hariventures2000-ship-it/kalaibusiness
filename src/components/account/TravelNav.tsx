@@ -43,7 +43,7 @@ export function TravelNav() {
                 href={href}
                 aria-current={current ? "page" : undefined}
                 className={`relative flex min-h-12 items-center gap-2 px-3.5 text-[0.95rem] whitespace-nowrap transition-colors ${
-                  current ? "font-medium text-white" : "text-muted hover:text-white"
+                  current ? "font-medium text-fg" : "text-muted hover:text-fg"
                 }`}
               >
                 <Icon aria-hidden="true" className={`size-4 ${current ? "text-cyan" : ""}`} />

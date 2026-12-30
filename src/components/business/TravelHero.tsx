@@ -19,7 +19,7 @@ export function TravelHero() {
   const y = useTransform(scrollYProgress, [0, 1], reduced ? ["0%", "0%"] : ["0%", "18%"]);
 
   return (
-    <section ref={ref} className="relative isolate flex min-h-svh items-end overflow-hidden bg-ink pt-32 pb-16 sm:pb-24">
+    <section ref={ref} className="keep-dark relative isolate flex min-h-svh items-end overflow-hidden bg-ink pt-32 pb-16 sm:pb-24">
       <m.div className="absolute inset-0 -z-20" style={{ y }}>
         <m.div
           className="relative h-full"

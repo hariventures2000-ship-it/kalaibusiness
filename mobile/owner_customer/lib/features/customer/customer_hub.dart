@@ -83,7 +83,7 @@ class CustomerHub extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(DateFormat('EEEE, MMMM d, y').format(now), style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
-                            Text('${_greeting(now)}, $name',
+                            StaggeredWords('${_greeting(now)}, $name',
                                 style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
                           ],
                         ),

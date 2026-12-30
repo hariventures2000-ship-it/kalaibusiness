@@ -93,6 +93,31 @@ switches between Overview, Bookings, Live, Eco Plates and Enquiries.
 - **Kept on the admin website:** product, price, image and category editing, coupons, banners, store settings, review
   moderation, and **refunds** (a refund needs the Razorpay secret and is deliberately not moved).
 
+## Phone notifications
+
+Both apps show new rows of `public.notifications` (the same updates the website and the in-app list
+show: booking, trip, payment, Eco Plates order and quotation updates) as notifications in the phone's
+status bar (`kalai_core/lib/src/services/phone_alerts.dart`). Android 13 and later asks for permission
+the first time someone signs in.
+
+How it works: while the app is open, or in the background and still kept alive by Android, it checks
+the signed-in account's notifications every 30 seconds. When the app is reopened it shows what arrived
+while it was closed. The first check on a phone only notes where the list stands, so old history is not
+replayed. The driver app stays alive while on duty (its location service), so drivers get trip alerts
+while on duty.
+
+Not covered: a closed or force-stopped app cannot be woken. That needs Firebase Cloud Messaging: a
+Firebase project, `google-services.json` in each app, a `device_tokens` table and a server step that
+sends a push when `private.notify` writes a row. That is the smallest next step for alerts while the
+app is closed. It needs a Firebase project only the owner can create.
+
+## Construction quotations (WhatsApp and email)
+
+As on the construction website, the quotation form saves the request for the owner (`/api/mobile/enquiries`),
+then opens WhatsApp to +91 77088 11449 with the quotation written out for the customer to check and send.
+Email to support@kalaibusiness.com is offered too. If saving fails, WhatsApp and email are still offered.
+The message text is a line-for-line copy of the website's (`kalai_core/lib/src/utils/construction_message.dart`).
+
 ## Google sign-in (fixes "Google opens the website")
 
 The driver app also has "Continue with Google". It needs its own Android OAuth client in Google Cloud: package

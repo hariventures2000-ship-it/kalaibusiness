@@ -146,7 +146,7 @@ class StatCard extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+                      child: CountUpText(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
                     ),
                   ],
                 ),

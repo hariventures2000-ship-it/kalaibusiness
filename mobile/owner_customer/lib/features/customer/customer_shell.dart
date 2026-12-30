@@ -23,8 +23,13 @@ class CustomerShell extends ConsumerStatefulWidget {
 class _CustomerShellState extends ConsumerState<CustomerShell> {
   final _scaffold = GlobalKey<ScaffoldState>();
   int _section = 0;
+  // Sections are built the first time they are opened, so nothing plays or loads unseen.
+  final _opened = <int>{0};
 
-  void _go(int section) => setState(() => _section = section);
+  void _go(int section) => setState(() {
+        _section = section;
+        _opened.add(section);
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -58,11 +63,14 @@ class _CustomerShellState extends ConsumerState<CustomerShell> {
         child: IndexedStack(
           index: _section,
           children: [
-            CustomerHub(onOpen: _go),
-            const MyBookingsScreen(),
-            TravelWorkspace(onOpenBookings: () => _go(1)),
-            const EcoWorkspace(),
-            const ConstructionScreen(),
+            for (final (i, section) in [
+              CustomerHub(onOpen: _go),
+              const MyBookingsScreen(),
+              TravelWorkspace(onOpenBookings: () => _go(1)),
+              const EcoWorkspace(),
+              const ConstructionScreen(),
+            ].indexed)
+              _opened.contains(i) ? section : const SizedBox.shrink(),
           ],
         ),
       ),

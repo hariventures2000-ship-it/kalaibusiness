@@ -45,7 +45,7 @@ export function About({ standalone = false }: { standalone?: boolean }) {
       tabIndex={-1}
       aria-label={standalone ? t("label") : undefined}
       aria-labelledby={standalone ? undefined : "about-title"}
-      className="scene relative overflow-hidden bg-linear-to-b from-navy via-[#1c1b40] to-navy py-20 sm:py-28"
+      className="scene relative overflow-hidden bg-linear-to-b from-navy via-dusk to-navy py-20 sm:py-28"
     >
       <Scene>
         <div className="container-page grid items-center gap-14 lg:grid-cols-2 lg:gap-20">

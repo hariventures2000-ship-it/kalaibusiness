@@ -54,7 +54,7 @@ export function FilterTabs({ label, options, current, path, extra = {} }: {
               <SiteLink
                 href={`${path}${query ? `?${query}` : ""}`}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-sm whitespace-nowrap transition-colors ${active ? "bg-violet-deep font-medium text-white" : "text-muted hover:text-white"}`}
+                className={`flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-sm whitespace-nowrap transition-colors ${active ? "bg-violet-deep font-medium text-white" : "text-muted hover:text-fg"}`}
               >
                 {name}
                 {count !== undefined && <span className={`rounded-full px-1.5 text-xs tabular-nums ${active ? "bg-white/20" : "bg-white/8"}`}>{count}</span>}
@@ -188,7 +188,7 @@ export async function NotificationList({ items, empty }: { items: Notification[]
             </div>
             {!item.read_at && (
               <form action={markNotificationRead.bind(null, item.id)}>
-                <button type="submit" className="min-h-9 shrink-0 rounded-lg px-2.5 text-sm text-muted hover:bg-white/8 hover:text-white">{t("markOne")}</button>
+                <button type="submit" className="min-h-9 shrink-0 rounded-lg px-2.5 text-sm text-muted hover:bg-white/8 hover:text-fg">{t("markOne")}</button>
               </form>
             )}
           </li>

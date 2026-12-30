@@ -37,7 +37,7 @@ export function LanguageSwitch({ compact = false, onSwitch }: { compact?: boolea
             aria-pressed={item === locale}
             onClick={() => choose(item)}
             className={`min-h-9 min-w-9 rounded-full px-2 text-[0.8rem] xl:px-2.5 font-medium transition-colors duration-300 ${
-              item === locale ? "bg-violet-deep text-white" : "text-[#bcc1da] hover:text-white"
+              item === locale ? "bg-violet-deep text-white" : "text-muted hover:text-fg"
             }`}
           >
             <span aria-hidden="true">{shortNames[item]}</span>

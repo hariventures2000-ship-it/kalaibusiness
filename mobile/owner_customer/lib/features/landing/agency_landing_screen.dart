@@ -70,8 +70,9 @@ class AgencyLandingScreen extends StatelessWidget {
                   const SizedBox(height: 36),
                   Reveal(
                     delay: const Duration(milliseconds: 120),
-                    child: Text(
-                      'Three businesses.\nOne vision.',
+                    child: StaggeredWords(
+                      'Three businesses. One vision. Infinite possibilities.',
+                      step: const Duration(milliseconds: 140),
                       style: text.displaySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 1.08),
                     ),
                   ),

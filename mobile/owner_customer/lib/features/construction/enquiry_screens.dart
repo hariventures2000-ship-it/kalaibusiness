@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kalai_core/kalai_core.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'construction_providers.dart';
 
 /// Kalai Construction quotation request: the same questions and choices as the construction
-/// website's form (src/lib/mnm/construction-enquiry.ts). The website checks and saves it,
-/// emails the support inbox, and the owner answers in the admin site or the owner app.
+/// website's form (src/lib/mnm/construction-enquiry.ts). The website checks and saves it, then,
+/// like the website, WhatsApp opens with the quotation written out (email offered too).
 class QuotationFormScreen extends ConsumerStatefulWidget {
   const QuotationFormScreen({super.key});
 
@@ -61,35 +62,65 @@ class _QuotationFormScreenState extends ConsumerState<QuotationFormScreen> {
         _ => null,
       };
 
-  Future<void> _submit() async {
-    setState(() => _busy = true);
-    try {
-      await ref.read(enquiryRepositoryProvider).send({
-        'form': 'construction',
+  Map<String, Object?> get _values => {
         ..._v,
         for (final e in _text.entries) e.key: e.value.text.trim(),
         'name': _name.text.trim(),
         'mobile': _mobile.text.trim(),
         'email': _email.text.trim(),
         'freeSiteVisit': _siteVisit,
-      });
+      };
+
+  Future<bool> _open(Uri uri) => launchUrl(uri, mode: LaunchMode.externalApplication).catchError((_) => false);
+
+  /// As on the construction website: the request is saved for the owner, then WhatsApp opens
+  /// with the quotation written out so the customer checks it and presses send; email is offered too.
+  Future<void> _submit() async {
+    setState(() => _busy = true);
+    final values = _values;
+    final drafts = constructionQuotationDrafts(values);
+    Object? failure;
+    try {
+      await ref.read(enquiryRepositoryProvider).send({'form': 'construction', ...values});
       ref.invalidate(myEnquiriesProvider);
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          icon: const Icon(Icons.check_circle_rounded, color: KalaiColors.success, size: 48),
-          title: const Text('Request sent'),
-          content: const Text('Thank you. Our team will contact you soon. You can follow the quotation under Account › My enquiries.'),
-          actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
-        ),
-      );
-      if (mounted) context.pop();
     } catch (e) {
-      if (mounted) showMessage(context, AppFailure.from(e).message, error: true);
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      failure = e;
     }
+    if (!mounted) return;
+    setState(() => _busy = false);
+
+    var whatsappOpened = false;
+    if (failure == null) whatsappOpened = await _open(drafts.whatsapp);
+    if (!mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: Icon(failure == null ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+            color: failure == null ? KalaiColors.success : KalaiColors.warning, size: 48),
+        title: Text(failure == null ? 'Request received' : 'Not saved yet'),
+        content: Text(failure == null
+            ? 'Thank you, we have received your quotation request. '
+                '${whatsappOpened ? 'WhatsApp has opened with your quotation written out: check it and press send. ' : ''}'
+                'You can also send it by email to $constructionQuotationEmail. '
+                'Follow the answer under Menu › Help › My enquiries and quotations.'
+            : '${AppFailure.from(failure).message}\n\nYou can still send your quotation to our team on WhatsApp or by email now.'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => _open(drafts.mail),
+            icon: const Icon(Icons.mail_outline),
+            label: const Text('Email'),
+          ),
+          FilledButton.icon(
+            onPressed: () => _open(drafts.whatsapp),
+            icon: const Icon(Icons.chat_rounded),
+            label: Text(whatsappOpened ? 'WhatsApp again' : 'WhatsApp'),
+          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(failure == null ? 'Done' : 'Back')),
+        ],
+      ),
+    );
+    if (failure == null && mounted) context.pop();
   }
 
   Widget _choices(String label, String key, List<String> options) => Padding(

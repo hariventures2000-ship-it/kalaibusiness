@@ -107,9 +107,9 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
-    expect(find.text('Eco-friendly products for a greener tomorrow'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is StaggeredWords && w.text == 'Eco-friendly products for a greener tomorrow'), findsOneWidget);
     expect(find.text(categories.first.name), findsWidgets);
-    await tester.drag(find.text('Eco-friendly products for a greener tomorrow'), const Offset(0, -700));
+    await tester.drag(find.byWidgetPredicate((w) => w is StaggeredWords && w.text == 'Eco-friendly products for a greener tomorrow'), const Offset(0, -700));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text(products.first.name, skipOffstage: false), findsWidgets);
     expect(tester.takeException(), isNull);

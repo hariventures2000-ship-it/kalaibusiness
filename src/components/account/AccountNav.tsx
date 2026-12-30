@@ -39,7 +39,7 @@ export function AccountNav({ unread }: { unread: number }) {
               <SiteLink
                 href={href}
                 aria-current={isCurrent ? "page" : undefined}
-                className={`${row} ${isCurrent ? "bg-violet-deep font-medium text-white" : "text-muted hover:bg-white/8 hover:text-white"}`}
+                className={`${row} ${isCurrent ? "bg-violet-deep font-medium text-white" : "text-muted hover:bg-white/8 hover:text-fg"}`}
               >
                 <Icon aria-hidden="true" className="size-5 shrink-0" />
                 {t(`nav.${key}`)}
@@ -54,7 +54,7 @@ export function AccountNav({ unread }: { unread: number }) {
         })}
         <li className="lg:mt-1 lg:border-t lg:border-line lg:pt-1">
           <form action={signOut}>
-            <button type="submit" className={`${row} w-full text-muted hover:bg-white/8 hover:text-white`}>
+            <button type="submit" className={`${row} w-full text-muted hover:bg-white/8 hover:text-fg`}>
               <LogOut aria-hidden="true" className="size-5 shrink-0" /> {t("signOut")}
             </button>
           </form>

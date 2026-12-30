@@ -52,7 +52,7 @@ export function SceneIndicator() {
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className={`pointer-events-none fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 sm:bottom-5 ${stepAside ? "max-lg:hidden" : ""}`}
         >
-          <div className="pointer-events-auto flex flex-col items-center rounded-2xl border border-white/20 bg-navy/85 px-3 py-1 lg:flex-row lg:gap-3 lg:rounded-full lg:px-5 text-white shadow-[0_18px_40px_-18px_#000] backdrop-blur-xl">
+          <div className="pointer-events-auto flex flex-col items-center rounded-2xl border border-white/20 bg-navy/85 px-3 py-1 lg:flex-row lg:gap-3 lg:rounded-full lg:px-5 text-fg shadow-[0_18px_40px_-18px_#000] backdrop-blur-xl">
             {active !== "contact" && active !== "location" && (
               <div className="flex h-7 items-center gap-2.5 text-[0.8rem] whitespace-nowrap sm:text-sm lg:h-9">
                 <AnimatePresence mode="wait" initial={false}>
@@ -67,8 +67,8 @@ export function SceneIndicator() {
                     <span className="font-semibold text-cyan">{t(scenes[index].label)}</span>
                     {next && (
                       <>
-                        <ArrowRight aria-hidden="true" className="size-3.5 text-white/60" />
-                        <SiteLink href={`/#${next.id}`} aria-label={t("next", { section: t(next.label) })} className="py-1.5 text-white/85 hover:text-white">
+                        <ArrowRight aria-hidden="true" className="size-3.5 text-muted" />
+                        <SiteLink href={`/#${next.id}`} aria-label={t("next", { section: t(next.label) })} className="py-1.5 text-muted hover:text-fg">
                           {t(next.label)}
                         </SiteLink>
                       </>

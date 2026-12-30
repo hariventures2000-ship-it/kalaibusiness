@@ -38,7 +38,7 @@ export function VehiclePicker({ vehicles, selected, onChoose, minSeats = 1 }: Ve
             aria-pressed={item === group}
             onClick={() => setGroup(item)}
             className={`min-h-11 rounded-full border px-5 transition-colors ${
-              item === group ? "border-cyan bg-cyan font-semibold text-ink" : "border-line text-muted hover:border-cyan hover:text-white"
+              item === group ? "border-cyan bg-cyan font-semibold text-ink" : "border-line text-muted hover:border-cyan hover:text-fg"
             }`}
           >
             {t(`groups.${item}`)}
@@ -60,7 +60,7 @@ export function VehiclePicker({ vehicles, selected, onChoose, minSeats = 1 }: Ve
                   <Image src={vehicle.image} alt={vehicle.name} fill sizes="(min-width: 64rem) 28rem, (min-width: 40rem) 50vw, 100vw" className="object-cover" />
                 ) : (
                   <>
-                    <Icon aria-hidden="true" strokeWidth={1.1} className="size-20 text-white/55" />
+                    <Icon aria-hidden="true" strokeWidth={1.1} className="size-20 text-fg/55" />
                     <span className="text-sm text-muted">{t("vehicle.noPhoto")}</span>
                   </>
                 )}

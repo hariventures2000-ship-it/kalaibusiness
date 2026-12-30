@@ -20,7 +20,7 @@ const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-
 // Only downloaded when Tamil letters are on the page.
 const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-tamil", display: "swap", preload: false });
 
-export const viewport: Viewport = { themeColor: "#0a0d1f", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0a0d1f", colorScheme: "dark light" };
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
@@ -41,7 +41,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   // Reading the nonce also makes every page render per request, which the security policy needs.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   // Only decides which label the menu shows. Protected pages verify the session themselves.
-  const isSignedIn = (await cookies()).getAll().some(({ name }) => /^sb-.*-auth-token(\.\d+)?$/.test(name));
+  const cookieStore = await cookies();
+  const isSignedIn = cookieStore.getAll().some(({ name }) => /^sb-.*-auth-token(\.\d+)?$/.test(name));
+  // Light or dark, chosen with the switch in the menu (ThemeToggle). The site's own design is dark.
+  const theme = cookieStore.get("theme")?.value === "light" ? "light" : "dark";
   const [t, messages, company] = await Promise.all([getTranslations("common"), getMessages(), getCompany()]);
 
   const organization = {
@@ -56,7 +59,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   };
 
   return (
-    <html lang={locale} className={`${archivo.variable} ${tamil.variable}`}>
+    <html lang={locale} data-theme={theme} className={`${archivo.variable} ${tamil.variable}`}>
       <body>
         {/* Content that animates in must still be readable when JavaScript is unavailable. */}
         <noscript>

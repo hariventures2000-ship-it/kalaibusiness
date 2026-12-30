@@ -11,6 +11,7 @@ import { navItems } from "@/data/navigation";
 import { usePathname } from "@/i18n/navigation";
 import { useActiveScene } from "@/lib/use-active-scene";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { ThemeToggle } from "./ThemeToggle";
 import { buttonClass } from "./ui/Button";
 import { Logo, LogoMark } from "./ui/Logo";
 import { SiteLink } from "./ui/SiteLink";
@@ -139,7 +140,7 @@ export function Navbar({ isSignedIn }: { isSignedIn: boolean }) {
             data-item=""
             aria-current={isActive ? (pathname === href ? "page" : "true") : undefined}
             className={`group relative inline-flex min-h-11 items-center rounded-full px-1.5 text-[0.84rem] whitespace-nowrap transition-colors xl:px-3 xl:text-[0.92rem] xl:lang-ta:px-2 lang-ta:text-[0.74rem] xl:lang-ta:text-[0.8rem] ${
-              isActive ? "text-white" : "text-[#bcc1da] hover:text-white"
+              isActive ? "text-fg" : "text-muted hover:text-fg"
             }`}
           >
             {t(label)}
@@ -166,7 +167,7 @@ export function Navbar({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <header ref={headerRef} onKeyDown={handleKeys} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4 print:hidden">
       <div
-        className={`glass relative z-10 mx-auto max-w-[86rem] rounded-full px-2 py-2 text-white transition-[background-color,box-shadow] duration-[1100ms] ease-out-soft xl:px-3 ${
+        className={`glass relative z-10 mx-auto max-w-[86rem] rounded-full px-2 py-2 text-fg transition-[background-color,box-shadow] duration-[1100ms] ease-out-soft xl:px-3 ${
           docked || open ? "!bg-navy/80 shadow-[0_18px_50px_-20px_rgb(3_5_20/0.9)]" : "!bg-navy/35"
         }`}
       >
@@ -208,7 +209,8 @@ export function Navbar({ isSignedIn }: { isSignedIn: boolean }) {
               {menu(navItems.slice(3))}
             </ul>
             <div className={slot}>
-              <div data-item="" className="px-1">
+              <div data-item="" className="flex items-center gap-1 px-1">
+                <ThemeToggle />
                 <LanguageSwitch compact />
               </div>
             </div>
@@ -228,8 +230,9 @@ export function Navbar({ isSignedIn }: { isSignedIn: boolean }) {
         <div className="flex items-center justify-between gap-2 lg:hidden">
           <div className="pl-2">{brand}</div>
           <div className="flex items-center gap-1">
-            {/* The narrowest phones switch language inside the menu instead. */}
-            <div className="max-[23.75rem]:hidden">
+            <ThemeToggle />
+            {/* Narrow phones switch language inside the menu instead. */}
+            <div className="max-[26.5rem]:hidden">
               <LanguageSwitch compact />
             </div>
             <button
@@ -283,7 +286,7 @@ export function Navbar({ isSignedIn }: { isSignedIn: boolean }) {
                       onClick={close}
                       aria-current={item.section === active ? "true" : undefined}
                       className={`card-title flex min-h-13 items-center border-b border-white/10 text-xl ${
-                        item.section === active ? "text-cyan" : "text-white"
+                        item.section === active ? "text-accent" : "text-fg"
                       }`}
                     >
                       {t(item.label)}
