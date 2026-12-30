@@ -59,10 +59,9 @@ export function LiveMap({ drivers, selected, onSelect, trail, labels }: LiveMapP
       if (cancelled || !box.current || map.current) return;
       leaflet.current = L;
       map.current = L.map(box.current, { zoomControl: true, attributionControl: true, preferCanvas: true }).setView([11.1271, 78.6569], 7); // Tamil Nadu
-      // OpenStreetMap tiles, fetched and cached by this portal's server (see app/api/tiles), so a
-      // browser that strips the Referer can no longer get the map blocked.
+      // Google map tiles, fetched by this portal's server (see app/api/tiles) so the key stays private.
       L.tileLayer("/api/tiles/{z}/{x}/{y}", {
-        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19, attribution: "Map data &copy; Google",
       }).addTo(map.current);
       overlay.current = L.layerGroup().addTo(map.current);
       setReady(true);
