@@ -27,13 +27,19 @@ export interface CompanyDetails {
 
 export const company: CompanyDetails = {
   name: "Kalai Agency",
-  phone: null,
-  whatsapp: null,
-  email: null,
-  address: null,
-  coordinates: null,
+  phone: "+91 78718 81188",
+  whatsapp: "+91 78718 81188",
+  email: "support@kalaibusiness.com",
+  address: "Near Anbunagar, Chinnamuthalaipatty Main Road, Namakkal - 637001, Tamil Nadu",
+  // The office's own Google Maps listing (Kalai Travels - Tours & Travels, Anbu Nagar).
+  coordinates: { lat: 11.2403452, lng: 78.1738473 },
   businessHours: null,
-  social: { facebook: null, instagram: null, linkedin: null, youtube: null },
+  social: {
+    facebook: "https://www.facebook.com/travelsbykalai",
+    instagram: "https://www.instagram.com/travelsbykalai/",
+    linkedin: null,
+    youtube: null,
+  },
 };
 
 const digits = (value: string) => value.replace(/\D/g, "");
