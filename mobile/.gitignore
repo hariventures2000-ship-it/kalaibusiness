@@ -1,0 +1,3 @@
+# Build settings with this project's real values. Make them with tool/make_env.mjs. Never commit.
+env/*.json
+!env/example.json
