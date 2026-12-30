@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { businesses } from "@/data/businesses";
 import type { CompanyDetails } from "@/data/company";
 import { getCompany } from "@/lib/content";
+import { CreatedBy } from "./ui/CreatedBy";
 import { Logo } from "./ui/Logo";
 import { Reveal } from "./ui/Reveal";
 import { SiteLink } from "./ui/SiteLink";
@@ -143,6 +144,7 @@ export async function Footer() {
             <li><SiteLink href="/terms" className={linkClass}>{t("terms")}</SiteLink></li>
           </ul>
         </div>
+        <div className="relative mt-4 flex justify-center"><CreatedBy label={t("createdBy")} className="text-muted" /></div>
       </div>
     </footer>
   );

@@ -41,7 +41,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <Sidebar
         items={items}
         brand={<Logo label={common("portal")} />}
-        labels={{ open: common("openMenu"), close: common("closeMenu"), menu: common("menu"), unread: common("unread") }}
+        labels={{ open: common("openMenu"), close: common("closeMenu"), menu: common("menu"), unread: common("unread"), createdBy: common("createdBy") }}
         footer={
           <>
             <p className="truncate text-sm text-muted">{account.name}</p>

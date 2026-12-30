@@ -4,6 +4,7 @@ import {
   Bell, Building2, CalendarClock, FileText, History, Inbox, LayoutDashboard, LifeBuoy, Menu, Navigation, UserRound, X, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { CreatedBy } from "./CreatedBy";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -16,7 +17,7 @@ interface SidebarProps {
   items: { key: string; href: string; label: string; badge?: number }[];
   brand: ReactNode;
   footer: ReactNode;
-  labels: { open: string; close: string; menu: string; unread: string };
+  labels: { open: string; close: string; menu: string; unread: string; createdBy: string };
 }
 
 export function Sidebar({ items, brand, footer, labels }: SidebarProps) {
@@ -75,7 +76,7 @@ export function Sidebar({ items, brand, footer, labels }: SidebarProps) {
             })}
           </ul>
         </nav>
-        <div className="grid gap-3 border-t border-line p-4">{footer}</div>
+        <div className="grid gap-3 border-t border-line p-4">{footer}<CreatedBy label={labels.createdBy} className="text-muted" /></div>
       </aside>
     </>
   );

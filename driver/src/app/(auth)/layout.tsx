@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { CreatedBy } from "@/components/CreatedBy";
 import { Logo } from "@/components/Logo";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -14,6 +15,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <LanguageSwitch />
       </div>
       <div className="panel p-5 sm:p-8">{isSupabaseConfigured ? children : <p>{errors("NOT_CONFIGURED")}</p>}</div>
+      <CreatedBy label={t("createdBy")} className="justify-center text-muted lg:col-span-full" />
     </main>
   );
 }

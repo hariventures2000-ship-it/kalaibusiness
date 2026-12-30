@@ -1,5 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { CreatedBy } from "@/components/ui/CreatedBy";
 import { SiteLink } from "@/components/ui/SiteLink";
 import { getCompany } from "@/lib/content";
 import { getCategories, getStoreSettings } from "@/lib/eco/catalog";
@@ -75,6 +76,7 @@ export async function StoreFooter() {
           )}
           <SiteLink href="/" className="hover:text-white">{t("agency")}</SiteLink>
         </div>
+        <div className="eco-container flex justify-center pb-6"><CreatedBy label={t("createdBy")} className="text-white/60" /></div>
       </div>
     </footer>
   );

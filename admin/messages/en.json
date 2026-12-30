@@ -51,7 +51,8 @@
     "showTravels": "Show Kalai Travels",
     "databaseTitle": "The database needs an update",
     "databaseText": "Open the SQL Editor in Supabase, run the file below once, then reload this page. No bookings, customers or payments are removed.",
-    "databaseFiles": "Run these files in the Supabase SQL editor, in this order:"
+    "databaseFiles": "Run these files in the Supabase SQL editor, in this order:",
+    "createdBy": "Created by"
   },
   "nav": {
     "overview": "Overview",

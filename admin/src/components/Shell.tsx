@@ -5,6 +5,7 @@ import {
   Plug, Radar, Settings, ShieldCheck, ShoppingBag, Star, Tags, UserRound, Users, Wallet, Wrench, X, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { CreatedBy } from "./CreatedBy";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -24,7 +25,7 @@ interface ShellProps {
   /** Sign out, at the end of the menu. */
   footer: ReactNode;
   startCollapsed: boolean;
-  labels: { open: string; close: string; menu: string; unread: string; collapse: string; expand: string };
+  labels: { open: string; close: string; menu: string; unread: string; collapse: string; expand: string; createdBy: string };
   children: ReactNode;
 }
 
@@ -95,6 +96,9 @@ export function Shell({ items, brand, tools, footer, startCollapsed, labels, chi
             <li className={collapsed ? "lg:[&_button]:justify-center lg:[&_button]:px-0 lg:[&_span]:sr-only" : ""}>{footer}</li>
           </ul>
         </nav>
+        <div className={`border-t border-line px-4 py-3 ${collapsed ? "lg:flex lg:justify-center lg:px-2" : ""}`}>
+          <CreatedBy label={labels.createdBy} compact={collapsed} className="text-muted" />
+        </div>
       </aside>
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-ink/92 px-3 py-2.5 backdrop-blur sm:gap-3 sm:px-8">

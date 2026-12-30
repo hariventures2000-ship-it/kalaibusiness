@@ -74,7 +74,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         items={menu.map((item) => ({ ...item, label: t(item.key), badge: badges[item.key] ?? 0 }))}
         brand={<Logo label={common("portal")} />}
         startCollapsed={store.get("kalai-menu")?.value === "small"}
-        labels={{ open: common("openMenu"), close: common("closeMenu"), menu: common("menu"), unread: common("unread"), collapse: common("collapseMenu"), expand: common("expandMenu") }}
+        labels={{ open: common("openMenu"), close: common("closeMenu"), menu: common("menu"), unread: common("unread"), collapse: common("collapseMenu"), expand: common("expandMenu"), createdBy: common("createdBy") }}
         footer={exit}
         tools={
           <>

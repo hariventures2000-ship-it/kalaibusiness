@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { CreatedBy } from "@/components/ui/CreatedBy";
 import { BASE_PATH, company, nav, services } from "@/lib/mnm/content";
 import { businessHome } from "@/lib/mnm/person";
 import { Socials } from "./Socials";
@@ -51,6 +52,7 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
         © 2026 KALAI CONSTRUCTION. All rights reserved. · <Link href={`${BASE_PATH}/photo-credits`}>Photo credits</Link> ·{" "}
         <Link href={home}>{signedIn ? "Back to my dashboard" : "Back to Kalai Business"}</Link>
       </p>
+      <CreatedBy label="Created by" className="mnm-legal justify-center" />
     </footer>
   );
 }

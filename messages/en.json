@@ -168,7 +168,8 @@
     "ourLocation": "Our location",
     "rights": "© 2026 Kalai Agency. All Rights Reserved.",
     "privacy": "Privacy Policy",
-    "terms": "Terms & Conditions"
+    "terms": "Terms & Conditions",
+    "createdBy": "Created by"
   },
   "enquiryForm": {
     "name": "Full Name",
@@ -1283,7 +1284,8 @@
       "payWith": "Pay securely with UPI, cards, net banking and wallets through Razorpay.",
       "cod": "Cash on delivery is available on eligible orders.",
       "agency": "Part of Kalai Agency",
-      "rights": "All rights reserved."
+      "rights": "All rights reserved.",
+      "createdBy": "Created by"
     },
     "home": {
       "heroEyebrow": "Natural. Compostable. Affordable.",

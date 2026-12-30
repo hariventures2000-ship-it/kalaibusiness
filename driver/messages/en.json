@@ -39,7 +39,8 @@
     "errorText": "Nothing was changed. Try again, and check the connection if it keeps happening.",
     "reload": "Try again",
     "unread": "unread",
-    "portal": "Driver portal"
+    "portal": "Driver portal",
+    "createdBy": "Created by"
   },
   "auth": {
     "signIn": "Sign in",
