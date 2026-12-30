@@ -28,8 +28,8 @@ export async function proxy(request: NextRequest) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    // OpenStreetMap tiles for the live tracking map.
-    `img-src 'self' data: blob: https://tile.openstreetmap.org${isSupabaseConfigured ? ` ${new URL(supabaseUrl).origin}` : ""}`,
+    // Live tracking map tiles come through this portal's own server (app/api/tiles).
+    `img-src 'self' data: blob:${isSupabaseConfigured ? ` ${new URL(supabaseUrl).origin}` : ""}`,
     "font-src 'self'",
     `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
     "frame-src 'none'",
