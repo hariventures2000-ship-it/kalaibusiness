@@ -981,7 +981,9 @@
       "checking": "Confirming your payment…",
       "paid": "Payment received. Thank you!",
       "secure": "Payments are handled by Razorpay. We never see or store your card details.",
-      "unavailable": "Online payment isn't available right now. Our team will contact you about payment."
+      "unavailable": "Online payment isn't available right now. Our team will contact you about payment.",
+      "advanceNote": "This is the {percent}% advance on a fare of {total}. You pay the remaining {rest} after our team confirms the trip.",
+      "balanceNote": "This is the remaining balance for your trip. You have already paid {paid}."
     },
     "receipt": {
       "title": "Booking receipt",

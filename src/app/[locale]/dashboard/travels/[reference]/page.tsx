@@ -42,6 +42,13 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
   const money = (value: number) => formatMoney(locale, value);
   const due = summary.due_online == null ? 0 : Number(summary.due_online);
   const canPay = due > 0 && isRazorpayConfigured && company.onlinePaymentEnabled && booking.payment_method === "online";
+  // Says what the amount is for, using the same rule as the database: an advance until staff confirm, then the balance.
+  const price = booking.final_fare ?? booking.estimated_total;
+  const paid = Number(summary.paid) - Number(summary.refunded);
+  const isAdvance = company.paymentPolicy === "advance" && ["pending", "awaiting_payment", "payment_failed"].includes(booking.status);
+  const payNote = due <= 0 || price == null ? null
+    : isAdvance ? t("pay.advanceNote", { percent: company.advancePercent, total: money(Number(price)), rest: money(Math.max(0, Number(price) - Number(summary.paid) - due)) })
+    : paid > 0 ? t("pay.balanceNote", { paid: money(paid) }) : null;
   const oneWay = booking.trip_type === "one_way" || booking.trip_type === "airport";
 
   const rows = ([
@@ -124,6 +131,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
 
           {due > 0 && booking.payment_method === "online" && (
             <Panel title={t("pay.title")}>
+              {payNote && <p className="mb-4 text-muted">{payNote}</p>}
               {canPay ? <PayButton bookingId={booking.id} amount={due} nonce={nonce} /> : <p className="text-muted">{t("pay.unavailable")}</p>}
             </Panel>
           )}
