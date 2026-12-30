@@ -6,6 +6,8 @@
  * In Google Cloud, restrict this key to those three APIs and set a daily quota.
  */
 
+import { chargedLegs } from "./booking";
+
 const key = process.env.GOOGLE_MAPS_API_KEY?.trim() ?? "";
 // For automated tests against a stand-in. Leave unset everywhere else.
 const testOrigin = process.env.GOOGLE_MAPS_TEST_ORIGIN?.replace(/\/$/, "");
@@ -35,7 +37,10 @@ export interface MeasuredRoute {
 export class MapsError extends Error {}
 
 /** Trips whose length is known from the map. Hire by the hour or day depends on the customer's plans. */
-const legs: Partial<Record<string, number>> = { one_way: 1, airport: 1, round_trip: 2, outstation: 2 };
+// Charged distance (see chargedLegs): one way pays the driver's return, round trip and outstation are there and back.
+const legs: Partial<Record<string, number>> = { airport: 1, ...chargedLegs };
+// Time on the road for the customer: a one-way customer travels one way, whoever drives back.
+const travelLegs: Partial<Record<string, number>> = { round_trip: 2, outstation: 2 };
 export const isMeasuredTrip = (tripType: string) => Boolean(legs[tripType]);
 
 const PLACE_ID = /^[\w-]{10,300}$/;
@@ -98,7 +103,7 @@ export async function measureRoute(tripType: string, pickupId: string, dropId: s
   const times = legs[tripType] ?? 1;
   return {
     distanceKm: Math.max(1, Math.ceil((route.distanceMeters * times) / 1000)),
-    durationMinutes: Math.max(1, Math.ceil((seconds * times) / 60)),
+    durationMinutes: Math.max(1, Math.ceil((seconds * (travelLegs[tripType] ?? 1)) / 60)),
     polyline: shortenPolyline(route.polyline?.encodedPolyline ?? ""),
     pickup: [round6(start.latitude), round6(start.longitude)],
     drop: [round6(end.latitude), round6(end.longitude)],

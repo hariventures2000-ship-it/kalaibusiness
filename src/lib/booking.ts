@@ -6,6 +6,21 @@ export const isBookingReference = (value: string) => /^(KLT-\d{4}-\d{6}|KT-\d{6}
 export const tripTypes = ["one_way", "round_trip", "local_rental", "outstation", "multi_day", "airport"] as const;
 export type TripType = (typeof tripTypes)[number];
 
+/**
+ * How many times the pickup-to-drop distance is charged.
+ * - One way: the trip, plus the driver's drive back with the empty vehicle, which the customer pays for.
+ * - Round trip and outstation: there and back, so two trips.
+ * Airport transfers and hire by the hour or day are charged on the distance as given.
+ * The Kalai Business app uses the same rule (kalai_core TripType.chargedLegs).
+ */
+export const chargedLegs: Partial<Record<TripType, number>> = { one_way: 2, round_trip: 2, outstation: 2 };
+export const chargedKm = (tripType: TripType, km: number | null) => (km == null ? null : km * (chargedLegs[tripType] ?? 1));
+/** Which explanation goes with the charged distance, if any. */
+export const distanceBasis = (tripType: TripType): "driverReturn" | "thereAndBack" | null =>
+  tripType === "one_way" ? "driverReturn" : chargedLegs[tripType] ? "thereAndBack" : null;
+/** Bookings made from this moment use the rule above (one-way trips made before it were charged once). */
+export const chargedLegsSince = "2026-12-30T18:00:00Z";
+
 export const vehicleGroups = ["car", "tempo_traveller", "minivan", "bus"] as const;
 export type VehicleGroup = (typeof vehicleGroups)[number];
 

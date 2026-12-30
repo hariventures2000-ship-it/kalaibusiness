@@ -5,7 +5,7 @@ import { getFormatter, getLocale } from "next-intl/server";
 import { after } from "next/server";
 import { z } from "zod";
 import { getAccount } from "@/lib/auth";
-import { fromIndiaTime, tripTypes, type Fare, type RouteSummary, type TripDetails } from "@/lib/booking";
+import { chargedKm, fromIndiaTime, tripTypes, type Fare, type RouteSummary, type TripDetails } from "@/lib/booking";
 import { databaseCode } from "@/lib/database-error";
 import { EMAIL, isPhone } from "@/lib/enquiry";
 import { isMapsConfigured, isMeasuredTrip, isPlaceId, measureRoute, suggestPlaces, type MeasuredRoute, type PlaceSuggestion } from "@/lib/maps";
@@ -123,7 +123,8 @@ export async function quoteTrip(trip: TripDetails): Promise<{ ok: true; fare: Fa
     p_trip_type: tripType,
     p_starts_at: start.toISOString(),
     p_ends_at: end?.toISOString() ?? null,
-    p_distance_km: route?.distanceKm ?? distance,
+    // A typed distance is pickup to drop; the charged distance follows the trip type (chargedLegs).
+    p_distance_km: route?.distanceKm ?? chargedKm(tripType, distance),
     p_passengers: Number.isInteger(passengers) && passengers > 0 ? Math.min(passengers, 1000) : 1,
     // Counted the same way the database counts them when the booking is made.
     p_stops: stops.filter((stop) => stop.text.trim().length >= 3).length,
@@ -178,7 +179,7 @@ export async function createBooking(requestId: string, trip: TripDetails): Promi
           pickup_lat: measured.pickup[0], pickup_lng: measured.pickup[1], drop_lat: measured.drop[0], drop_lng: measured.drop[1],
         },
       }).single<{ id: string; reference: string }>()
-    : await supabase.rpc("create_booking", { ...shared, p_distance_km: distance }).single<{ id: string; reference: string }>();
+    : await supabase.rpc("create_booking", { ...shared, p_distance_km: chargedKm(tripType, distance) }).single<{ id: string; reference: string }>();
   if (error) return { ok: false, code: databaseCode(error) };
 
   const locale = (await getLocale()) as Locale;

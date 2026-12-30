@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { createBooking, quoteTrip } from "@/actions/booking";
 import { useRouter } from "@/i18n/navigation";
-import { fromIndiaTime, tripTypes, type Fare, type PaymentMethod, type RouteSummary, type TripDetails, type TripType, type Vehicle } from "@/lib/booking";
+import { chargedKm, distanceBasis, fromIndiaTime, tripTypes, type Fare, type PaymentMethod, type RouteSummary, type TripDetails, type TripType, type Vehicle } from "@/lib/booking";
 import { buttonClass } from "../ui/Button";
 import { Field, FormMessage, TextField } from "../ui/Form";
 import { SiteLink } from "../ui/SiteLink";
@@ -81,6 +81,10 @@ export function BookingWizard({
   const types = tripTypes.filter((type) => (type !== "airport" || airportEnabled) && !disabledTripTypes.includes(type));
   const isOneWay = trip.tripType === "one_way" || trip.tripType === "airport";
   const canMeasure = mapsEnabled && measuredTypes.includes(trip.tripType);
+  // One way pays the driver's return; round trip and outstation are there and back (chargedLegs).
+  const basis = distanceBasis(trip.tripType);
+  const typedKm = trip.distance ? Number(trip.distance) : null;
+  const charged = route ? route.distanceKm : chargedKm(trip.tripType, typedKm);
   const allChosen = Boolean(trip.pickupPlaceId && trip.dropPlaceId && trip.stops.every((stop) => stop.placeId));
   const payments: PaymentMethod[] = ["pay_later", ...(cashEnabled ? ["cash" as const] : []), ...(onlineEnabled ? ["online" as const] : [])];
 
@@ -200,7 +204,7 @@ export function BookingWizard({
       [t("review.stops"), stops.length > 0 && stops.join(" → ")],
       [t("review.start"), start && dateTime(start)],
       [t(isOneWay ? "review.endEstimated" : "review.end"), fare?.ends_at && dateTime(new Date(fare.ends_at))],
-      [t("review.distance"), route ? t("review.kmMeasured", { count: route.distanceKm }) : trip.distance && t("review.km", { count: Number(trip.distance) })],
+      [t("review.distance"), charged != null && <>{t(route ? "review.kmMeasured" : "review.km", { count: charged })}{basis && <span className="block text-sm text-muted">{t(`review.${basis}`, { km: Math.round(charged / 2) })}</span>}</>],
       [t("review.duration"), route && hoursAndMinutes(route.durationMinutes)],
       [t("review.passengers"), trip.passengers],
       [t("review.luggage"), trip.luggage && t("review.bags", { count: Number(trip.luggage) })],
@@ -349,7 +353,7 @@ export function BookingWizard({
                 {canMeasure && allChosen ? (
                   <p className="flex items-start gap-2 text-[0.95rem] text-muted sm:col-span-2"><Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-cyan" /> {t("journey.willMeasure")}</p>
                 ) : (
-                  <TextField label={t("journey.distance")} hint={t(canMeasure ? "journey.distanceHintMaps" : "journey.distanceHint")} inputMode="numeric" value={trip.distance} onChange={set("distance")} maxLength={5} error={errors.distance} />
+                  <TextField label={t(basis ? "journey.distanceOneWay" : "journey.distance")} hint={`${t(canMeasure ? "journey.distanceHintMaps" : "journey.distanceHint")}${basis ? ` ${t(`journey.${basis}`)}` : ""}`} inputMode="numeric" value={trip.distance} onChange={set("distance")} maxLength={5} error={errors.distance} />
                 )}
               </>
             )}
@@ -359,7 +363,7 @@ export function BookingWizard({
                 <div className="grid content-start gap-4 sm:col-span-2 lg:col-span-1">
                   <div className="rounded-2xl border border-line bg-black/20 p-5">
                     <h3 className="card-title mb-3 text-lg">{t(fare.status === "manual" ? "fare.manualTitle" : "fare.title")}</h3>
-                    <FareBreakdown fare={fare} distance={route ? route.distanceKm : trip.distance ? Number(trip.distance) : null} />
+                    <FareBreakdown fare={fare} distance={charged} />
                   </div>
                   {route && (
                     <div className="overflow-hidden rounded-2xl border border-line bg-black/20">
@@ -368,7 +372,7 @@ export function BookingWizard({
                         <img src={mapPreview} alt={t("fare.mapAlt", { pickup: trip.pickup, drop: trip.drop })} width={640} height={360} className="aspect-video w-full bg-[#151a36] object-cover" />
                       )}
                       <p className="flex flex-wrap gap-x-5 gap-y-1 p-4 text-[0.95rem]">
-                        <span><span className="text-muted">{t("review.distance")}:</span> {t("review.kmMeasured", { count: route.distanceKm })}</span>
+                        <span><span className="text-muted">{t("review.distance")}:</span> {t("review.kmMeasured", { count: route.distanceKm })}{basis && ` (${t(`review.${basis}`, { km: Math.round(route.distanceKm / 2) })})`}</span>
                         <span><span className="text-muted">{t("review.duration")}:</span> {hoursAndMinutes(route.durationMinutes)}</span>
                       </p>
                     </div>
@@ -399,7 +403,7 @@ export function BookingWizard({
                 <div className="sm:col-span-2 lg:col-span-1">
                   <div className="rounded-2xl border border-line bg-black/20 p-5">
                     <h3 className="card-title mb-3 text-lg">{t(fare.status === "manual" ? "fare.manualTitle" : "fare.title")}</h3>
-                    <FareBreakdown fare={fare} distance={route ? route.distanceKm : trip.distance ? Number(trip.distance) : null} />
+                    <FareBreakdown fare={fare} distance={charged} />
                   </div>
                   {payments.length > 1 && (
                     <fieldset className="mt-5">

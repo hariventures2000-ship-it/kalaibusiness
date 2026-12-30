@@ -99,6 +99,15 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                 if (b.endsAt != null && b.tripType.needsEnd)
                   InfoRow(icon: Icons.event_available_rounded, label: 'Ends', value: '${Fmt.date(b.endsAt)} · ${Fmt.time(b.endsAt)}'),
                 InfoRow(icon: Icons.alt_route_rounded, label: 'Trip', value: '${b.tripType.label} · ${b.passengers} passenger${b.passengers == 1 ? '' : 's'}'),
+                if (b.distanceKm case final km?)
+                  InfoRow(
+                    icon: Icons.straighten_rounded,
+                    label: 'Distance charged',
+                    value: [
+                      '$km km',
+                      if (!b.createdAt.isBefore(TripType.chargedLegsSince)) ?b.tripType.chargedBreakdown(km),
+                    ].join('\n'),
+                  ),
                 if (b.requirements != null && b.requirements!.isNotEmpty) InfoRow(icon: Icons.notes_rounded, label: 'Requirements', value: b.requirements!),
               ],
             ),

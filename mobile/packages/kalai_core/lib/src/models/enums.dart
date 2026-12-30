@@ -66,6 +66,33 @@ enum TripType {
   /// One-way and airport trips have no return time; the database works out the end.
   bool get needsEnd => this != oneWay && this != airport;
 
+  /// How many times the pickup-to-drop distance is charged, the same rule as the website
+  /// (src/lib/booking.ts `chargedLegs`): one way pays the driver's drive back, round trip and
+  /// outstation are there and back. Airport transfers and hire by the hour or day: as given.
+  int get chargedLegs => switch (this) { oneWay || roundTrip || outstation => 2, _ => 1 };
+
+  int? chargedKm(int? km) => km == null ? null : km * chargedLegs;
+
+  /// Helper text under the distance field.
+  String get distanceHint => switch (this) {
+        oneWay => "One-way fares are charged for twice this distance: your trip and the driver's drive back.",
+        roundTrip || outstation => 'Charged for twice this distance: there and back.',
+        _ => 'For the whole trip. Helps us estimate the fare. Staff confirm the final price.',
+      };
+
+  /// How a charged distance is made up, or null when it is charged as given.
+  String? chargedBreakdown(int chargedKm) {
+    final half = (chargedKm / 2).round();
+    return switch (this) {
+      oneWay => "$half km to the drop + $half km for the driver's return",
+      roundTrip || outstation => '$half km there + $half km back',
+      _ => null,
+    };
+  }
+
+  /// Bookings made from this moment use the rule above (one-way trips before it were charged once).
+  static final chargedLegsSince = DateTime.utc(2026, 12, 30, 18);
+
   static TripType parse(Object? value) => TripType.values.firstWhere((t) => t.db == value, orElse: () => TripType.oneWay);
 }
 

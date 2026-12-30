@@ -9,7 +9,7 @@ import { CancelBooking, PayButton } from "@/components/booking/BookingActions";
 import { FareBreakdown } from "@/components/booking/FareBreakdown";
 import { ButtonLink } from "@/components/ui/Button";
 import { requireAccount } from "@/lib/auth";
-import { isTrackable, isBookingReference } from "@/lib/booking";
+import { chargedLegsSince, distanceBasis, isTrackable, isBookingReference } from "@/lib/booking";
 import { getCompany } from "@/lib/content";
 import { getBooking } from "@/lib/customer";
 import { formatMoney } from "@/lib/money";
@@ -50,6 +50,8 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
     : isAdvance ? t("pay.advanceNote", { percent: company.advancePercent, total: money(Number(price)), rest: money(Math.max(0, Number(price) - Number(summary.paid) - due)) })
     : paid > 0 ? t("pay.balanceNote", { paid: money(paid) }) : null;
   const oneWay = booking.trip_type === "one_way" || booking.trip_type === "airport";
+  // Only bookings made under the current rule say how the distance was charged.
+  const basis = new Date(booking.created_at) >= new Date(chargedLegsSince) ? distanceBasis(booking.trip_type) : null;
 
   const rows = ([
     [t("review.vehicle"), booking.vehicle_name],
@@ -58,7 +60,10 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
     [t("review.stops"), booking.stops?.length ? booking.stops.join(" → ") : null],
     [t("review.start"), dateTime(booking.starts_at)],
     [t(oneWay ? "review.endEstimated" : "review.end"), booking.ends_at && dateTime(booking.ends_at)],
-    [t("review.distance"), booking.distance_km && t(booking.route_source === "maps" ? "review.kmMeasured" : "review.km", { count: Number(booking.distance_km) })],
+    [t("review.distance"), booking.distance_km && <>
+      {t(booking.route_source === "maps" ? "review.kmMeasured" : "review.km", { count: Number(booking.distance_km) })}
+      {basis && <span className="block text-sm text-muted">{t(`review.${basis}`, { km: Math.round(Number(booking.distance_km) / 2) })}</span>}
+    </>],
     [t("review.duration"), booking.duration_minutes && t("review.minutes", { count: booking.duration_minutes })],
     [t("review.passengers"), booking.passenger_count],
     [t("review.luggage"), booking.luggage_bags != null && t("review.bags", { count: booking.luggage_bags })],

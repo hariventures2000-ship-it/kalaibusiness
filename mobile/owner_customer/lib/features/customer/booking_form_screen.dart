@@ -84,6 +84,9 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
     return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
+  /// The distance typed is pickup to drop; the charged distance follows the trip type.
+  int? get _chargedKm => _tripType.chargedKm(int.tryParse(_distance.text.trim()));
+
   Future<void> _quote() async {
     if (!_form.currentState!.validate()) return;
     if (_vehicleId == null) {
@@ -101,7 +104,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
             tripType: _tripType,
             startsAt: _start,
             endsAt: _end,
-            distanceKm: int.tryParse(_distance.text.trim()),
+            distanceKm: _chargedKm,
             passengers: _passengers,
           );
       if (mounted) setState(() => _fare = fare);
@@ -124,7 +127,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
             drop: _drop.text,
             startsAt: _start,
             endsAt: _end,
-            distanceKm: int.tryParse(_distance.text.trim()),
+            distanceKm: _chargedKm,
             passengers: _passengers,
             contactName: _name.text,
             contactPhone: _phone.text,
@@ -209,10 +212,11 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
             TextFormField(
               controller: _distance,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Approximate distance in km (optional)',
-                helperText: 'Helps us estimate the fare. Staff confirm the final price.',
-                prefixIcon: Icon(Icons.straighten_rounded),
+              decoration: InputDecoration(
+                labelText: _tripType.chargedLegs > 1 ? 'Distance from pickup to drop in km (optional)' : 'Approximate distance in km (optional)',
+                helperText: _tripType.distanceHint,
+                helperMaxLines: 3,
+                prefixIcon: const Icon(Icons.straighten_rounded),
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return null;
@@ -286,7 +290,24 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
             const SizedBox(height: 8),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 250),
-              child: _fare == null ? const SizedBox.shrink() : _FareCard(key: ValueKey(_fare), fare: _fare!),
+              child: _fare == null
+                  ? const SizedBox.shrink()
+                  : Column(
+                      key: ValueKey(_fare),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_chargedKm case final km? when _tripType.chargedBreakdown(km) != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: InfoRow(
+                              icon: Icons.straighten_rounded,
+                              label: 'Charged distance: $km km',
+                              value: _tripType.chargedBreakdown(km)!,
+                            ),
+                          ),
+                        _FareCard(fare: _fare!),
+                      ],
+                    ),
             ),
             const SizedBox(height: 16),
             if (_fare == null)
@@ -364,7 +385,7 @@ class _Stepper extends StatelessWidget {
 }
 
 class _FareCard extends StatelessWidget {
-  const _FareCard({super.key, required this.fare});
+  const _FareCard({required this.fare});
   final Fare fare;
 
   @override

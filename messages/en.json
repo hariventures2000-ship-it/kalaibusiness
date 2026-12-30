@@ -827,7 +827,10 @@
       "luggage": "Luggage bags (optional)",
       "luggageHint": "Helps us choose a vehicle with enough space.",
       "willMeasure": "We'll measure the distance along the roads for an accurate fare.",
-      "distanceHintMaps": "Choose places from the suggestions and we'll measure it for you, or enter it here."
+      "distanceHintMaps": "Choose places from the suggestions and we'll measure it for you, or enter it here.",
+      "distanceOneWay": "Distance from pickup to drop in km (optional)",
+      "driverReturn": "One-way fares are charged for twice this distance: your trip and the driver's drive back.",
+      "thereAndBack": "Charged for twice this distance: there and back."
     },
     "passengers": {
       "title": "Who is travelling?",
@@ -863,6 +866,8 @@
       "note": "This sends a booking request. The vehicle is reserved once our team confirms it.",
       "stops": "Stops",
       "kmMeasured": "{count} km by road",
+      "driverReturn": "{km} km to the drop plus {km} km for the driver's return",
+      "thereAndBack": "{km} km there and {km} km back",
       "minutes": "{count, plural, one {# minute} other {# minutes}}",
       "hoursMinutes": "{hours} h {minutes} min",
       "luggage": "Luggage",
