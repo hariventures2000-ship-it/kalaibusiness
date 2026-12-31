@@ -17,6 +17,7 @@ class KalaiTravelsApp extends ConsumerWidget {
         darkTheme: KalaiTheme.dark(),
         themeMode: mode,
         debugShowCheckedModeBanner: false,
+        builder: (context, child) => GlassBackdrop(child: child ?? const SizedBox.shrink()),
         home: const NotConfiguredScreen(),
       );
     }
@@ -26,7 +27,7 @@ class KalaiTravelsApp extends ConsumerWidget {
       darkTheme: KalaiTheme.dark(),
       themeMode: mode,
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => clampTextScale(context, child),
+      builder: (context, child) => GlassBackdrop(child: clampTextScale(context, child)),
       routerConfig: ref.watch(routerProvider),
     );
   }

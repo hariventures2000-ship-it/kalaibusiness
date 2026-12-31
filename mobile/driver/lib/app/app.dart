@@ -20,6 +20,7 @@ class KalaiDriverApp extends ConsumerWidget {
         darkTheme: KalaiTheme.dark(),
         themeMode: mode,
         debugShowCheckedModeBanner: false,
+        builder: (context, child) => GlassBackdrop(child: child ?? const SizedBox.shrink()),
         home: const Scaffold(
           body: SafeArea(
             child: EmptyState(
@@ -37,7 +38,7 @@ class KalaiDriverApp extends ConsumerWidget {
       darkTheme: KalaiTheme.dark(),
       themeMode: mode,
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => clampTextScale(context, child),
+      builder: (context, child) => GlassBackdrop(child: clampTextScale(context, child)),
       routerConfig: ref.watch(driverRouterProvider),
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'glass.dart';
+
 /// Keeps the phone's text-size setting but stops very large sizes from breaking layouts:
 /// text grows up to [max] times, which still helps people who use bigger text.
 Widget clampTextScale(BuildContext context, Widget? child, {double max = 1.15}) {
@@ -29,9 +31,7 @@ class CompactNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: Theme.of(context).navigationBarTheme.backgroundColor ?? scheme.surfaceContainer,
-      elevation: 3,
+    return GlassBar(
       child: SafeArea(
         top: false,
         child: SizedBox(
@@ -54,12 +54,14 @@ class CompactNavBar extends StatelessWidget {
                             AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                              // The current section: the websites' glowing violet-to-cyan pill.
                               decoration: BoxDecoration(
-                                color: i == selected ? scheme.primary.withValues(alpha: 0.18) : Colors.transparent,
+                                gradient: i == selected ? Glass.activeGradient : null,
+                                boxShadow: i == selected ? Glass.activeGlow : null,
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Icon(i == selected ? item.selectedIcon : item.icon,
-                                  size: 24, color: i == selected ? scheme.primary : scheme.onSurfaceVariant),
+                                  size: 24, color: i == selected ? Colors.white : scheme.onSurfaceVariant),
                             ),
                             const SizedBox(height: 4),
                             SizedBox(
