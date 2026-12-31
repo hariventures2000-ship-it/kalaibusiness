@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Heart, Home, LayoutGrid, Leaf, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { Heart, Home, LayoutGrid, Leaf, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
@@ -149,15 +149,6 @@ export function StoreHeader({ announcement, signedIn }: { announcement: string |
 
   return (
     <>
-      {/* The way back to the main Kalai Business site, on every screen size. */}
-      <div className="eco-no-print border-b border-[var(--line)] bg-[var(--eco-cream)]">
-        <div className="eco-container flex min-h-9 items-center">
-          <SiteLink href="/" className="inline-flex min-h-9 items-center gap-1.5 text-[0.86rem] font-medium text-[var(--eco-forest)] hover:underline hover:underline-offset-4">
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            {t("backToBusiness")}
-          </SiteLink>
-        </div>
-      </div>
       {announcement && (
         <p className="bg-[var(--eco-forest)] px-4 py-2 text-center text-[0.86rem] font-medium text-[var(--eco-beige)]">{announcement}</p>
       )}
@@ -180,6 +171,12 @@ export function StoreHeader({ announcement, signedIn }: { announcement: string |
                   </SiteLink>
                 </li>
               ))}
+              {/* Back to the main site, as the construction site's menu does. Signed in: the dashboard. */}
+              <li>
+                <SiteLink href={signedIn ? "/dashboard" : "/"} className="rounded-full px-3 py-2 text-[0.95rem] font-medium whitespace-nowrap text-[var(--fg)] transition-colors hover:text-[var(--eco-forest)]">
+                  {t("backToBusiness")}
+                </SiteLink>
+              </li>
             </ul>
           </nav>
           <div className="ml-auto hidden w-full max-w-sm min-w-0 md:block xl:max-w-xs 2xl:max-w-sm"><SearchBox /></div>
@@ -226,9 +223,9 @@ export function StoreHeader({ announcement, signedIn }: { announcement: string |
                 ))}
                 <li><SiteLink href={storePath("/wishlist")} className="block rounded-2xl px-4 py-3 text-[1.05rem] font-medium hover:bg-[var(--eco-cream)]">{t("wishlist")}</SiteLink></li>
                 <li><SiteLink href={account} className="block rounded-2xl px-4 py-3 text-[1.05rem] font-medium hover:bg-[var(--eco-cream)]">{signedIn ? t("account") : t("signIn")}</SiteLink></li>
+                <li><SiteLink href={signedIn ? "/dashboard" : "/"} className="block rounded-2xl px-4 py-3 text-[1.05rem] font-medium hover:bg-[var(--eco-cream)]">{t("backToBusiness")}</SiteLink></li>
               </ul>
             </nav>
-            <SiteLink href="/" className="mt-4 text-sm text-muted underline underline-offset-4">{t("backToAgency")}</SiteLink>
           </div>
         </div>
       )}

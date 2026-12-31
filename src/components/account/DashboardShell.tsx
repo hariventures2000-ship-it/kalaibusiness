@@ -142,6 +142,9 @@ export function DashboardShell({ person, unread, children }: { person: ShellPers
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden print:hidden">
         <div className="absolute -top-72 right-[-14%] size-[56rem] rounded-full bg-[radial-gradient(circle,rgb(139_92_246/0.16),transparent_62%)]" />
         <div className="absolute bottom-[-30rem] left-[10%] size-[50rem] rounded-full bg-[radial-gradient(circle,rgb(56_217_248/0.08),transparent_60%)]" />
+        {/* Glows behind the glass menu, so the frosting shows. */}
+        <div className="absolute top-[-6rem] left-[-8rem] size-[30rem] rounded-full bg-[radial-gradient(circle,rgb(139_92_246/0.45),transparent_65%)]" />
+        <div className="absolute bottom-[-4rem] left-[-6rem] size-[26rem] rounded-full bg-[radial-gradient(circle,rgb(56_217_248/0.28),transparent_65%)]" />
       </div>
 
       {/* Wide screens: the menu runs the full height of the window on the left. */}
@@ -227,7 +230,7 @@ export function DashboardShell({ person, unread, children }: { person: ShellPers
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="glass-sidebar glass-sidebar-drawer absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col"
+              className="glass-sidebar absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col"
             >
               <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
                 <span className="flex items-center gap-2.5"><LogoMark className="size-8" /><span className="display text-[0.9rem] tracking-normal">KALAI AGENCY</span></span>
