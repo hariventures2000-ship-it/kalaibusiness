@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { CreatedBy } from "@/components/CreatedBy";
 import { Logo } from "@/components/Logo";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -14,7 +15,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="flex flex-wrap items-center justify-between gap-4 lg:grid lg:justify-items-start lg:gap-10">
           <Logo label={t("portal")} />
           <p className="title hidden text-[2.6rem] text-balance lg:block lang-ta:text-[2rem]">{t("portalHeadline")}</p>
-          <LanguageSwitch />
+          <div className="flex items-center gap-2"><ThemeToggle /><LanguageSwitch /></div>
         </div>
       </div>
       <div className="mx-auto w-full max-w-[27rem] rounded-3xl border border-violet/35 bg-linear-to-b from-[#231b52] to-panel p-6 shadow-[0_30px_80px_-30px_rgb(109_59_230/0.7)] sm:p-9">

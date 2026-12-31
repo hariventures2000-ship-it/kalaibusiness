@@ -145,7 +145,7 @@ export function DashboardShell({ person, unread, children }: { person: ShellPers
       </div>
 
       {/* Wide screens: the menu runs the full height of the window on the left. */}
-      <aside className="sticky top-0 z-30 hidden h-svh flex-col border-r border-line bg-[#0c1026]/90 backdrop-blur-xl lg:flex print:hidden">
+      <aside className="glass-sidebar sticky top-0 z-30 hidden h-svh flex-col lg:flex print:hidden">
         <div className={`flex h-16 shrink-0 items-center border-b border-line ${collapsed ? "justify-center px-2" : "px-5"}`}>
           <SiteLink href="/dashboard" aria-label={`Kalai Agency, ${t("nav.overview")}`} className="flex items-center gap-2.5 rounded-lg">
             <LogoMark className="size-8" />
@@ -227,7 +227,7 @@ export function DashboardShell({ person, unread, children }: { person: ShellPers
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col border-r border-line bg-navy"
+              className="glass-sidebar glass-sidebar-drawer absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col"
             >
               <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
                 <span className="flex items-center gap-2.5"><LogoMark className="size-8" /><span className="display text-[0.9rem] tracking-normal">KALAI AGENCY</span></span>

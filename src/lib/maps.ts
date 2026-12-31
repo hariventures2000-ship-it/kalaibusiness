@@ -36,11 +36,10 @@ export interface MeasuredRoute {
 
 export class MapsError extends Error {}
 
-/** Trips whose length is known from the map. Hire by the hour or day depends on the customer's plans. */
-// Charged distance (see chargedLegs): one way pays the driver's return, two-way trip and outstation are there and back.
-const legs: Partial<Record<string, number>> = { airport: 1, ...chargedLegs };
-// Time on the road for the customer: a one-way customer travels one way, whoever drives back.
-const travelLegs: Partial<Record<string, number>> = { round_trip: 2, outstation: 2 };
+/** Trips whose length is measured on the map: all of them, pickup to drop and back (see chargedLegs). */
+const legs: Partial<Record<string, number>> = chargedLegs;
+// Time on the road for the customer: on one-way and airport trips the customer travels one way and only the driver drives back.
+const travelLegs: Partial<Record<string, number>> = { round_trip: 2, local_rental: 2, outstation: 2, multi_day: 2 };
 export const isMeasuredTrip = (tripType: string) => Boolean(legs[tripType]);
 
 const PLACE_ID = /^[\w-]{10,300}$/;

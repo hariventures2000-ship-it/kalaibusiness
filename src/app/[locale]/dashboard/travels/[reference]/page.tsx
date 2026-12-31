@@ -51,7 +51,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
     : paid > 0 ? t("pay.balanceNote", { paid: money(paid) }) : null;
   const oneWay = booking.trip_type === "one_way" || booking.trip_type === "airport";
   // Only bookings made under the current rule say how the distance was charged.
-  const basis = new Date(booking.created_at) >= new Date(chargedLegsSince) ? distanceBasis(booking.trip_type) : null;
+  const basis = new Date(booking.created_at) >= new Date(chargedLegsSince(booking.trip_type)) ? distanceBasis(booking.trip_type) : null;
 
   const rows = ([
     [t("review.vehicle"), booking.vehicle_name],

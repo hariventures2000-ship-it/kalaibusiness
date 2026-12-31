@@ -17,6 +17,7 @@ export 'src/repositories/repositories.dart';
 export 'src/services/auth_service.dart';
 export 'src/services/phone_alerts.dart';
 export 'src/ui/animations.dart';
+export 'src/ui/glass.dart';
 export 'src/ui/logo.dart';
 export 'src/ui/responsive.dart';
 export 'src/ui/theme.dart';

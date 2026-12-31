@@ -21,7 +21,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
             <p className="display max-w-[16ch] text-[clamp(2rem,3.4vw,3.2rem)] lang-ta:text-[clamp(1.6rem,2.6vw,2.4rem)]">{t("aside")}</p>
             <ul className="mt-10 flex h-64 max-w-lg gap-3">
               {businesses.map(({ slug, name, paneImage, accent, icon: Icon }) => (
-                <li key={slug} className="relative flex-1 overflow-hidden rounded-3xl">
+                <li key={slug} className="keep-dark relative flex-1 overflow-hidden rounded-3xl">
                   <Image src={paneImage} alt="" fill sizes="12rem" placeholder="blur" className="object-cover" />
                   <div className="absolute inset-0 bg-linear-to-t from-ink/95 via-ink/35 to-ink/10" />
                   <p className="card-title absolute inset-x-4 bottom-4 text-base">

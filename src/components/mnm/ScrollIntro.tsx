@@ -1,5 +1,6 @@
 "use client";
 
+import { useLenis } from "lenis/react";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import "../../../public/mnm/kalai-scroll-intro/scroll-intro.css";
@@ -27,6 +28,25 @@ export function ScrollIntro() {
       stop?.();
     };
   }, [scriptReady]);
+
+  // "Skip intro": the intro script jumps with the browser's own scroll, but the site's smooth
+  // scrolling (Lenis) keeps its own position and pulled the page straight back. Lenis makes the jump
+  // instead, before the script's handler runs.
+  const lenis = useLenis();
+  useEffect(() => {
+    const button = sectionRef.current?.querySelector<HTMLButtonElement>(".si-skip");
+    if (!button || !lenis) return;
+    const skip = (event: MouseEvent) => {
+      const section = sectionRef.current;
+      if (!section) return;
+      event.stopImmediatePropagation();
+      lenis.scrollTo(section.getBoundingClientRect().bottom + window.scrollY, { immediate: true, force: true });
+      // Moves keyboard users past the intro too.
+      section.nextElementSibling?.querySelector<HTMLElement>("h1, h2, a, button")?.focus({ preventScroll: true });
+    };
+    button.addEventListener("click", skip, { capture: true });
+    return () => button.removeEventListener("click", skip, { capture: true });
+  }, [lenis]);
 
   return (
     <>

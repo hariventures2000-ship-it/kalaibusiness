@@ -65,9 +65,14 @@ class ConstructionScreen extends ConsumerWidget {
     final projects = ref.watch(constructionProjectsProvider).value ?? const <ConstructionProject>[];
     const amber = Color(0xFFF59E0B);
 
-    return _IntroGate(child: Scaffold(
-      body: CustomScrollView(
+    return Scaffold(
+      body: _IntroScroll(
+        menu: menuButton(context, color: Colors.white),
+        builder: (controller, intro) => CustomScrollView(
+        controller: controller,
         slivers: [
+          // The website's walk-in film, scrolled through like on the website.
+          SliverToBoxAdapter(child: intro),
           SliverAppBar(
             expandedHeight: 460,
             pinned: true,
@@ -225,6 +230,7 @@ class ConstructionScreen extends ConsumerWidget {
           ),
         ],
       ),
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -236,36 +242,39 @@ class ConstructionScreen extends ConsumerWidget {
           ),
         ),
       ),
-    ));
+    );
   }
 }
 
-/// Plays the website's opening film over the page the first time Construction is opened.
-class _IntroGate extends StatefulWidget {
-  const _IntroGate({required this.child});
-  final Widget child;
+/// Owns the construction page's scroll position, which also drives the opening film, and opens
+/// below the film when it was already seen since the app started.
+class _IntroScroll extends StatefulWidget {
+  const _IntroScroll({required this.builder, this.menu});
+  final Widget Function(ScrollController controller, Widget intro) builder;
+  final Widget? menu;
 
   @override
-  State<_IntroGate> createState() => _IntroGateState();
+  State<_IntroScroll> createState() => _IntroScrollState();
 }
 
-class _IntroGateState extends State<_IntroGate> {
-  bool _intro = !ConstructionIntro.shownThisLaunch;
+class _IntroScrollState extends State<_IntroScroll> {
+  ScrollController? _controller;
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        widget.child,
-        if (_intro)
-          Positioned.fill(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 500),
-              child: ConstructionIntro(key: const ValueKey('intro'), onDone: () => setState(() => _intro = false)),
-            ),
-          ),
-      ],
-    );
+    return LayoutBuilder(builder: (context, box) {
+      final height = box.maxHeight;
+      final controller = _controller ??= ScrollController(
+        initialScrollOffset: ConstructionIntro.shownThisLaunch ? ConstructionIntro.heightFor(height) : 0,
+      );
+      return widget.builder(controller, ConstructionIntro(controller: controller, viewportHeight: height, menu: widget.menu));
+    });
   }
 }
 

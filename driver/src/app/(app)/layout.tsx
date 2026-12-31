@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { signOut } from "@/actions/auth";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/Logo";
 import type { TrackingState } from "@/actions/tracking";
 import { DutyTracker } from "@/components/DutyTracker";
@@ -45,7 +46,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         footer={
           <>
             <p className="truncate text-sm text-muted">{account.name}</p>
-            <LanguageSwitch />
+            <div className="flex items-center gap-2"><ThemeToggle /><LanguageSwitch /></div>
             <form action={signOut}>
               <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-white/7 hover:text-white">
                 <LogOut aria-hidden="true" className="size-[1.15rem]" /> {auth("signOut")}

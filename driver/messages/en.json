@@ -40,7 +40,9 @@
     "reload": "Try again",
     "unread": "unread",
     "portal": "Driver portal",
-    "createdBy": "Created by"
+    "createdBy": "Created by",
+    "themeLight": "Switch to light theme",
+    "themeDark": "Switch to dark theme"
   },
   "auth": {
     "signIn": "Sign in",

@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Home, LayoutGrid, Leaf, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { ArrowLeft, Heart, Home, LayoutGrid, Leaf, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
@@ -149,6 +149,15 @@ export function StoreHeader({ announcement, signedIn }: { announcement: string |
 
   return (
     <>
+      {/* The way back to the main Kalai Business site, on every screen size. */}
+      <div className="eco-no-print border-b border-[var(--line)] bg-[var(--eco-cream)]">
+        <div className="eco-container flex min-h-9 items-center">
+          <SiteLink href="/" className="inline-flex min-h-9 items-center gap-1.5 text-[0.86rem] font-medium text-[var(--eco-forest)] hover:underline hover:underline-offset-4">
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            {t("backToBusiness")}
+          </SiteLink>
+        </div>
+      </div>
       {announcement && (
         <p className="bg-[var(--eco-forest)] px-4 py-2 text-center text-[0.86rem] font-medium text-[var(--eco-beige)]">{announcement}</p>
       )}

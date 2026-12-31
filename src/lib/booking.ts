@@ -7,19 +7,25 @@ export const tripTypes = ["one_way", "round_trip", "local_rental", "outstation",
 export type TripType = (typeof tripTypes)[number];
 
 /**
- * How many times the pickup-to-drop distance is charged.
- * - One way: the trip, plus the driver's drive back with the empty vehicle, which the customer pays for.
- * - Two-way trip and outstation: there and back, so two trips.
- * Airport transfers and hire by the hour or day are charged on the distance as given.
+ * How many times the pickup-to-drop distance is charged. Every trip starts at the pickup, reaches the
+ * drop and the vehicle comes back to the pickup, so every trip type counts the distance twice:
+ * - One way and airport: the customer's trip, plus the driver's drive back with the empty vehicle.
+ * - Two-way, local rental, outstation and multi-day: the customer goes there and comes back.
  * The Kalai Business app uses the same rule (kalai_core TripType.chargedLegs).
  */
-export const chargedLegs: Partial<Record<TripType, number>> = { one_way: 2, round_trip: 2, outstation: 2 };
+export const chargedLegs: Record<TripType, number> = { one_way: 2, round_trip: 2, local_rental: 2, outstation: 2, multi_day: 2, airport: 2 };
 export const chargedKm = (tripType: TripType, km: number | null) => (km == null ? null : km * (chargedLegs[tripType] ?? 1));
+/** Trips where only the driver comes back; on the others the customer comes back too. */
+export const driverReturnsAlone = (tripType: TripType) => tripType === "one_way" || tripType === "airport";
 /** Which explanation goes with the charged distance, if any. */
 export const distanceBasis = (tripType: TripType): "driverReturn" | "thereAndBack" | null =>
-  tripType === "one_way" ? "driverReturn" : chargedLegs[tripType] ? "thereAndBack" : null;
-/** Bookings made from this moment use the rule above (one-way trips made before it were charged once). */
-export const chargedLegsSince = "2026-12-30T18:00:00Z";
+  chargedLegs[tripType] === 2 ? (driverReturnsAlone(tripType) ? "driverReturn" : "thereAndBack") : null;
+/**
+ * Bookings made from this moment use the rule above. One-way, two-way and outstation trips changed
+ * first; airport, local rental and multi-day trips were charged once until the second date.
+ */
+const chargedLegsFrom: Partial<Record<TripType, string>> = { airport: "2026-12-31T05:00:00Z", local_rental: "2026-12-31T05:00:00Z", multi_day: "2026-12-31T05:00:00Z" };
+export const chargedLegsSince = (tripType: TripType) => chargedLegsFrom[tripType] ?? "2026-12-30T18:00:00Z";
 
 export const vehicleGroups = ["car", "tempo_traveller", "minivan", "bus"] as const;
 export type VehicleGroup = (typeof vehicleGroups)[number];

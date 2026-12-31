@@ -482,3 +482,47 @@ html[data-theme="light"] :where(body) :is(.text-cyan, .hover\:text-cyan:hover):n
     box-shadow: 0 18px 40px -30px rgb(48 36 92 / 0.35);
   }
 }
+
+/* Frosted-glass side menu for the account area, in both themes. The page's soft colour glows show
+   through the blur; the words keep full contrast because the glass is tinted towards the theme's
+   own background. */
+.glass-sidebar {
+  border-right: 1px solid rgb(255 255 255 / 0.1);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 40%),
+    linear-gradient(160deg, rgb(40 30 96 / 0.62), rgb(10 14 36 / 0.72));
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.04), 18px 0 48px -32px rgb(3 5 20 / 0.8);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+/* The phone menu covers the page, so it is a little more solid. */
+.glass-sidebar-drawer {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 40%),
+    linear-gradient(160deg, rgb(40 30 96 / 0.86), rgb(10 14 36 / 0.92));
+}
+html[data-theme="light"] .glass-sidebar {
+  border-right-color: rgb(16 21 44 / 0.1);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.55) 45%),
+    linear-gradient(160deg, rgb(237 231 255 / 0.75), rgb(225 244 250 / 0.6));
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.9), 18px 0 48px -34px rgb(48 36 92 / 0.4);
+}
+html[data-theme="light"] .glass-sidebar-drawer {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.96), rgb(240 236 255 / 0.94));
+}
+
+/* Pastel status words (amber, pink, green, lilac, red) were picked for a dark page. On a light page
+   they get deeper shades of the same colours so they keep a strong contrast. */
+html[data-theme="light"] :where(body) .text-\[\#ffcf99\]:not(.keep-dark *, .eco *) { color: #8a4a00; }
+html[data-theme="light"] :where(body) :is(.text-\[\#ffb3bb\], .hover\:text-\[\#ffb3bb\]:hover):not(.keep-dark *, .eco *) { color: #a3162b; }
+html[data-theme="light"] :where(body) :is(.text-\[\#a5f3c1\], .text-\[\#b8f5cf\]):not(.keep-dark *, .eco *) { color: #11683a; }
+html[data-theme="light"] :where(body) .text-\[\#c4b5fd\]:not(.keep-dark *, .eco *) { color: #5b32c9; }
+html[data-theme="light"] :where(body) .text-\[\#ff6b7a\]:not(.keep-dark *, .eco *) { color: #b42335; }
+html[data-theme="light"] :where(body) .text-\[\#7be8a4\]:not(.keep-dark *, .eco *) { color: #11683a; }
+
+/* The hero's coloured words use each business's bright accent; on a light page a deeper mix of the
+   same colour keeps them readable. */
+html[data-theme="light"] #hero-title span[style*="color"] {
+  color: color-mix(in srgb, var(--accent) 52%, #0a0d1f) !important;
+}

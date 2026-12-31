@@ -45,7 +45,7 @@ export function Sidebar({ items, brand, footer, labels }: SidebarProps) {
       </header>
       {open && <div aria-hidden="true" onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-ink/75 lg:hidden" />}
       <aside
-        className={`z-50 flex flex-col border-r border-line bg-navy max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:w-[min(18rem,86vw)] max-lg:transition-[translate,visibility] max-lg:duration-300 lg:sticky lg:top-0 lg:h-dvh ${
+        className={`glass-sidebar z-50 flex flex-col max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:w-[min(18rem,86vw)] max-lg:transition-[translate,visibility] max-lg:duration-300 lg:sticky lg:top-0 lg:h-dvh ${
           open ? "" : "max-lg:invisible max-lg:-translate-x-full"
         }`}
       >

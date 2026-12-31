@@ -148,7 +148,7 @@ export function Hero() {
                   <li
                     key={slug}
                     style={{ "--accent": accent, flexGrow: isActive ? 3.4 : 1 } as CSSProperties}
-                    className="group relative min-w-0 basis-0 overflow-hidden rounded-2xl shadow-[0_30px_70px_-30px_#000] transition-[flex-grow] duration-700 ease-out-soft sm:rounded-3xl"
+                    className="keep-dark group relative min-w-0 basis-0 overflow-hidden rounded-2xl shadow-[0_30px_70px_-30px_#000] transition-[flex-grow] duration-700 ease-out-soft sm:rounded-3xl"
                   >
                     <Image
                       src={paneImage}

@@ -67,31 +67,34 @@ enum TripType {
   bool get needsEnd => this != oneWay && this != airport;
 
   /// How many times the pickup-to-drop distance is charged, the same rule as the website
-  /// (src/lib/booking.ts `chargedLegs`): one way pays the driver's drive back, two-way trip and
-  /// outstation are there and back. Airport transfers and hire by the hour or day: as given.
-  int get chargedLegs => switch (this) { oneWay || roundTrip || outstation => 2, _ => 1 };
+  /// (src/lib/booking.ts `chargedLegs`). Every trip starts at the pickup, reaches the drop and the
+  /// vehicle comes back to the pickup: on one-way and airport trips the driver drives back alone,
+  /// on the others the customer comes back too.
+  int get chargedLegs => 2;
+
+  /// Only the driver comes back (one way, airport); on the other trips everyone does.
+  bool get driverReturnsAlone => this == oneWay || this == airport;
 
   int? chargedKm(int? km) => km == null ? null : km * chargedLegs;
 
   /// Helper text under the distance field.
   String get distanceHint => switch (this) {
-        oneWay => "One-way fares are charged for twice this distance: your trip and the driver's drive back.",
-        roundTrip || outstation => 'Charged for twice this distance: there and back.',
-        _ => 'For the whole trip. Helps us estimate the fare. Staff confirm the final price.',
+        oneWay || airport => "Charged for twice this distance: your trip and the driver's drive back to the pickup.",
+        _ => 'Charged for twice this distance: there and back to the pickup.',
       };
 
   /// How a charged distance is made up, or null when it is charged as given.
   String? chargedBreakdown(int chargedKm) {
     final half = (chargedKm / 2).round();
-    return switch (this) {
-      oneWay => "$half km to the drop + $half km for the driver's return",
-      roundTrip || outstation => '$half km there + $half km back',
-      _ => null,
-    };
+    return driverReturnsAlone ? "$half km to the drop + $half km for the driver's return" : '$half km there + $half km back';
   }
 
-  /// Bookings made from this moment use the rule above (one-way trips before it were charged once).
-  static final chargedLegsSince = DateTime.utc(2026, 12, 30, 18);
+  /// Bookings made from this moment use the rule above. One-way, two-way and outstation trips changed
+  /// first; airport, local rental and multi-day trips were charged once until the second date.
+  DateTime get chargedLegsSince => switch (this) {
+        airport || localRental || multiDay => DateTime.utc(2026, 12, 31, 5),
+        _ => DateTime.utc(2026, 12, 30, 18),
+      };
 
   static TripType parse(Object? value) => TripType.values.firstWhere((t) => t.db == value, orElse: () => TripType.oneWay);
 }

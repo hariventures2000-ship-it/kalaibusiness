@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { chooseBusiness, signOut } from "@/actions/auth";
 import { BusinessSwitcher, ProfileMenu } from "@/components/HeaderTools";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/Logo";
 import { Shell } from "@/components/Shell";
 import { businessNames, businessSlugs, getBusiness, requireOwner } from "@/lib/access";
@@ -85,6 +86,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               options={[{ value: "", label: common("allBusinesses") }, ...businessSlugs.map((slug) => ({ value: slug, label: businessNames[slug] }))]}
             />
             <span className="grow max-sm:hidden" />
+            <ThemeToggle />
             <div className="max-md:hidden"><LanguageSwitch /></div>
             <Link href="/notifications" aria-label={`${t("notifications")}${unread ? `: ${unread} ${common("unread")}` : ""}`} className="icon-button relative">
               <Bell aria-hidden="true" className="size-5" />

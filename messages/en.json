@@ -816,7 +816,7 @@
       "start": "Pickup date and time",
       "end": "Return date and time",
       "distance": "Approximate distance in km (optional)",
-      "distanceHint": "For the whole trip. Leave it empty if you are not sure and we will prepare a quotation.",
+      "distanceHint": "Leave it empty if you are not sure and we will prepare a quotation.",
       "timezone": "All times are India Standard Time.",
       "searchHint": "Start typing and choose from the suggestions so we can measure the route.",
       "placeChosen": "Place found on the map",
@@ -829,8 +829,8 @@
       "willMeasure": "We'll measure the distance along the roads for an accurate fare.",
       "distanceHintMaps": "Choose places from the suggestions and we'll measure it for you, or enter it here.",
       "distanceOneWay": "Distance from pickup to drop in km (optional)",
-      "driverReturn": "One-way fares are charged for twice this distance: your trip and the driver's drive back.",
-      "thereAndBack": "Charged for twice this distance: there and back."
+      "driverReturn": "Charged for twice this distance: your trip and the driver's drive back to the pickup.",
+      "thereAndBack": "Charged for twice this distance: there and back to the pickup."
     },
     "passengers": {
       "title": "Who is travelling?",
@@ -1270,7 +1270,8 @@
       "menu": "Menu",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
-      "quickMenu": "Quick links"
+      "quickMenu": "Quick links",
+      "backToBusiness": "Back to Kalai Business"
     },
     "footer": {
       "about": "Plates, cups and packaging made from leaves, paper and wood, for homes, events and businesses.",

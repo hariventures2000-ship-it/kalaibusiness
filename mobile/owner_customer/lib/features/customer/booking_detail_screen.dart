@@ -105,7 +105,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                     label: 'Distance charged',
                     value: [
                       '$km km',
-                      if (!b.createdAt.isBefore(TripType.chargedLegsSince)) ?b.tripType.chargedBreakdown(km),
+                      if (!b.createdAt.isBefore(b.tripType.chargedLegsSince)) ?b.tripType.chargedBreakdown(km),
                     ].join('\n'),
                   ),
                 if (b.requirements != null && b.requirements!.isNotEmpty) InfoRow(icon: Icons.notes_rounded, label: 'Requirements', value: b.requirements!),

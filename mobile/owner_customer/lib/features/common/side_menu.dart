@@ -47,8 +47,13 @@ class SideMenu extends ConsumerWidget {
     final theme = Theme.of(context);
     final profile = ref.watch(accountProvider).value?.profile;
     final name = profile?.displayName ?? '';
-    return NavigationDrawer(
+    return GlassPanel(
+      child: NavigationDrawer(
       selectedIndex: null,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+      elevation: 0,
       children: [
         Container(
           decoration: const BoxDecoration(gradient: KalaiColors.brandGradient),
@@ -117,6 +122,7 @@ class SideMenu extends ConsumerWidget {
             child: Text(footer!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
       ],
+      ),
     );
   }
 

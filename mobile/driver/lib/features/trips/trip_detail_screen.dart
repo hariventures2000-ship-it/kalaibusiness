@@ -75,6 +75,12 @@ class TripDetailScreen extends ConsumerWidget {
                   InfoRow(icon: Icons.trip_origin, label: 'Pickup', value: trip.pickup),
                   for (final s in trip.stops) InfoRow(icon: Icons.more_vert, label: 'Stop', value: s),
                   InfoRow(icon: Icons.flag_rounded, label: 'Destination', value: trip.drop),
+                  // Every trip ends back at the pickup (the same rule the fare is charged on).
+                  InfoRow(
+                    icon: Icons.keyboard_return_rounded,
+                    label: trip.tripType.driverReturnsAlone ? 'Drive back to' : 'Return with the customer to',
+                    value: trip.pickup,
+                  ),
                   InfoRow(
                     icon: Icons.person_outline,
                     label: 'Customer',

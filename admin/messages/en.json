@@ -52,7 +52,9 @@
     "databaseTitle": "The database needs an update",
     "databaseText": "Open the SQL Editor in Supabase, run the file below once, then reload this page. No bookings, customers or payments are removed.",
     "databaseFiles": "Run these files in the Supabase SQL editor, in this order:",
-    "createdBy": "Created by"
+    "createdBy": "Created by",
+    "themeLight": "Switch to light theme",
+    "themeDark": "Switch to dark theme"
   },
   "nav": {
     "overview": "Overview",

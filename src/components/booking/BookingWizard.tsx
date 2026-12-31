@@ -48,7 +48,7 @@ const tripIcons: Record<TripType, typeof Route> = {
   one_way: Route, round_trip: Repeat, local_rental: Timer, outstation: Mountain, multi_day: CalendarDays, airport: Plane,
 };
 
-const measuredTypes: TripType[] = ["one_way", "round_trip", "outstation", "airport"];
+const measuredTypes: TripType[] = [...tripTypes];
 
 /**
  * Trip type, journey, vehicle, fare and contact, review. Prices, distances and availability
@@ -81,7 +81,7 @@ export function BookingWizard({
   const types = tripTypes.filter((type) => (type !== "airport" || airportEnabled) && !disabledTripTypes.includes(type));
   const isOneWay = trip.tripType === "one_way" || trip.tripType === "airport";
   const canMeasure = mapsEnabled && measuredTypes.includes(trip.tripType);
-  // One way pays the driver's return; two-way trip and outstation are there and back (chargedLegs).
+  // Every trip comes back to the pickup: the driver alone on one-way and airport trips, everyone on the rest (chargedLegs).
   const basis = distanceBasis(trip.tripType);
   const typedKm = trip.distance ? Number(trip.distance) : null;
   const charged = route ? route.distanceKm : chargedKm(trip.tripType, typedKm);
